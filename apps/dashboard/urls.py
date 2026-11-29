@@ -12,6 +12,7 @@ from apps.tips.views import AdminTipViewSet
 from apps.jobphotos.views import AdminBookingPhotoFileView, AdminBookingPhotosView
 from apps.guarantee.views import AdminGuaranteeClaimViewSet
 from apps.parts.views import AdminBookingPartReceiptView, AdminBookingPartsView
+from apps.voicenotes.views import AdminRequestVoiceNoteView
 
 from . import views
 
@@ -50,6 +51,7 @@ urlpatterns = [
     path("bookings/", views.AdminBookingsView.as_view(), name="admin-bookings"),
     path("bookings/<int:booking_id>/photos/", AdminBookingPhotosView.as_view(), name="admin-booking-photos"),
     path("bookings/<int:booking_id>/parts/", AdminBookingPartsView.as_view(), name="admin-booking-parts"),
+    path("requests/<int:pk>/voice-note/", AdminRequestVoiceNoteView.as_view(), name="admin-request-voice-note"),
     path("bookings/<int:booking_id>/parts/<int:pk>/receipt/", AdminBookingPartReceiptView.as_view(),
          name="admin-booking-part-receipt"),
     path("bookings/<int:booking_id>/photos/<int:pk>/file/", AdminBookingPhotoFileView.as_view(),

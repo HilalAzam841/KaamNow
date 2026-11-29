@@ -8,11 +8,13 @@ import 'package:provider/provider.dart';
 import '../../api/kaamnow_api.dart';
 import '../../core/booking_socket.dart';
 import '../../core/checkout_launcher.dart';
+import '../../core/dialer.dart';
 import '../../core/format.dart';
 import '../../core/location.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
+import '../widgets/voice_note.dart';
 import '../widgets/language_button.dart';
 import '../widgets/map_view.dart';
 import '../widgets/offer_widgets.dart';
@@ -370,6 +372,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (b.sosStatus != null) SosBanner(status: b.sosStatus!),
                   _header(b),
+                  if (b.voiceNote != null)
+                    VoiceNotePlayer(
+                      seconds: b.voiceNote!.seconds,
+                      contentType: b.voiceNote!.contentType,
+                      load: () => api.voiceNoteBytes(b.voiceNote!),
+                      title: _isWorker ? null : context.t.yourVoiceNote,
+                    ),
                   if (b.isActive) ..._contact(b),
                   if (b.isActive) ..._tracking(b),
                   ..._actions(b),
@@ -494,8 +503,28 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       Card(
         child: Column(children: [
           if (phone != null)
-            ListTile(leading: const Icon(Icons.phone), title: Text(ltr('$phone')),
-                subtitle: Text(_isWorker ? context.t.customer : context.t.worker)),
+            ListTile(
+              leading: const Icon(Icons.phone),
+              title: Text(ltr('$phone')),
+              subtitle: Text(_isWorker ? context.t.customer : context.t.worker),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  key: const Key('booking-call'),
+                  tooltip: context.t.call,
+                  icon: const Icon(Icons.call),
+                  onPressed: () async {
+                    final ok = await callNumber('$phone').catchError((_) => false);
+                    if (!ok && mounted) showInfo(context, context.t.cannotOpenDialer('$phone'));
+                  },
+                ),
+                IconButton(
+                  key: const Key('booking-message'),
+                  tooltip: context.t.chat,
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  onPressed: () => context.push('/bookings/${b.id}/chat'),
+                ),
+              ]),
+            ),
           if (c['address'] != null)
             ListTile(leading: const Icon(Icons.home), title: Text('${c['address']}'), subtitle: Text(context.t.jobAddress)),
         ]),

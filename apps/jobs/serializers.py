@@ -110,13 +110,14 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
     booking_id = serializers.SerializerMethodField()
     matched_workers_count = serializers.SerializerMethodField()
     invited_worker = serializers.SerializerMethodField()
+    voice_note = serializers.SerializerMethodField(help_text="The customer's voice note (seconds, url), or null.")
 
     class Meta:
         model = ServiceRequest
         fields = [
             "id", "category", "category_name", "title", "description", "latitude", "longitude", "address", "area",
             "preferred_time", "duration_minutes", "budget", "is_emergency", "emergency_fee", "status", "images",
-            "offers_count",
+            "voice_note", "offers_count",
             "booking_id", "matched_workers_count", "invited_worker", "package",
             "cancel_reason", "cancelled_at", "created_at", "updated_at",
         ]
@@ -131,6 +132,11 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
 
     def get_matched_workers_count(self, obj) -> int | None:
         return getattr(obj, "matched_workers_count", None)
+
+    def get_voice_note(self, obj) -> dict | None:
+        from apps.voicenotes.services import info
+
+        return info(obj, f"/api/v1/requests/{obj.pk}/voice-note/")
 
     def get_invited_worker(self, obj) -> dict | None:
         """The one worker this job was sent to (book again), or null when it is open to everyone."""
@@ -274,6 +280,9 @@ class BookingSerializer(serializers.ModelSerializer):
         help_text="When a job the worker marked finished completes on its own if the customer does not answer.")
     guarantee = serializers.SerializerMethodField()
     parts = serializers.SerializerMethodField()
+    voice_note = serializers.SerializerMethodField(
+        help_text="The customer's voice note describing the problem (seconds, url), or null. Only the booking's "
+                  "customer and worker see bookings.")
 
     class Meta:
         model = Booking
@@ -284,7 +293,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "worker", "customer_name", "contact", "on_the_way_at", "arrived_at", "started_at", "completed_at",
             "cancelled_at", "cancel_reason", "completed_via", "worker_finished_at", "auto_complete_at", "status_history", "commission", "has_review",
             "no_show", "safety", "cancellation_fee", "tip", "can_tip", "job_photos", "guarantee",
-            "parts", "created_at", "updated_at",
+            "parts", "voice_note", "created_at", "updated_at",
         ]
         read_only_fields = fields
 
@@ -292,6 +301,11 @@ class BookingSerializer(serializers.ModelSerializer):
         from .services import auto_complete_at
 
         return auto_complete_at(obj)
+
+    def get_voice_note(self, obj) -> dict | None:
+        from apps.voicenotes.services import info
+
+        return info(obj.request, f"/api/v1/bookings/{obj.pk}/voice-note/")
 
     def get_parts(self, obj) -> dict:
         """Parts and materials: approved total, how many wait for the customer, and what the viewer can do."""

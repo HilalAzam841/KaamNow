@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../core/api_client.dart';
+import '../core/voice.dart';
 import '../models/models.dart';
 
 /// YYYY-MM-DD for a calendar date.
@@ -419,6 +420,18 @@ class KaamNowApi {
   /// The picture itself. Job photos are private, so they are downloaded with your login, not by URL.
   Future<Uint8List> jobPhotoBytes(JobPhoto photo) async =>
       (await client.getBytes(photo.fileUrl.replaceFirst(RegExp(r'^/api/v1'), ''))).$1;
+
+  // ---- Voice notes -------------------------------------------------------
+  /// The customer adds (or replaces) the voice note on their open job. Only the worker they book
+  /// will hear it.
+  Future<VoiceNoteInfo> uploadVoiceNote(int requestId, VoiceClip clip) async => VoiceNoteInfo.fromJson(asMap(
+      await client.multipart('POST', '/requests/$requestId/voice-note/', fields: {'seconds': '${clip.seconds}'},
+          files: [UploadFile(field: 'audio', filename: clip.filename, bytes: clip.bytes)])));
+  Future<void> deleteVoiceNote(int requestId) => client.delete('/requests/$requestId/voice-note/');
+
+  /// The recording itself, downloaded with your login (it is private).
+  Future<Uint8List> voiceNoteBytes(VoiceNoteInfo note) async =>
+      (await client.getBytes(note.url.replaceFirst(RegExp(r'^/api/v1'), ''))).$1;
 
   // ---- Parts and materials ---------------------------------------------
   Future<(PartsSummary, List<JobPart>)> jobParts(int bookingId) async {

@@ -132,7 +132,7 @@ the future mobile apps still works alongside it when configured.
 | GitHub builds the APK on every pull request and push to `main`; download it from the run's Artifacts | `.github/workflows/android.yml` |
 | The app is run on an Android 14 emulator against a real backend with the demo accounts: customer and worker sign-in, services from the server, Urdu switch, sign-out | `app/integration_test/app_test.dart` |
 | JazzCash / Easypaisa checkout opens inside the app (https only); the server still confirms every payment from the gateway's callback | `app/lib/core/checkout_launcher_mobile.dart` |
-| Release builds use https only; sign-in tokens are excluded from phone backups; only location permission is asked for (no background location) | `AndroidManifest.xml`, `res/xml/data_extraction_rules.xml` |
+| Release builds use https only; sign-in tokens are excluded from phone backups; only location (never in the background) and, for voice notes, the microphone are asked for | `AndroidManifest.xml`, `res/xml/data_extraction_rules.xml` |
 | Play Store signing from `android/key.properties` or GitHub secrets | `app/android/app/build.gradle.kts`, `app/README.md` |
 
 ### Stage 10: Phone verification and password reset by SMS
@@ -428,6 +428,15 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | KaamNow takes no commission on parts: commission stays on the agreed price. When the customer pays online, the parts money is added to the worker's wallet; in cash the worker already has it. Receipts list each approved part, and refunds count it in the worker's share | `apps/billing/services.py`, `receipts.py`, `refunds.py` |
 | Receipt photos are re-encoded (no GPS or camera data) and private: the booking's customer and worker download them with their login. Admins see a booking's parts for disputes, and every receipt an admin opens is recorded in the audit log | `GET bookings/{id}/parts/`, `GET bookings/{id}/parts/{part_id}/receipt/`, `GET admin/bookings/{id}/parts/`, `GET admin/bookings/{id}/parts/{part_id}/receipt/`, app: Admin → **Jobs** → booking |
 
+
+### Stage 34: call button and voice notes
+
+| Feature | Where |
+|---|---|
+| A **Call** button on the booking screen and in the chat opens the phone app with the other side's number filled in. It is an ordinary phone call (no internet calling), and the number is only shown while the booking is active, as before | `app/lib/core/dialer.dart`, `contact` on bookings |
+| When posting a job, the customer can record a voice note of up to 2 minutes as well as typing. They can listen to it and record again before posting | app: new job screen, `POST requests/{id}/voice-note/` (multipart `audio`, `seconds`), `DELETE` the same path |
+| Only the worker whose offer the customer accepts hears it: it is in the booking, never in what bidding workers see, and it can only be downloaded by the booking's customer and worker. Admins can play it for disputes, and every play is audited | `voice_note` on bookings and on the customer's own job, `GET bookings/{id}/voice-note/`, `GET requests/{id}/voice-note/`, `GET admin/requests/{id}/voice-note/` |
+| The recording is private (outside the public media folder, random name, no-store). Its type is checked from the file's first bytes (m4a, ogg, webm, wav or mp3), up to 2 MB, and it can only be changed while the job is open for offers | `apps/voicenotes/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).
