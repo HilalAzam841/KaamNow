@@ -11,6 +11,7 @@ import '../../models/models.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
 import '../widgets/offer_widgets.dart';
+import '../widgets/voice_note.dart';
 import '../../l10n/l10n.dart';
 
 Map<String, String> _sortOptions(AppLocalizations t) => {
@@ -215,6 +216,16 @@ class _RequestHeader extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           Text(r.description),
+          if (r.voiceNote != null) ...[
+            const SizedBox(height: 8),
+            VoiceNotePlayer(
+              seconds: r.voiceNote!.seconds,
+              contentType: r.voiceNote!.contentType,
+              load: () => context.read<Session>().api.voiceNoteBytes(r.voiceNote!),
+              title: context.t.yourVoiceNote,
+            ),
+            Text(context.t.voiceOnlyBookedWorker, style: Theme.of(context).textTheme.bodySmall),
+          ],
           const SizedBox(height: 8),
           Text('${r.address}${r.area.isNotEmpty ? ', ${r.area}' : ''}', style: theme.textTheme.bodySmall),
           if (r.budget != null) Text(context.t.budget(rs(r.budget)), style: theme.textTheme.bodySmall),

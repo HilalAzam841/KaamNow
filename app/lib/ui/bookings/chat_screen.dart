@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/booking_socket.dart';
+import '../../core/dialer.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
@@ -30,12 +31,31 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _loading = true;
   bool _sending = false;
 
+  /// The other side's number, while the booking is active (null otherwise).
+  String? _phone;
+
   @override
   void initState() {
     super.initState();
     _sub = socket.events.listen(_onEvent);
     socket.connect();
     _loadHistory();
+    _loadPhone();
+  }
+
+  Future<void> _loadPhone() async {
+    try {
+      final b = await session.api.booking(widget.bookingId);
+      final phone = b.contact['customer_phone'] ?? b.contact['worker_phone'];
+      if (mounted && phone != null) setState(() => _phone = '$phone');
+    } catch (_) {
+      // No call button; chat still works.
+    }
+  }
+
+  Future<void> _call() async {
+    final ok = await callNumber(_phone!).catchError((_) => false);
+    if (!ok && mounted) showInfo(context, context.t.cannotOpenDialer(_phone!));
   }
 
   @override
@@ -109,6 +129,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.t.chat), actions: [
+        if (_phone != null)
+          IconButton(key: const Key('chat-call'), tooltip: context.t.call, icon: const Icon(Icons.call), onPressed: _call),
         Padding(
           padding: const EdgeInsetsDirectional.only(end: 16),
           child: Tooltip(

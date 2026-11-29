@@ -25,6 +25,8 @@
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KaamNow uses your location to set where the job is, and to show customers how far away their worker is while a booking is on its way.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>KaamNow records a voice note when you describe the problem for a new job.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of the problem for workers, or of your CNIC for verification.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

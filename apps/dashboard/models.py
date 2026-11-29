@@ -33,6 +33,7 @@ class AuditLog(models.Model):
         REVIEW_MODERATED = "review_moderated", "Review, review photo or reply hidden or shown"
         JOB_PHOTO_VIEWED = "job_photo_viewed", "Before or after job photo viewed"
         PART_RECEIPT_VIEWED = "part_receipt_viewed", "Parts receipt photo viewed"
+        VOICE_NOTE_PLAYED = "voice_note_played", "Job voice note played"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="audit_logs")
     action = models.CharField(max_length=30, choices=Action.choices, db_index=True)

@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "apps.jobphotos",
     "apps.guarantee",
     "apps.parts",
+    "apps.voicenotes",
     "apps.scheduling",
 ]
 
@@ -216,6 +217,7 @@ REST_FRAMEWORK = {
         "sos": env("THROTTLE_SOS", "10/min"),
         "share": env("THROTTLE_SHARE", "60/min"),
         "job_photos": env("THROTTLE_JOB_PHOTOS", "30/hour"),
+        "voice_notes": env("THROTTLE_VOICE_NOTES", "60/hour"),
     },
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
