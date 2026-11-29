@@ -2277,6 +2277,13 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get registrationPending => 'رجسٹریشن زیر غور ہے';
+
+  @override
+  String get registrationPendingHint =>
+      'کام ناؤ آپ کی تفصیلات دیکھ رہا ہے۔ منظوری پر آپ کو ایپ میں پیغام اور ایس ایم ایس ملے گا۔';
+
+  @override
   String get reject => 'مسترد کریں';
 
   @override
@@ -3354,6 +3361,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get workerProfileServicesDocs => 'کاریگر پروفائل، خدمات اور دستاویزات';
+
+  @override
+  String get workerRegisteredPending =>
+      'اکاؤنٹ بن گیا۔ کام ناؤ کی منظوری تک آپ کی رجسٹریشن زیر غور رہے گی۔ اسے بھیجنے کے لیے شناختی کارڈ کے دونوں رخ اپ لوڈ کریں۔';
 
   @override
   String get workerSaved =>

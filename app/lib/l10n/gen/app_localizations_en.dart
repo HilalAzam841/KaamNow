@@ -2275,6 +2275,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get registrationPending => 'Registration pending';
+
+  @override
+  String get registrationPendingHint =>
+      'KaamNow is checking your details. You will get a message in the app and an SMS when you are approved.';
+
+  @override
   String get reject => 'Reject';
 
   @override
@@ -3351,6 +3358,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get workerProfileServicesDocs =>
       'Worker profile, services and documents';
+
+  @override
+  String get workerRegisteredPending =>
+      'Account created. Your registration is pending until KaamNow approves it. Upload both sides of your CNIC to send it.';
 
   @override
   String get workerSaved => 'Worker saved. Find them in My workers.';

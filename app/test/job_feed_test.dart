@@ -13,17 +13,38 @@ import 'promos_test.dart' show pumpScreen;
 void main() {
   group('worker job feed', () {
     late List<Object> jobs;
+    Map<String, dynamic> profile = workerProfileJson();
 
     Future<Harness> pumpFeed(WidgetTester tester) => pumpScreen(tester,
         MultiProvider(providers: [
           ChangeNotifierProvider(create: (_) => PushController(bannerDismissed: true)),
           ChangeNotifierProvider(create: (_) => InstallController(bannerDismissed: true)),
         ], child: const JobFeedScreen(refreshEvery: Duration(seconds: 20))), role: 'worker', setup: (h) {
-      h.backend.on('GET /workers/me/', (_) => ok(workerProfileJson()));
+      h.backend.on('GET /workers/me/', (_) => ok(profile));
       h.backend.on('GET /requests/', (_) => ok(paged(jobs)));
     });
 
-    setUp(() => jobs = []);
+    setUp(() {
+      jobs = [];
+      profile = workerProfileJson();
+    });
+
+    testWidgets('a new worker sees what is missing, then that the registration is pending', (tester) async {
+      profile = {...workerProfileJson(), 'verification_status': 'pending', 'documents_uploaded': ['cnic_front']};
+      await pumpFeed(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('registration-incomplete')), findsOneWidget);
+      expect(find.text('Get verified to send offers'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+
+      profile = {...profile, 'documents_uploaded': ['cnic_back', 'cnic_front']};
+      await pumpFeed(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('registration-pending')), findsOneWidget);
+      expect(find.text('Registration pending'), findsOneWidget);
+      expect(find.textContaining('an SMS when you are approved'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets('a new job shows up on its own, without reloading the page', (tester) async {
       final h = await pumpFeed(tester);

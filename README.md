@@ -428,6 +428,14 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | KaamNow takes no commission on parts: commission stays on the agreed price. When the customer pays online, the parts money is added to the worker's wallet; in cash the worker already has it. Receipts list each approved part, and refunds count it in the worker's share | `apps/billing/services.py`, `receipts.py`, `refunds.py` |
 | Receipt photos are re-encoded (no GPS or camera data) and private: the booking's customer and worker download them with their login. Admins see a booking's parts for disputes, and every receipt an admin opens is recorded in the audit log | `GET bookings/{id}/parts/`, `GET bookings/{id}/parts/{part_id}/receipt/`, `GET admin/bookings/{id}/parts/`, `GET admin/bookings/{id}/parts/{part_id}/receipt/`, app: Admin → **Jobs** → booking |
 
+
+### Stage 35: worker approval messages
+
+| Feature | Where |
+|---|---|
+| New workers are registered only after an admin approves them (this was already the rule: unverified workers cannot go online or send offers). Right after sign-up the app says the registration is pending, and the job feed shows what is missing (both CNIC sides) or, once sent, "Registration pending" | app: sign-up, job feed banner |
+| Admins get a notification as soon as a worker has uploaded both CNIC sides, and again if a rejected worker sends new documents | `notify_admins_new_worker` in `apps/accounts/services.py` |
+| When an admin approves, the worker gets an app notification and an SMS in their language: "You are registered successfully". A rejection is sent the same way, with the reason. The SMS is sent after the decision is saved, retried if the SMS service fails, and skipped when no SMS service is set up | `apps/accounts/tasks.py` (`text_worker_decision`), `SMS_BACKEND` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).

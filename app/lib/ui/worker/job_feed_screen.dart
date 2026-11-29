@@ -119,14 +119,19 @@ class _ReadinessBanner extends StatelessWidget {
     final theme = Theme.of(context);
     if (!profile.isVerified) {
       final rejected = profile.verificationStatus == 'rejected';
+      // Registration sent (both CNIC sides in): waiting for an admin.
+      final waiting = !rejected &&
+          profile.documentsUploaded.contains('cnic_front') &&
+          profile.documentsUploaded.contains('cnic_back');
       return Card(
+        key: Key(rejected ? 'registration-rejected' : waiting ? 'registration-pending' : 'registration-incomplete'),
         color: rejected ? theme.colorScheme.errorContainer : theme.colorScheme.tertiaryContainer,
         child: ListTile(
-          leading: Icon(rejected ? Icons.error : Icons.verified_user_outlined),
-          title: Text(rejected ? context.t.verificationRejected : context.t.getVerified),
+          leading: Icon(rejected ? Icons.error : waiting ? Icons.hourglass_top : Icons.verified_user_outlined),
+          title: Text(rejected ? context.t.verificationRejected : waiting ? context.t.registrationPending : context.t.getVerified),
           subtitle: Text(rejected
               ? (profile.rejectionReason.isEmpty ? context.t.updateDocsTryAgain : profile.rejectionReason)
-              : context.t.getVerifiedHint),
+              : waiting ? context.t.registrationPendingHint : context.t.getVerifiedHint),
           trailing: const Icon(Icons.chevron_right),
           onTap: () async {
             await context.push('/worker/profile');

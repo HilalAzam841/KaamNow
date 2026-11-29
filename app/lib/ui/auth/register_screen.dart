@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_exception.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
+import '../widgets/common.dart';
 import '../widgets/language_button.dart';
 import '../../l10n/l10n.dart';
 
@@ -47,6 +48,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             cnic: _role == UserRole.worker ? _cnic.text.trim() : null,
             referralCode: _role == UserRole.customer ? _referral.text : null,
           );
+      // New workers wait for an admin before they can take jobs.
+      if (mounted && _role == UserRole.worker) showInfo(context, context.t.workerRegisteredPending);
     } on ApiException catch (e) {
       setState(() {
         _fieldErrors = e.fieldErrors;
