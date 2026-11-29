@@ -9,6 +9,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <!-- Android 13+: asked when the user turns notifications on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Recording a voice note that describes the problem, only while the customer holds the
+         record button on the new job screen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="KaamNow"
         android:name="${applicationName}"
@@ -67,6 +70,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- The call button opens the phone app with the number filled in. -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

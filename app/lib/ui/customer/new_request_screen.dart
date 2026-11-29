@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../core/voice.dart';
 import '../../core/api_exception.dart';
 import '../../core/format.dart';
 import '../../core/location.dart';
@@ -12,6 +13,7 @@ import '../../core/session.dart';
 import '../../models/models.dart';
 import 'addresses_screen.dart';
 import '../widgets/common.dart';
+import '../widgets/voice_note.dart';
 import '../widgets/language_button.dart';
 import '../widgets/map_view.dart';
 import '../../l10n/l10n.dart';
@@ -48,6 +50,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
   bool _slotsLoading = false;
   int _slotsCall = 0;
   final List<UploadFile> _images = [];
+  VoiceClip? _voice;
   bool _busy = false;
   bool _locating = false;
   Map<String, String> _fieldErrors = {};
@@ -287,7 +290,8 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
     if (_pin == null) return showInfo(context, context.t.setLocationFirst);
     setState(() => _busy = true);
     try {
-      final req = await context.read<Session>().api.createRequest(
+      final api = context.read<Session>().api;
+      final req = await api.createRequest(
             category: _category!,
             title: _title.text.trim(),
             description: _description.text.trim(),
@@ -302,8 +306,17 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
             isEmergency: _emergency,
             images: _images,
           );
+      // The voice note goes up after the job exists. If it fails the job is still posted.
+      var voiceFailed = false;
+      if (_voice != null) {
+        try {
+          await api.uploadVoiceNote(req.id, _voice!);
+        } catch (_) {
+          voiceFailed = true;
+        }
+      }
       if (!mounted) return;
-      showInfo(context, switch (req.matchedWorkersCount) {
+      showInfo(context, voiceFailed ? context.t.voiceUploadFailed : switch (req.matchedWorkersCount) {
         null => context.t.jobPosted,
         0 => context.t.jobPostedNoWorkers,
         final n => context.t.jobPostedNotified(n),
@@ -370,6 +383,8 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
               validator: (v) =>
                   (v ?? '').trim().length < 10 ? 'Add a little more detail (10+ characters)' : _fieldErrors['description'],
             ),
+            const SizedBox(height: 8),
+            VoiceNoteRecorder(onChanged: (clip) => _voice = clip),
             SectionTitle(context.t.location),
             _savedPlaces(context),
             KaamMap(

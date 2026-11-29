@@ -307,6 +307,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetOptional => 'Your budget (optional)';
 
   @override
+  String get call => 'Call';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -342,6 +345,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String cancelledReason(Object reason) {
     return 'Cancelled: $reason';
+  }
+
+  @override
+  String cannotOpenDialer(Object number) {
+    return 'Could not open the phone app. The number is $number.';
   }
 
   @override
@@ -699,6 +707,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customersPaid => 'Customers paid';
+
+  @override
+  String get customersVoiceNote => 'Customer\'s voice note';
 
   @override
   String dateRange(String start, String end) {
@@ -1366,6 +1377,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String methodRef(Object method, Object ref) {
     return '$method · ref $ref';
   }
+
+  @override
+  String get microphoneNeeded => 'Allow the microphone to record a voice note.';
 
   @override
   String minPayoutHint(Object amount) {
@@ -2099,6 +2113,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans => 'Plans';
 
   @override
+  String get play => 'Play';
+
+  @override
   String get postAJob => 'Post a job';
 
   @override
@@ -2260,6 +2277,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reconnecting => 'Reconnecting…';
+
+  @override
+  String get recordVoiceNote => 'Record a voice note (optional)';
+
+  @override
+  String get recordingFailed => 'The recording did not work. Please try again.';
+
+  @override
+  String recordingVoice(Object time) {
+    return 'Recording… $time';
+  }
 
   @override
   String get refreshJobs => 'Refresh jobs';
@@ -2901,6 +2929,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusWithdrawn => 'Withdrawn';
 
   @override
+  String get stop => 'Stop';
+
+  @override
   String get stopGettingJobs => 'You will stop getting these jobs.';
 
   @override
@@ -3214,6 +3245,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitSentToWorker => 'Sent to your worker';
 
   @override
+  String get voiceMaxLength => 'Up to 2 minutes. Tap Stop when you are done.';
+
+  @override
+  String get voiceNoteFailed => 'Could not play the voice note.';
+
+  @override
+  String voiceNoteLength(Object time) {
+    return 'Voice note ($time)';
+  }
+
+  @override
+  String get voiceOnlyBookedWorker =>
+      'Only the worker you book will hear your voice note.';
+
+  @override
+  String get voiceUploadFailed =>
+      'Your job is posted, but the voice note could not be sent.';
+
+  @override
   String waitingForCounter(Object name) {
     return 'Waiting for $name to respond to your counter offer.';
   }
@@ -3435,4 +3485,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourPrice => 'Your price';
+
+  @override
+  String get yourVoiceNote => 'Your voice note';
 }

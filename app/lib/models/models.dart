@@ -215,7 +215,7 @@ class ServiceRequest {
       this.area = '', this.preferredTime, this.budget, this.isEmergency = false, this.emergencyFee = '0.00',
       required this.status, this.images = const [], this.offersCount = 0, this.bookingId,
       this.matchedWorkersCount, this.cancelReason = '', this.createdAt, this.durationMinutes = 120,
-      this.invitedWorkerId, this.invitedWorkerName = '', this.isDirect = false});
+      this.invitedWorkerId, this.invitedWorkerName = '', this.isDirect = false, this.voiceNote});
 
   factory ServiceRequest.fromJson(Map<String, dynamic> j) => ServiceRequest(
         id: parseInt(j['id']),
@@ -234,6 +234,7 @@ class ServiceRequest {
         emergencyFee: str(j['emergency_fee']),
         status: str(j['status']),
         images: parseList(j['images'], (m) => str(m['image'])),
+        voiceNote: j['voice_note'] is Map ? VoiceNoteInfo.fromJson(asMap(j['voice_note'])) : null,
         offersCount: parseInt(j['offers_count']),
         bookingId: j['booking_id'] as int?,
         matchedWorkersCount: j['matched_workers_count'] as int?,
@@ -267,6 +268,9 @@ class ServiceRequest {
   final String emergencyFee;
   final String status;
   final List<String> images;
+
+  /// The customer's voice note (only in the customer's own view of the job).
+  final VoiceNoteInfo? voiceNote;
   final int offersCount;
   final int? bookingId;
   final int? matchedWorkersCount;
@@ -353,7 +357,8 @@ class Booking {
       this.hasReview = false, this.createdAt, this.durationMinutes = 120, this.noShowReported,
       this.canReportNoShow, this.noShowOpensAt, this.canSos = false, this.sosStatus, this.sharingUntil, this.packageId, this.cancellationFee, this.tip, this.canTip = false,
       this.jobPhotos = const JobPhotoSummary(), this.guarantee = const BookingGuarantee(),
-      this.workerFinishedAt, this.autoCompleteAt, this.partsAmount = '0.00', this.parts = const PartsSummary()});
+      this.workerFinishedAt, this.autoCompleteAt, this.partsAmount = '0.00', this.parts = const PartsSummary(),
+      this.voiceNote});
 
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: parseInt(j['id']),
@@ -390,6 +395,7 @@ class Booking {
         guarantee: j['guarantee'] is Map ? BookingGuarantee.fromJson(asMap(j['guarantee'])) : const BookingGuarantee(),
         partsAmount: j['parts_amount'] == null ? '0.00' : str(j['parts_amount']),
         parts: j['parts'] is Map ? PartsSummary.fromJson(asMap(j['parts'])) : const PartsSummary(),
+        voiceNote: j['voice_note'] is Map ? VoiceNoteInfo.fromJson(asMap(j['voice_note'])) : null,
         createdAt: parseDate(j['created_at']),
       );
 
@@ -419,6 +425,9 @@ class Booking {
 
   /// Parts on this booking, and whether the viewer can add (worker) or approve (customer) them.
   final PartsSummary parts;
+
+  /// The customer's voice note describing the problem, for the booked worker.
+  final VoiceNoteInfo? voiceNote;
   final String title;
   final String categoryName;
   final DateTime? preferredTime;
@@ -712,6 +721,17 @@ class JobPhoto {
   final String caption;
   final String fileUrl;
   final DateTime? createdAt;
+}
+
+/// A private voice note in which the customer describes the problem. Download it with the
+/// viewer's login (`api.voiceNoteBytes`).
+class VoiceNoteInfo {
+  const VoiceNoteInfo({required this.seconds, required this.contentType, required this.url});
+  factory VoiceNoteInfo.fromJson(Map<String, dynamic> j) =>
+      VoiceNoteInfo(seconds: parseInt(j['seconds']), contentType: str(j['content_type']), url: str(j['url']));
+  final int seconds;
+  final String contentType;
+  final String url;
 }
 
 /// Parts and materials on a booking, and what the viewer can do with them now.

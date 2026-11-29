@@ -15,6 +15,7 @@ from apps.safety.views import BookingShareView, BookingSosView
 from apps.portfolio.views import MyPortfolioPhotoView, MyPortfolioReorderView, MyPortfolioView, WorkerPortfolioView
 from apps.jobphotos.views import BookingPhotoFileView, BookingPhotosView, BookingPhotoView
 from apps.guarantee.views import BookingGuaranteeView
+from apps.voicenotes.views import BookingVoiceNoteView, RequestVoiceNoteView
 from apps.parts.views import (
     BookingPartApproveView,
     BookingPartReceiptView,
@@ -61,6 +62,8 @@ api_v1 = [
     path("bookings/<int:booking_id>/photos/<int:pk>/", BookingPhotoView.as_view(), name="booking-photo"),
     path("bookings/<int:booking_id>/photos/<int:pk>/file/", BookingPhotoFileView.as_view(), name="booking-photo-file"),
     path("bookings/<int:booking_id>/guarantee/", BookingGuaranteeView.as_view(), name="booking-guarantee"),
+    path("requests/<int:pk>/voice-note/", RequestVoiceNoteView.as_view(), name="request-voice-note"),
+    path("bookings/<int:booking_id>/voice-note/", BookingVoiceNoteView.as_view(), name="booking-voice-note"),
     path("bookings/<int:booking_id>/parts/", BookingPartsView.as_view(), name="booking-parts"),
     path("bookings/<int:booking_id>/parts/<int:pk>/", BookingPartView.as_view(), name="booking-part"),
     path("bookings/<int:booking_id>/parts/<int:pk>/approve/", BookingPartApproveView.as_view(), name="booking-part-approve"),

@@ -174,6 +174,7 @@
     }
   },
   "budgetOptional": "Your budget (optional)",
+  "call": "Call",
   "cancel": "Cancel",
   "cancelBooking": "Cancel booking",
   "cancelBookingQ": "Cancel this booking?",
@@ -203,6 +204,12 @@
   "@cancelledReason": {
     "placeholders": {
       "reason": {}
+    }
+  },
+  "cannotOpenDialer": "Could not open the phone app. The number is {number}.",
+  "@cannotOpenDialer": {
+    "placeholders": {
+      "number": {}
     }
   },
   "cannotTakeJob": "I cannot take this job",
@@ -402,6 +409,7 @@
   "customerNotThere": "Customer not there",
   "customerNotThereQ": "Report that the customer was not there?",
   "customersPaid": "Customers paid",
+  "customersVoiceNote": "Customer's voice note",
   "dateRange": "{start} to {end}",
   "@dateRange": {
     "placeholders": {
@@ -801,6 +809,7 @@
       "ref": {}
     }
   },
+  "microphoneNeeded": "Allow the microphone to record a voice note.",
   "minPayoutHint": "You can ask for a payout from {amount}.",
   "@minPayoutHint": {
     "placeholders": {
@@ -1216,6 +1225,7 @@
   "placeNameLabel": "Name of this place",
   "planPaymentWindowClosed": "Your plan activates once the payment is confirmed.",
   "plans": "Plans",
+  "play": "Play",
   "postAJob": "Post a job",
   "postJobGetOffers": "Post job and get offers",
   "preferredTime": "Preferred time",
@@ -1296,6 +1306,14 @@
   "recentJobs": "Recent jobs",
   "recentVisits": "Recent visits",
   "reconnecting": "Reconnecting…",
+  "recordVoiceNote": "Record a voice note (optional)",
+  "recordingFailed": "The recording did not work. Please try again.",
+  "recordingVoice": "Recording… {time}",
+  "@recordingVoice": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "refreshJobs": "Refresh jobs",
   "refundedToCustomer": "Refunded to the customer: {amount}",
   "@refundedToCustomer": {
@@ -1698,6 +1716,7 @@
   },
   "statusVerified": "Verified",
   "statusWithdrawn": "Withdrawn",
+  "stop": "Stop",
   "stopGettingJobs": "You will stop getting these jobs.",
   "stopRepeating": "Stop repeating",
   "stopRepeatingBody": "No more visits will be posted. Jobs already posted stay as they are.",
@@ -1891,6 +1910,16 @@
   "visitFailed": "Could not be posted",
   "visitSentToAll": "Sent to workers nearby",
   "visitSentToWorker": "Sent to your worker",
+  "voiceMaxLength": "Up to 2 minutes. Tap Stop when you are done.",
+  "voiceNoteFailed": "Could not play the voice note.",
+  "voiceNoteLength": "Voice note ({time})",
+  "@voiceNoteLength": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "voiceOnlyBookedWorker": "Only the worker you book will hear your voice note.",
+  "voiceUploadFailed": "Your job is posted, but the voice note could not be sent.",
   "waitingForCounter": "Waiting for {name} to respond to your counter offer.",
   "@waitingForCounter": {
     "placeholders": {
@@ -2018,5 +2047,6 @@
   "yourOffer": "Your offer",
   "yourPhoneNumber": "Your phone number",
   "yourPlan": "Your plan",
-  "yourPrice": "Your price"
+  "yourPrice": "Your price",
+  "yourVoiceNote": "Your voice note"
 }

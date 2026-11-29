@@ -608,6 +608,12 @@ abstract class AppLocalizations {
   /// **'Your budget (optional)'**
   String get budgetOptional;
 
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -667,6 +673,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled: {reason}'**
   String cancelledReason(Object reason);
+
+  /// No description provided for @cannotOpenDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone app. The number is {number}.'**
+  String cannotOpenDialer(Object number);
 
   /// No description provided for @cannotTakeJob.
   ///
@@ -1291,6 +1303,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customers paid'**
   String get customersPaid;
+
+  /// No description provided for @customersVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s voice note'**
+  String get customersVoiceNote;
 
   /// No description provided for @dateRange.
   ///
@@ -2401,6 +2419,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{method} · ref {ref}'**
   String methodRef(Object method, Object ref);
+
+  /// No description provided for @microphoneNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to record a voice note.'**
+  String get microphoneNeeded;
 
   /// No description provided for @minPayoutHint.
   ///
@@ -3608,6 +3632,12 @@ abstract class AppLocalizations {
   /// **'Plans'**
   String get plans;
 
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
   /// No description provided for @postAJob.
   ///
   /// In en, this message translates to:
@@ -3895,6 +3925,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reconnecting…'**
   String get reconnecting;
+
+  /// No description provided for @recordVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice note (optional)'**
+  String get recordVoiceNote;
+
+  /// No description provided for @recordingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording did not work. Please try again.'**
+  String get recordingFailed;
+
+  /// No description provided for @recordingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… {time}'**
+  String recordingVoice(Object time);
 
   /// No description provided for @refreshJobs.
   ///
@@ -4976,6 +5024,12 @@ abstract class AppLocalizations {
   /// **'Withdrawn'**
   String get statusWithdrawn;
 
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
   /// No description provided for @stopGettingJobs.
   ///
   /// In en, this message translates to:
@@ -5522,6 +5576,36 @@ abstract class AppLocalizations {
   /// **'Sent to your worker'**
   String get visitSentToWorker;
 
+  /// No description provided for @voiceMaxLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2 minutes. Tap Stop when you are done.'**
+  String get voiceMaxLength;
+
+  /// No description provided for @voiceNoteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play the voice note.'**
+  String get voiceNoteFailed;
+
+  /// No description provided for @voiceNoteLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note ({time})'**
+  String voiceNoteLength(Object time);
+
+  /// No description provided for @voiceOnlyBookedWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the worker you book will hear your voice note.'**
+  String get voiceOnlyBookedWorker;
+
+  /// No description provided for @voiceUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your job is posted, but the voice note could not be sent.'**
+  String get voiceUploadFailed;
+
   /// No description provided for @waitingForCounter.
   ///
   /// In en, this message translates to:
@@ -5911,6 +5995,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your price'**
   String get yourPrice;
+
+  /// No description provided for @yourVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice note'**
+  String get yourVoiceNote;
 }
 
 class _AppLocalizationsDelegate

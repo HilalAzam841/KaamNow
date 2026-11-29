@@ -306,6 +306,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get budgetOptional => 'آپ کا بجٹ (اختیاری)';
 
   @override
+  String get call => 'کال کریں';
+
+  @override
   String get cancel => 'منسوخ';
 
   @override
@@ -341,6 +344,11 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String cancelledReason(Object reason) {
     return 'منسوخ: $reason';
+  }
+
+  @override
+  String cannotOpenDialer(Object number) {
+    return 'فون ایپ نہیں کھل سکی۔ نمبر $number ہے۔';
   }
 
   @override
@@ -699,6 +707,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get customersPaid => 'گاہکوں نے ادا کیا';
+
+  @override
+  String get customersVoiceNote => 'گاہک کا وائس نوٹ';
 
   @override
   String dateRange(String start, String end) {
@@ -1368,6 +1379,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String methodRef(Object method, Object ref) {
     return '$method · حوالہ $ref';
   }
+
+  @override
+  String get microphoneNeeded =>
+      'وائس نوٹ ریکارڈ کرنے کے لیے مائیکروفون کی اجازت دیں۔';
 
   @override
   String minPayoutHint(Object amount) {
@@ -2101,6 +2116,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get plans => 'پلان';
 
   @override
+  String get play => 'چلائیں';
+
+  @override
   String get postAJob => 'کام پوسٹ کریں';
 
   @override
@@ -2262,6 +2280,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get reconnecting => 'دوبارہ جڑ رہا ہے…';
+
+  @override
+  String get recordVoiceNote => 'وائس نوٹ ریکارڈ کریں (اختیاری)';
+
+  @override
+  String get recordingFailed => 'ریکارڈنگ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String recordingVoice(Object time) {
+    return 'ریکارڈنگ… $time';
+  }
 
   @override
   String get refreshJobs => 'کام دوبارہ لوڈ کریں';
@@ -2903,6 +2932,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusWithdrawn => 'واپس لے لی';
 
   @override
+  String get stop => 'روکیں';
+
+  @override
   String get stopGettingJobs => 'آپ کو یہ کام ملنا بند ہو جائیں گے۔';
 
   @override
@@ -3218,6 +3250,26 @@ class AppLocalizationsUr extends AppLocalizations {
   String get visitSentToWorker => 'آپ کے ورکر کو بھیجا گیا';
 
   @override
+  String get voiceMaxLength =>
+      'زیادہ سے زیادہ 2 منٹ۔ بات مکمل ہو جائے تو \"روکیں\" دبائیں۔';
+
+  @override
+  String get voiceNoteFailed => 'وائس نوٹ نہیں چل سکا۔';
+
+  @override
+  String voiceNoteLength(Object time) {
+    return 'وائس نوٹ ($time)';
+  }
+
+  @override
+  String get voiceOnlyBookedWorker =>
+      'آپ کا وائس نوٹ صرف وہ کاریگر سنے گا جسے آپ بک کریں گے۔';
+
+  @override
+  String get voiceUploadFailed =>
+      'آپ کا کام پوسٹ ہو گیا، لیکن وائس نوٹ نہیں بھیجا جا سکا۔';
+
+  @override
   String waitingForCounter(Object name) {
     return '$name کے جواب کا انتظار ہے۔';
   }
@@ -3439,4 +3491,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get yourPrice => 'آپ کی قیمت';
+
+  @override
+  String get yourVoiceNote => 'آپ کا وائس نوٹ';
 }

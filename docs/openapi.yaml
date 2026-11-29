@@ -174,6 +174,7 @@ paths:
           - subscription_activated
           - user_reactivated
           - user_suspended
+          - voice_note_played
           - worker_rejected
           - worker_verified
         description: |-
@@ -204,6 +205,7 @@ paths:
           * `review_moderated` - Review, review photo or reply hidden or shown
           * `job_photo_viewed` - Before or after job photo viewed
           * `part_receipt_viewed` - Parts receipt photo viewed
+          * `voice_note_played` - Job voice note played
       - in: query
         name: actor
         schema:
@@ -1928,6 +1930,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedServiceRequestList'
+          description: ''
+  /api/v1/admin/requests/{id}/voice-note/:
+    get:
+      operationId: admin_requests_voice_note_retrieve
+      summary: Playing a voice note is audited
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            audio/mp4:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/admin/revenue/:
     get:
@@ -4032,6 +4056,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SosAlert'
+          description: ''
+  /api/v1/bookings/{booking_id}/voice-note/:
+    get:
+      operationId: bookings_voice_note_retrieve
+      description: The booked worker (or the customer) plays the voice note of the
+        booking's job.
+      summary: Play the customer's voice note (booking customer and worker only)
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            audio/mp4:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/bookings/{id}/:
     get:
@@ -6606,6 +6654,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServiceRequest'
           description: ''
+  /api/v1/requests/{id}/voice-note/:
+    get:
+      operationId: requests_voice_note_retrieve
+      description: 'The customer''s voice note on their own job: upload (replaces),
+        play, remove.'
+      summary: Play my voice note
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            audio/mp4:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: requests_voice_note_create
+      description: 'The customer''s voice note on their own job: upload (replaces),
+        play, remove.'
+      summary: Add a voice note describing the problem (only the booked worker will
+        hear it)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoiceNoteUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceNote'
+          description: ''
+    delete:
+      operationId: requests_voice_note_destroy
+      description: 'The customer''s voice note on their own job: upload (replaces),
+        play, remove.'
+      summary: Remove my voice note
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/requests/{request_id}/offers/:
     get:
       operationId: requests_offers_list
@@ -9478,6 +9597,7 @@ components:
       - review_moderated
       - job_photo_viewed
       - part_receipt_viewed
+      - voice_note_played
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -9507,6 +9627,7 @@ components:
         * `review_moderated` - Review, review photo or reply hidden or shown
         * `job_photo_viewed` - Before or after job photo viewed
         * `part_receipt_viewed` - Parts receipt photo viewed
+        * `voice_note_played` - Job voice note played
     AuthResponse:
       type: object
       properties:
@@ -9737,6 +9858,13 @@ components:
           description: 'Parts and materials: approved total, how many wait for the
             customer, and what the viewer can do.'
           readOnly: true
+        voice_note:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+          description: The customer's voice note describing the problem (seconds,
+            url), or null. Only the booking's customer and worker see bookings.
         created_at:
           type: string
           format: date-time
@@ -9781,6 +9909,7 @@ components:
       - title
       - total_amount
       - updated_at
+      - voice_note
       - worker
       - worker_finished_at
     BookingCancelRequest:
@@ -14853,6 +14982,12 @@ components:
           items:
             $ref: '#/components/schemas/ServiceRequestImage'
           readOnly: true
+        voice_note:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+          description: The customer's voice note (seconds, url), or null.
         offers_count:
           type: integer
           readOnly: true
@@ -14919,6 +15054,7 @@ components:
       - status
       - title
       - updated_at
+      - voice_note
     ServiceRequestCreateRequest:
       type: object
       properties:
@@ -15780,6 +15916,35 @@ components:
         * `pending` - Pending review
         * `verified` - Verified
         * `rejected` - Rejected
+    VoiceNote:
+      type: object
+      properties:
+        seconds:
+          type: integer
+        content_type:
+          type: string
+        url:
+          type: string
+          description: Authenticated download path.
+      required:
+      - content_type
+      - seconds
+      - url
+    VoiceNoteUploadRequest:
+      type: object
+      properties:
+        audio:
+          type: string
+          format: binary
+          description: m4a (AAC), ogg or webm (Opus), wav or mp3; up to 2 MB.
+        seconds:
+          type: integer
+          maximum: 120
+          minimum: 1
+          description: Length of the recording.
+      required:
+      - audio
+      - seconds
     WaiveRequest:
       type: object
       properties:

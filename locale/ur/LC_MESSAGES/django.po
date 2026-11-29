@@ -2152,6 +2152,26 @@ msgstr "لوکیشن درست نہیں۔"
 msgid "Live location is only shared during an active booking."
 msgstr "لائیو لوکیشن صرف جاری بکنگ کے دوران شیئر ہوتی ہے۔"
 
+#: apps/voicenotes/services.py
+msgid "Only the customer who posted the job can change its voice note."
+msgstr "صرف کام پوسٹ کرنے والا گاہک اس کا وائس نوٹ بدل سکتا ہے۔"
+
+#: apps/voicenotes/services.py
+msgid "The voice note can only be changed while the job is open for offers."
+msgstr "وائس نوٹ صرف تب بدلا جا سکتا ہے جب کام پیشکشوں کے لیے کھلا ہو۔"
+
+#: apps/voicenotes/services.py
+msgid "The voice note is too large. Keep it under 2 minutes."
+msgstr "وائس نوٹ بہت بڑا ہے۔ اسے 2 منٹ سے کم رکھیں۔"
+
+#: apps/voicenotes/services.py
+msgid "A voice note can be up to 2 minutes long."
+msgstr "وائس نوٹ زیادہ سے زیادہ 2 منٹ کا ہو سکتا ہے۔"
+
+#: apps/voicenotes/services.py
+msgid "This is not a supported audio recording."
+msgstr "یہ قابل قبول آڈیو ریکارڈنگ نہیں ہے۔"
+
 #: apps/billing/models.py
 msgid "JazzCash"
 msgstr "جاز کیش"
