@@ -82,6 +82,15 @@ msgid "Only customer and worker accounts can self-register."
 msgstr "صرف گاہک اور کاریگر خود رجسٹر ہو سکتے ہیں۔"
 
 #: apps/accounts/services.py
+msgid "New worker waiting for approval"
+msgstr "نیا کاریگر منظوری کا منتظر ہے"
+
+#: apps/accounts/services.py
+#, python-brace-format
+msgid "{name} has registered and uploaded their CNIC. Review them under Workers."
+msgstr "{name} نے رجسٹریشن کر کے اپنا شناختی کارڈ اپ لوڈ کر دیا ہے۔ کاریگر والے حصے میں جائزہ لیں۔"
+
+#: apps/accounts/services.py
 msgid "This worker is already verified."
 msgstr "اس کاریگر کی تصدیق پہلے ہو چکی ہے۔"
 
@@ -90,12 +99,12 @@ msgid "Worker has not uploaded CNIC documents yet."
 msgstr "کاریگر نے ابھی شناختی کارڈ اپ لوڈ نہیں کیا۔"
 
 #: apps/accounts/services.py
-msgid "Account verified"
-msgstr "اکاؤنٹ کی تصدیق ہو گئی"
+msgid "You are registered successfully"
+msgstr "آپ کامیابی سے رجسٹر ہو گئے ہیں"
 
 #: apps/accounts/services.py
-msgid "Your KaamNow service provider account is verified. You can now go online and receive jobs."
-msgstr "آپ کے کام ناؤ کاریگر اکاؤنٹ کی تصدیق ہو گئی ہے۔ اب آپ آن لائن ہو کر کام حاصل کر سکتے ہیں۔"
+msgid "Your KaamNow service provider account is approved. You can now go online and receive jobs."
+msgstr "آپ کا کام ناؤ کاریگر اکاؤنٹ منظور ہو گیا ہے۔ اب آپ آن لائن ہو کر کام حاصل کر سکتے ہیں۔"
 
 #: apps/accounts/services.py
 msgid "Verification unsuccessful"
@@ -121,6 +130,15 @@ msgstr "آن لائن ہونے سے پہلے کم از کم ایک سروس شا
 #: apps/accounts/services.py
 msgid "You cannot suspend your own account."
 msgstr "آپ اپنا اکاؤنٹ معطل نہیں کر سکتے۔"
+
+#: apps/accounts/tasks.py
+msgid "KaamNow: you are registered successfully. Open the app, go online and start getting jobs."
+msgstr "کام ناؤ: آپ کامیابی سے رجسٹر ہو گئے ہیں۔ ایپ کھولیں، آن لائن ہوں اور کام حاصل کرنا شروع کریں۔"
+
+#: apps/accounts/tasks.py
+#, python-brace-format
+msgid "KaamNow: your registration was not approved: {reason}. Open the app to update your details."
+msgstr "کام ناؤ: آپ کی رجسٹریشن منظور نہیں ہوئی: {reason}۔ اپنی تفصیلات درست کرنے کے لیے ایپ کھولیں۔"
 
 #: apps/accounts/views.py
 msgid "If an account matches, password reset instructions have been sent."

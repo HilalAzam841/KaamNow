@@ -3962,6 +3962,18 @@ abstract class AppLocalizations {
   /// **'Refunded to you: {amount}'**
   String refundedToYou(Object amount);
 
+  /// No description provided for @registrationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration pending'**
+  String get registrationPending;
+
+  /// No description provided for @registrationPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow is checking your details. You will get a message in the app and an SMS when you are approved.'**
+  String get registrationPendingHint;
+
   /// No description provided for @reject.
   ///
   /// In en, this message translates to:
@@ -5845,6 +5857,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worker profile, services and documents'**
   String get workerProfileServicesDocs;
+
+  /// No description provided for @workerRegisteredPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Your registration is pending until KaamNow approves it. Upload both sides of your CNIC to send it.'**
+  String get workerRegisteredPending;
 
   /// No description provided for @workerSaved.
   ///

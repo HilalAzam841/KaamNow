@@ -311,10 +311,18 @@ class WorkerDocumentView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         worker = self.request.user.worker_profile
         upload = serializer.validated_data["file"]
+        cnic = {WorkerDocument.DocumentType.CNIC_FRONT, WorkerDocument.DocumentType.CNIC_BACK}
+        had = set(worker.documents.filter(document_type__in=cnic).values_list("document_type", flat=True))
         serializer.save(worker=worker, original_filename=upload.name[:255])
-        if worker.verification_status == WorkerProfile.VerificationStatus.REJECTED:
+        resubmitted = worker.verification_status == WorkerProfile.VerificationStatus.REJECTED
+        if resubmitted:
             worker.verification_status = WorkerProfile.VerificationStatus.PENDING
             worker.save(update_fields=["verification_status", "updated_at"])
+        now = set(worker.documents.filter(document_type__in=cnic).values_list("document_type", flat=True))
+        # Tell the admins once the registration is complete (both CNIC sides), or sent again after a rejection.
+        if worker.verification_status == WorkerProfile.VerificationStatus.PENDING and now == cnic and (
+                had != cnic or resubmitted):
+            services.notify_admins_new_worker(worker)
 
 
 class WorkerAvailabilityView(APIView):

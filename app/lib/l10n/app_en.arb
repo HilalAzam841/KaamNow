@@ -1327,6 +1327,8 @@
       "amount": {}
     }
   },
+  "registrationPending": "Registration pending",
+  "registrationPendingHint": "KaamNow is checking your details. You will get a message in the app and an SMS when you are approved.",
   "reject": "Reject",
   "rejectOfferQ": "Reject this offer?",
   "rejectPartReason": "Why? The worker will see this.",
@@ -2003,6 +2005,7 @@
   "workerPositionNow": "Where the worker is now",
   "workerProfile": "Worker profile",
   "workerProfileServicesDocs": "Worker profile, services and documents",
+  "workerRegisteredPending": "Account created. Your registration is pending until KaamNow approves it. Upload both sides of your CNIC to send it.",
   "workerSaved": "Worker saved. Find them in My workers.",
   "workerSays": "Worker",
   "workerSaysFinished": "{name} says the work is finished. Tap Job completed if you are happy with it.",

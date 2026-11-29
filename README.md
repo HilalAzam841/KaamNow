@@ -437,6 +437,14 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | When posting a job, the customer can record a voice note of up to 2 minutes as well as typing. They can listen to it and record again before posting | app: new job screen, `POST requests/{id}/voice-note/` (multipart `audio`, `seconds`), `DELETE` the same path |
 | Only the worker whose offer the customer accepts hears it: it is in the booking, never in what bidding workers see, and it can only be downloaded by the booking's customer and worker. Admins can play it for disputes, and every play is audited | `voice_note` on bookings and on the customer's own job, `GET bookings/{id}/voice-note/`, `GET requests/{id}/voice-note/`, `GET admin/requests/{id}/voice-note/` |
 | The recording is private (outside the public media folder, random name, no-store). Its type is checked from the file's first bytes (m4a, ogg, webm, wav or mp3), up to 2 MB, and it can only be changed while the job is open for offers | `apps/voicenotes/` |
+
+### Stage 35: worker approval messages
+
+| Feature | Where |
+|---|---|
+| New workers are registered only after an admin approves them (this was already the rule: unverified workers cannot go online or send offers). Right after sign-up the app says the registration is pending, and the job feed shows what is missing (both CNIC sides) or, once sent, "Registration pending" | app: sign-up, job feed banner |
+| Admins get a notification as soon as a worker has uploaded both CNIC sides, and again if a rejected worker sends new documents | `notify_admins_new_worker` in `apps/accounts/services.py` |
+| When an admin approves, the worker gets an app notification and an SMS in their language: "You are registered successfully". A rejection is sent the same way, with the reason. The SMS is sent after the decision is saved, retried if the SMS service fails, and skipped when no SMS service is set up | `apps/accounts/tasks.py` (`text_worker_decision`), `SMS_BACKEND` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).
