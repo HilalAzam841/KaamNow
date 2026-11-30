@@ -52,6 +52,9 @@ def verify_worker(worker: WorkerProfile, admin_user, request=None):
         document_type__in=[WorkerDocument.DocumentType.CNIC_FRONT, WorkerDocument.DocumentType.CNIC_BACK]
     ).exists():
         raise BusinessRuleError(_("Worker has not uploaded CNIC documents yet."))
+    from apps.skills.services import check_can_verify
+
+    check_can_verify(worker)
     worker.verification_status = WorkerProfile.VerificationStatus.VERIFIED
     worker.verified_at = timezone.now()
     worker.verified_by = admin_user

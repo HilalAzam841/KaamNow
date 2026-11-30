@@ -2222,3 +2222,57 @@ msgstr "%(service)s کی سروس ابھی %(city)s میں دستیاب نہیں
 #: apps/cities/serializers.py
 msgid "A city with this name already exists."
 msgstr "اس نام کا شہر پہلے سے موجود ہے۔"
+
+#: apps/skills/services.py
+msgid "Answer every question."
+msgstr "ہر سوال کا جواب دیں۔"
+
+#: apps/skills/models.py apps/skills/serializers.py
+msgid "Give 2 to 4 answers."
+msgstr "2 سے 4 جواب لکھیں۔"
+
+#: apps/skills/models.py apps/skills/serializers.py
+msgid "Give an Urdu answer for every answer, or none."
+msgstr "ہر جواب کا اردو ترجمہ لکھیں، یا کسی کا بھی نہیں۔"
+
+#: apps/skills/serializers.py
+msgid "Give the answers as a list of text."
+msgstr "جواب متن کی فہرست کی صورت میں دیں۔"
+
+#: apps/skills/models.py apps/skills/serializers.py
+msgid "Pick one of the answers."
+msgstr "جوابات میں سے ایک چنیں۔"
+
+#: apps/skills/services.py
+msgid "Skills tests are switched off."
+msgstr "مہارت کے ٹیسٹ بند ہیں۔"
+
+#: apps/skills/services.py
+msgid "There is no skills test for this service on your profile."
+msgstr "آپ کی پروفائل میں اس سروس کا کوئی مہارت کا ٹیسٹ نہیں۔"
+
+#: apps/skills/services.py
+msgid "This is not your test."
+msgstr "یہ آپ کا ٹیسٹ نہیں۔"
+
+#: apps/skills/services.py
+msgid "This test has already been handed in."
+msgstr "یہ ٹیسٹ پہلے ہی جمع ہو چکا ہے۔"
+
+#: apps/skills/services.py
+#, python-format
+msgid "This worker has not passed the skills test for: %(services)s."
+msgstr "اس کاریگر نے ان سروسز کا مہارت کا ٹیسٹ پاس نہیں کیا: %(services)s۔"
+
+#: apps/skills/services.py
+msgid "Time is up for this test. Start it again when you can."
+msgstr "اس ٹیسٹ کا وقت ختم ہو گیا۔ جب ممکن ہو دوبارہ شروع کریں۔"
+
+#: apps/skills/services.py
+#, python-format
+msgid "You can try this test again from %(time)s."
+msgstr "آپ یہ ٹیسٹ %(time)s سے دوبارہ دے سکتے ہیں۔"
+
+#: apps/skills/services.py
+msgid "You have already passed this test."
+msgstr "آپ یہ ٹیسٹ پہلے ہی پاس کر چکے ہیں۔"

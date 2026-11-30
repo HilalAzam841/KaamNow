@@ -46,17 +46,24 @@ class AdminDocument {
 
 /// A worker as admins see it: the full profile plus private documents.
 class AdminWorker {
-  AdminWorker({required this.profile, this.email, this.documents = const [], this.createdAt});
+  AdminWorker({required this.profile, this.email, this.documents = const [], this.createdAt,
+      this.skillTests = const []});
   factory AdminWorker.fromJson(Map<String, dynamic> j) => AdminWorker(
         profile: WorkerProfile.fromJson(j),
         email: j['email'] as String?,
         documents: parseList(j['documents'], AdminDocument.fromJson),
         createdAt: parseDate(j['created_at']),
+        skillTests: parseList(j['skill_tests'], SkillTestRow.fromJson),
       );
   final WorkerProfile profile;
   final String? email;
   final List<AdminDocument> documents;
   final DateTime? createdAt;
+
+  /// Each service's skills test and how the worker did.
+  final List<SkillTestRow> skillTests;
+
+  bool get skillTestsPassed => skillTests.every((t) => t.passed);
 
   bool get hasBothCnicSides =>
       documents.any((d) => d.type == 'cnic_front') && documents.any((d) => d.type == 'cnic_back');
@@ -177,7 +184,8 @@ class PlatformSettings {
       this.reminderSmsEnabled = false, this.noShowGraceMinutes = 30, this.cancellationFeeEnabled = true,
       this.cancellationFreeMinutes = 5, this.cancellationWindowMinutes = 120, this.lateCancellationFee = '200.00',
       this.onTheWayCancellationFee = '300.00', this.tipsEnabled = true, this.tipMaxAmount = '5000.00',
-      this.tipWindowDays = 7, this.guaranteeEnabled = true, this.guaranteeDays = 7, this.updatedAt});
+      this.tipWindowDays = 7, this.guaranteeEnabled = true, this.guaranteeDays = 7, this.skillTestEnabled = true,
+      this.skillTestQuestions = 5, this.skillTestPassPercent = 70, this.skillTestRetryHours = 24, this.updatedAt});
   factory PlatformSettings.fromJson(Map<String, dynamic> j) => PlatformSettings(
       commissionPercent: str(j['commission_percent']),
       emergencyFee: str(j['emergency_fee']),
@@ -200,6 +208,10 @@ class PlatformSettings {
       tipWindowDays: parseInt(j['tip_window_days'], 7),
       guaranteeEnabled: j['guarantee_enabled'] != false,
       guaranteeDays: parseInt(j['guarantee_days'], 7),
+      skillTestEnabled: j['skill_test_enabled'] != false,
+      skillTestQuestions: parseInt(j['skill_test_questions'], 5),
+      skillTestPassPercent: parseInt(j['skill_test_pass_percent'], 70),
+      skillTestRetryHours: parseInt(j['skill_test_retry_hours'], 24),
       updatedAt: parseDate(j['updated_at']));
   final bool cancellationFeeEnabled;
   final int cancellationFreeMinutes;
@@ -211,6 +223,10 @@ class PlatformSettings {
   final int tipWindowDays;
   final bool guaranteeEnabled;
   final int guaranteeDays;
+  final bool skillTestEnabled;
+  final int skillTestQuestions;
+  final int skillTestPassPercent;
+  final int skillTestRetryHours;
   final bool reminderSmsEnabled;
   final int noShowGraceMinutes;
   final String referralReward;
@@ -528,4 +544,30 @@ class AdminCity {
   final int sortOrder;
   final int openRequests;
   final int totalRequests;
+}
+
+/// A skills-test question as admins write it.
+class AdminSkillQuestion {
+  AdminSkillQuestion({required this.id, required this.category, this.categoryName = '', required this.text,
+      this.textUr = '', required this.choices, this.choicesUr = const [], required this.correctChoice,
+      this.isActive = true});
+  factory AdminSkillQuestion.fromJson(Map<String, dynamic> j) => AdminSkillQuestion(
+      id: parseInt(j['id']),
+      category: parseInt(j['category']),
+      categoryName: str(j['category_name']),
+      text: str(j['text']),
+      textUr: str(j['text_ur']),
+      choices: [for (final c in (j['choices'] as List? ?? const [])) str(c)],
+      choicesUr: [for (final c in (j['choices_ur'] as List? ?? const [])) str(c)],
+      correctChoice: parseInt(j['correct_choice']),
+      isActive: j['is_active'] == true);
+  final int id;
+  final int category;
+  final String categoryName;
+  final String text;
+  final String textUr;
+  final List<String> choices;
+  final List<String> choicesUr;
+  final int correctChoice;
+  final bool isActive;
 }

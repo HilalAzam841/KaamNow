@@ -14,6 +14,7 @@ from apps.guarantee.views import AdminGuaranteeClaimViewSet
 from apps.parts.views import AdminBookingPartReceiptView, AdminBookingPartsView
 from apps.voicenotes.views import AdminRequestVoiceNoteView
 from apps.cities.views import AdminCityViewSet
+from apps.skills.views import AdminSkillQuestionViewSet, AdminSkillTestViewSet
 
 from . import views
 
@@ -34,6 +35,8 @@ router.register("tips", AdminTipViewSet, basename="admin-tip")
 router.register("guarantee-claims", AdminGuaranteeClaimViewSet, basename="admin-guarantee-claim")
 router.register("reviews", AdminReviewViewSet, basename="admin-review")
 router.register("cities", AdminCityViewSet, basename="admin-city")
+router.register("skill-questions", AdminSkillQuestionViewSet, basename="admin-skill-question")
+router.register("skill-tests", AdminSkillTestViewSet, basename="admin-skill-test")
 router.register("settlements", views.AdminSettlementViewSet, basename="admin-settlement")
 
 urlpatterns = [

@@ -61,6 +61,7 @@ switch ($Command) {
         Ensure-Venv
         Install-Packages
         Run $python @('manage.py', 'migrate')
+        Run $python @('manage.py', 'seed_skill_questions')
         App-Packages
         Write-Host "`nUp to date. Start the server again."
     }

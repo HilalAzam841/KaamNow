@@ -53,6 +53,7 @@
       "amount": {}
     }
   },
+  "answerAllQuestions": "Answer every question first.",
   "anyWorkerNearby": "Any free worker nearby",
   "anythingToAdd": "Anything to add? (optional)",
   "appName": "KaamNow",
@@ -355,6 +356,7 @@
   "contactPhoneLabel": "Mobile number",
   "contactRemoved": "Removed.",
   "continueAction": "Continue",
+  "continueTest": "Carry on",
   "copyInvite": "Copy invite",
   "copyLink": "Copy link",
   "couldNotGetLocation": "Could not get your location.",
@@ -629,6 +631,7 @@
       "date": {}
     }
   },
+  "handIn": "Hand in",
   "helpAndComplaints": "Help and complaints",
   "hireHelp": "Hire help",
   "homeIntro": "Describe the job, get prices from nearby verified workers, and pick the one you like.",
@@ -970,6 +973,7 @@
     }
   },
   "noShowWorkerReported": "Reported: the worker did not come.",
+  "noSkillTests": "None of your services needs a skills test.",
   "noSlotsLeft": "No time slots left on this day. Choose another day.",
   "noTimeOff": "No days off planned.",
   "noTips": "No tips yet. Great work and a friendly word often bring one.",
@@ -1272,6 +1276,13 @@
   "pushSetting": "Notifications on this device",
   "pushTitle": "Get alerts on this device",
   "pushTurnedOn": "Notifications are on for this device.",
+  "questionOf": "Question {n} of {total}",
+  "@questionOf": {
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
   "rateThisJob": "Rate this job",
   "rateWorker": "Rate {name}",
   "@rateWorker": {
@@ -1525,6 +1536,7 @@
   "resetPassword": "Reset password",
   "resumeRepeating": "Resume",
   "resumedRepeating": "Resumed.",
+  "retryTest": "Try again",
   "reviewAddPhotos": "Add photos",
   "reviewPhotoFailed": "Your review was saved, but a photo could not be uploaded.",
   "reviewPhotosHint": "Up to {count} photos of the finished work. Location data is removed.",
@@ -1675,6 +1687,35 @@
   "shortBio": "Short bio",
   "showMore": "Show more",
   "sixDigitCode": "6-digit code from the customer",
+  "skillFailed": "Not passed · {percent}%",
+  "@skillFailed": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "skillInProgress": "Started, not handed in",
+  "skillNotTaken": "Not taken yet",
+  "skillPassed": "Passed · {percent}%",
+  "@skillPassed": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "skillRetryAt": "Try again from {time}",
+  "@skillRetryAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "skillTestIntro": "Each test has up to {questions} questions. You have {minutes} minutes and need {percent}% to pass.",
+  "@skillTestIntro": {
+    "placeholders": {
+      "questions": {},
+      "minutes": {},
+      "percent": {}
+    }
+  },
+  "skillTests": "Skills test",
   "skipNextVisit": "Skip next visit",
   "skippedNextVisit": "Next visit skipped.",
   "smsCode": "6-digit code",
@@ -1702,6 +1743,7 @@
   "sosSent": "SOS sent. Our team will call you now.",
   "sosTitle": "Need help?",
   "startRepeating": "Start repeating",
+  "startTest": "Start test",
   "startWork": "Start work",
   "startingPriceOptional": "Starting price (optional)",
   "statementReady": "Statement downloaded.",
@@ -1767,12 +1809,34 @@
   "tabMyOffers": "My offers",
   "tabMyRequests": "My requests",
   "tagline": "Trusted help in Lahore, at your price",
+  "takeSkillTest": "Take your skills test",
+  "takeSkillTestHint": "Pass a short quiz for {services} so KaamNow can approve you.",
+  "@takeSkillTestHint": {
+    "placeholders": {
+      "services": {}
+    }
+  },
   "tapMapToPin": "Tap the map to place the pin.",
   "tellUsWhatHappened": "Tell us what happened",
+  "testFailedTitle": "Not passed this time",
+  "testPassedTitle": "You passed!",
+  "testScore": "{correct} of {total} right.",
+  "@testScore": {
+    "placeholders": {
+      "correct": {},
+      "total": {}
+    }
+  },
   "textMyContacts": "Text it to my emergency contacts",
   "thanksConfirmed": "Thanks for confirming.",
   "thanksForReview": "Thanks for your review!",
   "thanksWillReview": "Thanks. KaamNow will review your report.",
+  "timeLeft": "Time left: {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "timeOff": "Days off",
   "timeOffAdded": "Days off added.",
   "timeOffExplain": "Holiday, wedding or leave. You get no new jobs on these days.",

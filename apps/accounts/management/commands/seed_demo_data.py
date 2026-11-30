@@ -76,6 +76,9 @@ class Command(BaseCommand):
                 category = ServiceCategory.objects.get(slug=slug)
                 WorkerService.objects.get_or_create(worker=profile, category=category)
 
+        from django.core.management import call_command
+
+        call_command("seed_skill_questions", stdout=self.stdout)
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready. Password for all demo accounts: {DEMO_PASSWORD}\n"
             "  Admin:    +923000000001\n  Customer: +923000000002\n"

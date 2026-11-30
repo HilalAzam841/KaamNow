@@ -505,6 +505,13 @@ class KaamNowApi {
 
   // ---- Worker ------------------------------------------------------------
   Future<WorkerProfile> myWorkerProfile() async => WorkerProfile.fromJson(asMap(await client.get('/workers/me/')));
+
+  // ---- skills tests -----------------------------------------------------------
+  Future<SkillTests> mySkillTests() async => SkillTests.fromJson(asMap(await client.get('/workers/me/skill-tests/')));
+  Future<SkillTestAttempt> startSkillTest(int category) async => SkillTestAttempt.fromJson(
+      asMap(await client.post('/workers/me/skill-tests/start/', body: {'category': category})));
+  Future<SkillTestAttempt> submitSkillTest(int attemptId, List<int> answers) async => SkillTestAttempt.fromJson(
+      asMap(await client.post('/workers/me/skill-tests/$attemptId/submit/', body: {'answers': answers})));
   Future<WorkerProfile> updateWorkerProfile(Map<String, dynamic> fields) async =>
       WorkerProfile.fromJson(asMap(await client.patch('/workers/me/', body: fields)));
   Future<WorkerProfile> uploadProfilePicture(UploadFile file) async =>

@@ -50,6 +50,10 @@ class _SettingsFormState extends State<_SettingsForm> {
   late final _tipDays = TextEditingController(text: '${widget.settings.tipWindowDays}');
   late bool _guarantee = widget.settings.guaranteeEnabled;
   late final _guaranteeDays = TextEditingController(text: '${widget.settings.guaranteeDays}');
+  late bool _skills = widget.settings.skillTestEnabled;
+  late final _skillQuestions = TextEditingController(text: '${widget.settings.skillTestQuestions}');
+  late final _skillPass = TextEditingController(text: '${widget.settings.skillTestPassPercent}');
+  late final _skillRetry = TextEditingController(text: '${widget.settings.skillTestRetryHours}');
   bool _saving = false;
 
   String? _number(String? v, {double max = 1e9}) {
@@ -86,6 +90,13 @@ class _SettingsFormState extends State<_SettingsForm> {
       if (_tipDays.text.trim() != '${s.tipWindowDays}') 'tip_window_days': int.parse(_tipDays.text.trim()),
       if (_guarantee != s.guaranteeEnabled) 'guarantee_enabled': _guarantee,
       if (_guaranteeDays.text.trim() != '${s.guaranteeDays}') 'guarantee_days': int.parse(_guaranteeDays.text.trim()),
+      if (_skills != s.skillTestEnabled) 'skill_test_enabled': _skills,
+      if (_skillQuestions.text.trim() != '${s.skillTestQuestions}')
+        'skill_test_questions': int.parse(_skillQuestions.text.trim()),
+      if (_skillPass.text.trim() != '${s.skillTestPassPercent}')
+        'skill_test_pass_percent': int.parse(_skillPass.text.trim()),
+      if (_skillRetry.text.trim() != '${s.skillTestRetryHours}')
+        'skill_test_retry_hours': int.parse(_skillRetry.text.trim()),
     };
     if (changes.isEmpty) return;
     if (changes.containsKey('commission_percent') &&
@@ -311,6 +322,46 @@ class _SettingsFormState extends State<_SettingsForm> {
                 validator: (v) {
                   final n = int.tryParse((v ?? '').trim());
                   return n == null || n < 1 || n > 90 ? 'Enter 1 to 90' : null;
+                },
+              ),
+              const SizedBox(height: 24),
+              Text('Skills test for new workers', style: Theme.of(context).textTheme.titleMedium),
+              SwitchListTile(
+                key: const Key('skills-enabled'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('New workers must pass a quiz before approval'),
+                subtitle: const Text('Only for services that have questions (Admin → Skill questions).'),
+                value: _skills,
+                onChanged: (v) => setState(() => _skills = v),
+              ),
+              TextFormField(
+                key: const Key('skills-questions'),
+                controller: _skillQuestions,
+                decoration: const InputDecoration(labelText: 'Questions in each test'),
+                keyboardType: TextInputType.number,
+                validator: (v) {
+                  final n = int.tryParse((v ?? '').trim());
+                  return n == null || n < 3 || n > 20 ? 'Enter 3 to 20' : null;
+                },
+              ),
+              TextFormField(
+                key: const Key('skills-pass'),
+                controller: _skillPass,
+                decoration: const InputDecoration(labelText: 'Pass mark (% of answers right)'),
+                keyboardType: TextInputType.number,
+                validator: (v) {
+                  final n = int.tryParse((v ?? '').trim());
+                  return n == null || n < 40 || n > 100 ? 'Enter 40 to 100' : null;
+                },
+              ),
+              TextFormField(
+                key: const Key('skills-retry'),
+                controller: _skillRetry,
+                decoration: const InputDecoration(labelText: 'Hours to wait before trying again (0 = right away)'),
+                keyboardType: TextInputType.number,
+                validator: (v) {
+                  final n = int.tryParse((v ?? '').trim());
+                  return n == null || n < 0 || n > 168 ? 'Enter 0 to 168' : null;
                 },
               ),
               const SizedBox(height: 16),

@@ -31,6 +31,7 @@ const adminDestinations = [
   _Dest('/admin/packages', 'Service packages', Icons.sell_rounded),
   _Dest('/admin/no-shows', 'No-shows', Icons.person_off_rounded),
   _Dest('/admin/cities', 'Cities', Icons.location_city_rounded),
+  _Dest('/admin/skill-questions', 'Skill questions', Icons.quiz_rounded),
   _Dest('/admin/settings', 'Settings', Icons.tune_rounded),
   _Dest('/admin/audit', 'Audit log', Icons.history_rounded),
 ];
@@ -66,28 +67,48 @@ class AdminShell extends StatelessWidget {
 
     if (wide) {
       return Scaffold(
-        body: Row(children: [
-          NavigationRail(
-            selectedIndex: _index,
-            extended: true,
-            minExtendedWidth: 200,
-            leading: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-              child: Row(children: [
-                Icon(Icons.handyman_rounded, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text('KaamNow Admin', style: theme.textTheme.titleMedium),
-              ]),
+        body: Row(
+          children: [
+            // Scrolls when the window is shorter than the list of pages.
+            LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: IntrinsicHeight(
+                    child: NavigationRail(
+                      selectedIndex: _index,
+                      extended: true,
+                      minExtendedWidth: 200,
+                      leading: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+                        child: Row(
+                          children: [
+                            Icon(Icons.handyman_rounded, color: theme.colorScheme.primary),
+                            const SizedBox(width: 8),
+                            Text('KaamNow Admin', style: theme.textTheme.titleMedium),
+                          ],
+                        ),
+                      ),
+                      trailing: Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(padding: const EdgeInsets.all(12), child: logout),
+                        ),
+                      ),
+                      destinations: [
+                        for (final d in adminDestinations)
+                          NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
+                      ],
+                      onDestinationSelected: go,
+                    ),
+                  ),
+                ),
+              ),
             ),
-            trailing: Expanded(child: Align(alignment: Alignment.bottomCenter, child: Padding(padding: const EdgeInsets.all(12), child: logout))),
-            destinations: [
-              for (final d in adminDestinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
-            ],
-            onDestinationSelected: go,
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: child),
-        ]),
+            const VerticalDivider(width: 1),
+            Expanded(child: child),
+          ],
+        ),
       );
     }
     return Scaffold(

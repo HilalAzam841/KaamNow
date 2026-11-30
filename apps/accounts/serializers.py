@@ -175,6 +175,8 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
     services = WorkerServiceInlineSerializer(many=True, read_only=True)
     documents_uploaded = serializers.SerializerMethodField()
     city_name = serializers.SerializerMethodField(help_text="The city the worker's base is in, or null.")
+    skill_tests_missing = serializers.SerializerMethodField(
+        help_text="Services the worker must still pass a skills test for before approval ({id, name}).")
 
     class Meta:
         model = WorkerProfile
@@ -182,7 +184,8 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
             "id", "full_name", "phone", "cnic_number", "bio", "experience_years", "profile_picture",
             "base_latitude", "base_longitude", "city_name", "service_area", "service_radius_km", "is_available",
             "verification_status", "rejection_reason", "verified_at", "average_rating", "rating_count",
-            "completed_jobs_count", "level", "badges", "services", "documents_uploaded", "created_at",
+            "completed_jobs_count", "level", "badges", "services", "documents_uploaded", "skill_tests_missing",
+            "created_at",
         ]
         read_only_fields = [
             "id", "is_available", "verification_status", "rejection_reason", "verified_at", "average_rating",
@@ -191,6 +194,13 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
 
     def get_documents_uploaded(self, obj) -> list[str]:
         return sorted(set(obj.documents.values_list("document_type", flat=True)))
+
+    def get_skill_tests_missing(self, obj) -> list[dict]:
+        if obj.is_verified:
+            return []
+        from apps.skills.services import missing
+
+        return [{"id": c.pk, "name": c.display_name} for c in missing(obj)]
 
     def get_city_name(self, obj) -> str | None:
         if obj.base_latitude is None or obj.base_longitude is None:
@@ -318,10 +328,17 @@ class AdminWorkerSerializer(WorkerProfileSerializer):
     email = serializers.CharField(source="user.email", read_only=True)
     documents = WorkerDocumentSerializer(many=True, read_only=True)
     user_id = serializers.IntegerField(source="user.id", read_only=True)
+    skill_tests = serializers.SerializerMethodField(help_text="Each service's skills test and how the worker did.")
 
     class Meta(WorkerProfileSerializer.Meta):
-        fields = WorkerProfileSerializer.Meta.fields + ["email", "documents", "user_id"]
+        fields = WorkerProfileSerializer.Meta.fields + ["email", "documents", "user_id", "skill_tests"]
         read_only_fields = fields
+
+    def get_skill_tests(self, obj) -> list[dict]:
+        from apps.skills.serializers import SkillTestRowSerializer
+        from apps.skills.services import status
+
+        return SkillTestRowSerializer(status(obj), many=True).data
 
 
 class NearbyQuerySerializer(serializers.Serializer):

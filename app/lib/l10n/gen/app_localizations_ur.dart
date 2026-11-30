@@ -119,6 +119,9 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get answerAllQuestions => 'پہلے ہر سوال کا جواب دیں۔';
+
+  @override
   String get anyWorkerNearby => 'قریب کا کوئی بھی فارغ ورکر';
 
   @override
@@ -610,6 +613,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get continueAction => 'جاری رکھیں';
 
   @override
+  String get continueTest => 'جاری رکھیں';
+
+  @override
   String get copyInvite => 'دعوت کاپی کریں';
 
   @override
@@ -1050,6 +1056,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String guaranteeUntil(Object date) {
     return 'گارنٹی $date تک';
   }
+
+  @override
+  String get handIn => 'جمع کرائیں';
 
   @override
   String get helpAndComplaints => 'مدد اور شکایات';
@@ -1653,6 +1662,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noShowWorkerReported => 'رپورٹ: ورکر نہیں آیا۔';
 
   @override
+  String get noSkillTests => 'آپ کی کسی سروس کے لیے مہارت کا ٹیسٹ ضروری نہیں۔';
+
+  @override
   String get noSlotsLeft => 'اس دن کوئی وقت باقی نہیں۔ دوسرا دن چنیں۔';
 
   @override
@@ -2205,6 +2217,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pushTurnedOn => 'اس ڈیوائس پر نوٹیفکیشنز آن ہو گئیں۔';
 
   @override
+  String questionOf(Object n, Object total) {
+    return 'سوال $n از $total';
+  }
+
+  @override
   String get rateThisJob => 'اس کام کو ریٹ کریں';
 
   @override
@@ -2550,6 +2567,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get resumedRepeating => 'دوبارہ شروع ہو گیا۔';
 
   @override
+  String get retryTest => 'دوبارہ کوشش کریں';
+
+  @override
   String get reviewAddPhotos => 'تصاویر شامل کریں';
 
   @override
@@ -2793,6 +2813,35 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sixDigitCode => 'گاہک سے ملا 6 ہندسوں کا کوڈ';
 
   @override
+  String skillFailed(Object percent) {
+    return 'پاس نہیں ہوا · $percent%';
+  }
+
+  @override
+  String get skillInProgress => 'شروع کیا، جمع نہیں کرایا';
+
+  @override
+  String get skillNotTaken => 'ابھی نہیں دیا';
+
+  @override
+  String skillPassed(Object percent) {
+    return 'پاس · $percent%';
+  }
+
+  @override
+  String skillRetryAt(Object time) {
+    return '$time سے دوبارہ کوشش کریں';
+  }
+
+  @override
+  String skillTestIntro(Object questions, Object minutes, Object percent) {
+    return 'ہر ٹیسٹ میں زیادہ سے زیادہ $questions سوال ہیں۔ آپ کے پاس $minutes منٹ ہیں اور پاس ہونے کے لیے $percent% درست جواب درکار ہیں۔';
+  }
+
+  @override
+  String get skillTests => 'مہارت کا ٹیسٹ';
+
+  @override
   String get skipNextVisit => 'اگلی بار چھوڑ دیں';
 
   @override
@@ -2863,6 +2912,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get startRepeating => 'دہرانا شروع کریں';
+
+  @override
+  String get startTest => 'ٹیسٹ شروع کریں';
 
   @override
   String get startWork => 'کام شروع کریں';
@@ -3022,10 +3074,29 @@ class AppLocalizationsUr extends AppLocalizations {
   String get tagline => 'لاہور میں قابلِ اعتماد مدد، آپ کی قیمت پر';
 
   @override
+  String get takeSkillTest => 'اپنا مہارت کا ٹیسٹ دیں';
+
+  @override
+  String takeSkillTestHint(Object services) {
+    return '$services کے لیے ایک مختصر کوئز پاس کریں تاکہ کام ناؤ آپ کو منظور کر سکے۔';
+  }
+
+  @override
   String get tapMapToPin => 'پن لگانے کے لیے نقشے پر ٹیپ کریں۔';
 
   @override
   String get tellUsWhatHappened => 'ہمیں بتائیں کیا ہوا';
+
+  @override
+  String get testFailedTitle => 'اس بار پاس نہیں ہوئے';
+
+  @override
+  String get testPassedTitle => 'آپ پاس ہو گئے!';
+
+  @override
+  String testScore(Object correct, Object total) {
+    return '$total میں سے $correct درست۔';
+  }
 
   @override
   String get textMyContacts => 'اپنے ہنگامی رابطوں کو بھیجیں';
@@ -3038,6 +3109,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get thanksWillReview => 'شکریہ۔ کام ناؤ آپ کی رپورٹ کا جائزہ لے گا۔';
+
+  @override
+  String timeLeft(Object time) {
+    return 'باقی وقت: $time';
+  }
 
   @override
   String get timeOff => 'چھٹیاں';

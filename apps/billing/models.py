@@ -90,6 +90,18 @@ class PlatformSettings(TimeStampedModel):
     guarantee_days = models.PositiveSmallIntegerField(
         default=7, validators=[MinValueValidator(1), MaxValueValidator(90)],
         help_text="Customers can make a guarantee claim for this many days after a job is completed.")
+    skill_test_enabled = models.BooleanField(
+        default=True, help_text="New workers must pass a short quiz for each service that has questions before "
+                                "an admin can approve them.")
+    skill_test_questions = models.PositiveSmallIntegerField(
+        default=5, validators=[MinValueValidator(3), MaxValueValidator(20)],
+        help_text="How many questions each skills test asks (fewer if the service has fewer).")
+    skill_test_pass_percent = models.PositiveSmallIntegerField(
+        default=70, validators=[MinValueValidator(40), MaxValueValidator(100)],
+        help_text="The share of right answers needed to pass.")
+    skill_test_retry_hours = models.PositiveSmallIntegerField(
+        default=24, validators=[MaxValueValidator(168)],
+        help_text="How long a worker waits before trying a failed test again. 0 = right away.")
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )

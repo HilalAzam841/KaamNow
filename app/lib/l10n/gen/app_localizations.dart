@@ -296,6 +296,12 @@ abstract class AppLocalizations {
   /// **'Amount due: {amount}'**
   String amountDue(Object amount);
 
+  /// No description provided for @answerAllQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer every question first.'**
+  String get answerAllQuestions;
+
   /// No description provided for @anyWorkerNearby.
   ///
   /// In en, this message translates to:
@@ -1130,6 +1136,12 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueAction;
 
+  /// No description provided for @continueTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry on'**
+  String get continueTest;
+
   /// No description provided for @copyInvite.
   ///
   /// In en, this message translates to:
@@ -1873,6 +1885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'guarantee until {date}'**
   String guaranteeUntil(Object date);
+
+  /// No description provided for @handIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand in'**
+  String get handIn;
 
   /// No description provided for @helpAndComplaints.
   ///
@@ -2870,6 +2888,12 @@ abstract class AppLocalizations {
   /// **'Reported: the worker did not come.'**
   String get noShowWorkerReported;
 
+  /// No description provided for @noSkillTests.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your services needs a skills test.'**
+  String get noSkillTests;
+
   /// No description provided for @noSlotsLeft.
   ///
   /// In en, this message translates to:
@@ -3782,6 +3806,12 @@ abstract class AppLocalizations {
   /// **'Notifications are on for this device.'**
   String get pushTurnedOn;
 
+  /// No description provided for @questionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String questionOf(Object n, Object total);
+
   /// No description provided for @rateThisJob.
   ///
   /// In en, this message translates to:
@@ -4346,6 +4376,12 @@ abstract class AppLocalizations {
   /// **'Resumed.'**
   String get resumedRepeating;
 
+  /// No description provided for @retryTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retryTest;
+
   /// No description provided for @reviewAddPhotos.
   ///
   /// In en, this message translates to:
@@ -4760,6 +4796,48 @@ abstract class AppLocalizations {
   /// **'6-digit code from the customer'**
   String get sixDigitCode;
 
+  /// No description provided for @skillFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed · {percent}%'**
+  String skillFailed(Object percent);
+
+  /// No description provided for @skillInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Started, not handed in'**
+  String get skillInProgress;
+
+  /// No description provided for @skillNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken yet'**
+  String get skillNotTaken;
+
+  /// No description provided for @skillPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed · {percent}%'**
+  String skillPassed(Object percent);
+
+  /// No description provided for @skillRetryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again from {time}'**
+  String skillRetryAt(Object time);
+
+  /// No description provided for @skillTestIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each test has up to {questions} questions. You have {minutes} minutes and need {percent}% to pass.'**
+  String skillTestIntro(Object questions, Object minutes, Object percent);
+
+  /// No description provided for @skillTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills test'**
+  String get skillTests;
+
   /// No description provided for @skipNextVisit.
   ///
   /// In en, this message translates to:
@@ -4879,6 +4957,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start repeating'**
   String get startRepeating;
+
+  /// No description provided for @startTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Start test'**
+  String get startTest;
 
   /// No description provided for @startWork.
   ///
@@ -5180,6 +5264,18 @@ abstract class AppLocalizations {
   /// **'Trusted help in Lahore, at your price'**
   String get tagline;
 
+  /// No description provided for @takeSkillTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your skills test'**
+  String get takeSkillTest;
+
+  /// No description provided for @takeSkillTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass a short quiz for {services} so KaamNow can approve you.'**
+  String takeSkillTestHint(Object services);
+
   /// No description provided for @tapMapToPin.
   ///
   /// In en, this message translates to:
@@ -5191,6 +5287,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tell us what happened'**
   String get tellUsWhatHappened;
+
+  /// No description provided for @testFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed this time'**
+  String get testFailedTitle;
+
+  /// No description provided for @testPassedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You passed!'**
+  String get testPassedTitle;
+
+  /// No description provided for @testScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} right.'**
+  String testScore(Object correct, Object total);
 
   /// No description provided for @textMyContacts.
   ///
@@ -5215,6 +5329,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks. KaamNow will review your report.'**
   String get thanksWillReview;
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {time}'**
+  String timeLeft(Object time);
 
   /// No description provided for @timeOff.
   ///

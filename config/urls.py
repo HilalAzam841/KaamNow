@@ -44,6 +44,7 @@ api_v1 = [
     path("workers/me/packages/", MyPackagesView.as_view(), name="worker-packages"),
     path("workers/me/packages/<int:pk>/", MyPackageDetailView.as_view(), name="worker-package"),
     path("workers/<int:pk>/packages/", WorkerPackagesView.as_view(), name="worker-public-packages"),
+    path("workers/me/skill-tests/", include("apps.skills.urls")),
     path("workers/me/time-off/", MyTimeOffView.as_view(), name="worker-time-off"),
     path("workers/me/time-off/<int:pk>/", MyTimeOffDetailView.as_view(), name="worker-time-off-detail"),
     path("workers/", include(worker_urlpatterns)),
