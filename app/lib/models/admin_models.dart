@@ -612,3 +612,73 @@ class AdminBusiness {
   final BusinessBalance balance;
   final DateTime? createdAt;
 }
+
+
+class AdminMembershipPlan {
+  AdminMembershipPlan({required this.id, required this.name, this.nameUr = '', this.description = '',
+      this.descriptionUr = '', required this.price, this.durationDays = 30, this.discountPercent = '0.00',
+      this.maxDiscountPerJob, this.coversEmergencyFee = false, this.priority = false, this.isActive = true,
+      this.sortOrder = 0, this.members = 0});
+  factory AdminMembershipPlan.fromJson(Map<String, dynamic> j) => AdminMembershipPlan(
+        id: parseInt(j['id']),
+        name: str(j['name']),
+        nameUr: str(j['name_ur']),
+        description: str(j['description']),
+        descriptionUr: str(j['description_ur']),
+        price: str(j['price']),
+        durationDays: parseInt(j['duration_days'], 30),
+        discountPercent: str(j['discount_percent']),
+        maxDiscountPerJob: j['max_discount_per_job'] == null ? null : str(j['max_discount_per_job']),
+        coversEmergencyFee: j['covers_emergency_fee'] == true,
+        priority: j['priority'] == true,
+        isActive: j['is_active'] != false,
+        sortOrder: parseInt(j['sort_order']),
+        members: parseInt(j['members']),
+      );
+  final int id;
+  final String name;
+  final String nameUr;
+  final String description;
+  final String descriptionUr;
+  final String price;
+  final int durationDays;
+  final String discountPercent;
+  final String? maxDiscountPerJob;
+  final bool coversEmergencyFee;
+  final bool priority;
+  final bool isActive;
+  final int sortOrder;
+
+  /// Customers with this plan active now.
+  final int members;
+}
+
+class AdminMembership {
+  AdminMembership({required this.id, required this.customerName, this.customerPhone = '', required this.planName,
+      required this.status, this.amount = '0.00', this.startsAt, this.endsAt, this.paymentReference = '',
+      this.activatedBy, this.createdAt});
+  factory AdminMembership.fromJson(Map<String, dynamic> j) => AdminMembership(
+        id: parseInt(j['id']),
+        customerName: str(j['customer_name']),
+        customerPhone: str(j['customer_phone']),
+        planName: str(j['plan_name']),
+        status: str(j['status']),
+        amount: str(j['amount']),
+        startsAt: parseDate(j['starts_at']),
+        endsAt: parseDate(j['ends_at']),
+        paymentReference: str(j['payment_reference']),
+        activatedBy: j['activated_by'] == null ? null : parseInt(j['activated_by']),
+        createdAt: parseDate(j['created_at']),
+      );
+  final int id;
+  final String customerName;
+  final String customerPhone;
+  final String planName;
+  final String status;
+  final String amount;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final String paymentReference;
+  final int? activatedBy;
+  final DateTime? createdAt;
+}

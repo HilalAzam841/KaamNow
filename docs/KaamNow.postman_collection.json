@@ -104,6 +104,10 @@
     {
       "key": "business_invoice_id",
       "value": ""
+    },
+    {
+      "key": "membership_id",
+      "value": ""
     }
   ],
   "item": [
@@ -7799,6 +7803,252 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"reference\": \"HBL-778\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Customer membership",
+      "item": [
+        {
+          "name": "Membership plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/membership/plans/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "membership",
+                "plans"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Buy a plan (returns checkout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/membership/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "membership"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": 1,\n  \"method\": \"jazzcash\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('membership_id', pm.response.json().data.membership.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My membership and what it saved",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/membership/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "membership"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Member discount on a booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/promos/check/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "promos",
+                "check"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customer_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking\": \"{{booking_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin: membership plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/membership-plans/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "membership-plans"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: add a plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/membership-plans/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "membership-plans"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Basic\",\n  \"name_ur\": \"\\u0628\\u06cc\\u0633\\u06a9\",\n  \"price\": \"299\",\n  \"duration_days\": 30,\n  \"discount_percent\": \"5\",\n  \"max_discount_per_job\": \"150\",\n  \"covers_emergency_fee\": false,\n  \"priority\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin: memberships waiting for payment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/memberships/?status=pending_payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "memberships",
+                "?status=pending_payment"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: activate a membership paid at the office",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/memberships/{{membership_id}}/activate/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "memberships",
+                "{{membership_id}}",
+                "activate"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
             }
           }
         }

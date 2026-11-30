@@ -82,12 +82,16 @@ def quote(booking, user, *, promo_code="", use_credit=False):
     """What the customer would pay. Raises when the promo code cannot be used."""
     from apps.billing.models import PlatformSettings
 
+    from apps.membership.services import member_discount
+
     total = booking.total_amount
     cap = (total * PlatformSettings.load().max_discount_percent / 100).quantize(CENT, ROUND_HALF_UP)
+    member_amount, membership = member_discount(booking, user)
+    member_amount = min(member_amount, cap)
     promo = find_promo(promo_code)
-    promo_amount = min(promo_discount(promo, booking, user), cap) if promo else ZERO
+    promo_amount = min(promo_discount(promo, booking, user), cap - member_amount) if promo else ZERO
     balance = max(CreditEntry.balance(user), ZERO)
-    credit = min(balance, cap - promo_amount) if use_credit else ZERO
+    credit = min(balance, cap - member_amount - promo_amount) if use_credit else ZERO
     return {
         "total": total,
         "promo": promo,
@@ -96,8 +100,10 @@ def quote(booking, user, *, promo_code="", use_credit=False):
         "promo_discount": promo_amount,
         "credit_balance": balance,
         "credit_used": credit,
-        "discount": promo_amount + credit,
-        "amount": total - promo_amount - credit,
+        "member_plan": membership.plan.display_name if membership else "",
+        "member_discount": member_amount,
+        "discount": member_amount + promo_amount + credit,
+        "amount": total - member_amount - promo_amount - credit,
         "max_discount": cap,
     }
 
@@ -142,7 +148,7 @@ def on_completed(payment):
             redemption.status = PromoRedemption.Status.APPLIED
             redemption.save(update_fields=["status", "updated_at"])
         promo_part = redemption.amount if redemption else ZERO
-        owed = payment.discount_amount - promo_part
+        owed = payment.discount_amount - promo_part - payment.member_discount
         net = _credit_net(payment)
         if owed > 0 and -net < owed:
             CreditEntry.objects.create(user=payment.payer, amount=-(owed + net), kind=CreditEntry.Kind.SPENT,

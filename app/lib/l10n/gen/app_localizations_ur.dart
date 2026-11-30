@@ -529,6 +529,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get changePhoto => 'تصویر تبدیل کریں';
 
   @override
+  String changePlanAfter(Object date) {
+    return 'آپ $date کے بعد یہ پلان لے سکتے ہیں۔';
+  }
+
+  @override
   String get chat => 'چیٹ';
 
   @override
@@ -1501,6 +1506,42 @@ class AppLocalizationsUr extends AppLocalizations {
       'آپ کی 12 تصاویر ہیں، جو زیادہ سے زیادہ حد ہے۔ نئی شامل کرنے کے لیے ایک حذف کریں۔';
 
   @override
+  String memberDiscountLine(Object plan, Object amount) {
+    return '$plan ممبر رعایت: $amount کم';
+  }
+
+  @override
+  String get memberJob => 'کام ناؤ ممبر';
+
+  @override
+  String memberSaved(Object amount) {
+    return 'اب تک بچت: $amount';
+  }
+
+  @override
+  String memberUntil(Object date) {
+    return '$date تک فعال';
+  }
+
+  @override
+  String get membership => 'کام ناؤ ممبرشپ';
+
+  @override
+  String get membershipFinePrint =>
+      'رعایت مکمل کام کی ادائیگی پر نقد یا آن لائن خود کم ہو جاتی ہے۔ یہ بزنس اکاؤنٹ کے کاموں پر لاگو نہیں ہوتی۔ ممبرشپ کی رقم واپس نہیں ہوتی اور یہ خود تجدید نہیں ہوتی۔';
+
+  @override
+  String get membershipHint => 'ہر کام پر بچت، ایمرجنسی فیس نہیں';
+
+  @override
+  String get membershipIntro =>
+      'ممبر بنیں اور ہر کام پر بچت کریں۔ رعایت KaamNow دیتا ہے، اس لیے کاریگروں کو پوری قیمت ملتی ہے۔';
+
+  @override
+  String get membershipPaymentClosed =>
+      'ادائیگی کی تصدیق ہوتے ہی آپ کی ممبرشپ شروع ہو جائے گی۔';
+
+  @override
   String get messageNotSent => 'پیغام نہیں بھیجا جا سکا۔';
 
   @override
@@ -1721,6 +1762,9 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get noEmergencyContactsHint =>
       'زیادہ سے زیادہ 3 قابل اعتماد لوگ شامل کریں۔ جب آپ کام کے دوران ایس او ایس دبائیں گے تو انہیں کام دیکھنے کے لنک کے ساتھ پیغام جائے گا۔';
+
+  @override
+  String get noMembershipPlans => 'ابھی کوئی ممبرشپ پلان نہیں۔';
 
   @override
   String get noMessagesYet => 'ابھی کوئی پیغام نہیں';
@@ -2255,6 +2299,22 @@ class AppLocalizationsUr extends AppLocalizations {
   String get periodThisYear => 'اس سال';
 
   @override
+  String perkDiscount(Object percent) {
+    return 'ہر کام پر $percent% رعایت';
+  }
+
+  @override
+  String perkDiscountUpTo(Object percent, Object max) {
+    return 'ہر کام پر $percent% رعایت (ایک کام پر $max تک)';
+  }
+
+  @override
+  String get perkNoEmergencyFee => 'فوری کاموں پر ایمرجنسی فیس نہیں';
+
+  @override
+  String get perkPriority => 'آپ کے کام کاریگروں کو سب سے پہلے دکھائے جاتے ہیں';
+
+  @override
   String get personAdded =>
       'شامل ہو گئے۔ اب وہ بزنس کے لیے کام بک کر سکتے ہیں۔';
 
@@ -2568,6 +2628,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get removeTimeOffTitle => 'یہ چھٹیاں ہٹائیں؟';
+
+  @override
+  String renewAddsDays(Object days) {
+    return 'ابھی تجدید سے آپ کی ممبرشپ میں $days دن بڑھ جائیں گے۔';
+  }
+
+  @override
+  String renewWith(Object method) {
+    return '$method سے تجدید کریں';
+  }
 
   @override
   String renewsOrEnds(Object date) {
@@ -3749,6 +3819,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get youAreAvailable => 'آپ کام کے لیے دستیاب ہیں';
+
+  @override
+  String youAreMember(Object plan) {
+    return 'آپ $plan ممبر ہیں';
+  }
 
   @override
   String get youAreOffline => 'آپ آف لائن ہیں';

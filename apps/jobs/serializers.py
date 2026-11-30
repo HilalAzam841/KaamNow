@@ -137,7 +137,7 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
         fields = [
             "id", "category", "category_name", "title", "description", "latitude", "longitude", "address", "area",
             "city", "city_name", "business", "business_name",
-            "preferred_time", "duration_minutes", "budget", "is_emergency", "emergency_fee", "status", "images",
+            "preferred_time", "duration_minutes", "budget", "is_emergency", "is_priority", "emergency_fee", "status", "images",
             "voice_note", "offers_count",
             "booking_id", "matched_workers_count", "invited_worker", "package",
             "cancel_reason", "cancelled_at", "created_at", "updated_at",

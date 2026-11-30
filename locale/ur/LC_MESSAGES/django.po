@@ -2378,3 +2378,37 @@ msgstr "آپ کا بزنس اکاؤنٹ معطل ہے"
 
 msgid "Your staff can now book jobs for {name}."
 msgstr "اب آپ کا عملہ {name} کے لیے کام بک کر سکتا ہے۔"
+
+msgid "{plan} membership active"
+msgstr "{plan} ممبرشپ فعال"
+
+msgid "Your membership is active until {date}. Your discount is taken off when you pay for a job."
+msgstr "آپ کی ممبرشپ {date} تک فعال ہے۔ کام کی ادائیگی پر آپ کی رعایت خود کم ہو جائے گی۔"
+
+msgid "Memberships are for customer accounts."
+msgstr "ممبرشپ صرف کسٹمر اکاؤنٹس کے لیے ہے۔"
+
+msgid "This membership is not waiting for payment."
+msgstr "یہ ممبرشپ ادائیگی کی منتظر نہیں۔"
+
+msgid "Your membership has ended"
+msgstr "آپ کی ممبرشپ ختم ہو گئی"
+
+msgid "Renew {plan} in the app to keep your discount."
+msgstr "اپنی رعایت جاری رکھنے کے لیے ایپ میں {plan} کی تجدید کریں۔"
+
+msgid "Your membership ends soon"
+msgstr "آپ کی ممبرشپ جلد ختم ہو رہی ہے"
+
+msgid "{plan} ends on {date}. Renew it to keep your discount: {price} for {days} more days."
+msgstr "{plan} {date} کو ختم ہو گی۔ رعایت جاری رکھنے کے لیے تجدید کریں: مزید {days} دن کے لیے {price}۔"
+
+#, python-format
+msgid "You already have the %(plan)s plan until %(date)s. You can change plans after it ends."
+msgstr "آپ کے پاس %(date)s تک %(plan)s پلان ہے۔ اس کے ختم ہونے کے بعد پلان بدل سکتے ہیں۔"
+
+msgid "Member discount"
+msgstr "ممبر رعایت"
+
+msgid "{plan} membership"
+msgstr "{plan} ممبرشپ"

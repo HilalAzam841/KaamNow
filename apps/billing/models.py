@@ -175,6 +175,7 @@ class Payment(TimeStampedModel):
         COMMISSION = "commission", "Commission owed by a worker"
         CANCELLATION_FEE = "cancellation_fee", "Late cancellation fee"
         TIP = "tip", "Tip for a worker"
+        MEMBERSHIP = "membership", "Customer membership"
 
     class Method(models.TextChoices):
         CASH = "cash", "Cash"
@@ -218,6 +219,10 @@ class Payment(TimeStampedModel):
     discount_amount = models.DecimalField(
         max_digits=12, decimal_places=2, default=Decimal("0.00"),
         help_text="Promo code and credit taken off the booking total; KaamNow pays it. amount = total - discount.",
+    )
+    member_discount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00"),
+        help_text="The part of discount_amount that came from the customer's membership.",
     )
 
     class Meta:
@@ -267,6 +272,7 @@ class LedgerEntry(models.Model):
         CANCELLATION_FEE = "cancellation_fee", "Late cancellation fee paid by a customer"
         TIP = "tip", "Tip for a worker (no commission)"
         PARTS = "parts", "Parts and materials (no commission)"
+        MEMBERSHIP_REVENUE = "membership_revenue", "Customer membership revenue"
 
     payment = models.ForeignKey(
         Payment, on_delete=models.PROTECT, related_name="ledger_entries", null=True, blank=True

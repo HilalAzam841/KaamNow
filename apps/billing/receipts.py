@@ -61,10 +61,13 @@ def receipt_data(payment):
         for part in booking.parts.filter(status="approved"):
             label = part.name if part.quantity == 1 else f"{part.name} × {part.quantity}"
             lines.append({"label": _("Part: {name}").format(name=label), "amount": part.total})
-        if payment.discount_amount > 0:
+        if payment.member_discount > 0:
+            lines.append({"label": _("Member discount"), "amount": -payment.member_discount})
+        other = payment.discount_amount - payment.member_discount
+        if other > 0:
             promo = getattr(payment, "promo_redemption", None)
             label = (_("Discount ({code})").format(code=promo.promo.code) if promo else _("Discount"))
-            lines.append({"label": label, "amount": -payment.discount_amount})
+            lines.append({"label": label, "amount": -other})
     else:
         sub = getattr(payment, "subscription", None)
         listing = getattr(payment, "featured_listing", None)
@@ -81,6 +84,8 @@ def receipt_data(payment):
             title = _("Late cancellation fee")
             service = _category_name(booking.request.category)
             worker = booking.worker.user.full_name
+        elif payment.purpose == Payment.Purpose.MEMBERSHIP and hasattr(payment, "membership"):
+            title = _("{plan} membership").format(plan=payment.membership.plan.display_name)
         elif payment.purpose == Payment.Purpose.TIP:
             booking = payment.tip.booking
             booking_id = booking.pk

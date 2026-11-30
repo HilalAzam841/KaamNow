@@ -159,6 +159,7 @@ paths:
           - document_viewed
           - featured_cancelled
           - job_photo_viewed
+          - membership_changed
           - no_show_reviewed
           - package_moderated
           - part_receipt_viewed
@@ -212,6 +213,7 @@ paths:
           * `city_changed` - City added or changed
           * `skill_question_changed` - Skills test question added or changed
           * `business_changed` - Business account or bill changed
+          * `membership_changed` - Membership plan changed or membership activated
       - in: query
         name: actor
         schema:
@@ -1501,6 +1503,227 @@ paths:
               schema:
                 $ref: '#/components/schemas/GuaranteeClaim'
           description: ''
+  /api/v1/admin/membership-plans/:
+    get:
+      operationId: admin_membership_plans_list
+      description: Membership plans. Switch a plan off instead of deleting it; members
+        keep it until it ends.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminMembershipPlan'
+          description: ''
+    post:
+      operationId: admin_membership_plans_create
+      description: Membership plans. Switch a plan off instead of deleting it; members
+        keep it until it ends.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMembershipPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMembershipPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMembershipPlanRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembershipPlan'
+          description: ''
+  /api/v1/admin/membership-plans/{id}/:
+    get:
+      operationId: admin_membership_plans_retrieve
+      description: Membership plans. Switch a plan off instead of deleting it; members
+        keep it until it ends.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership plan.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembershipPlan'
+          description: ''
+    patch:
+      operationId: admin_membership_plans_partial_update
+      description: Membership plans. Switch a plan off instead of deleting it; members
+        keep it until it ends.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership plan.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminMembershipPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminMembershipPlanRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminMembershipPlanRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembershipPlan'
+          description: ''
+  /api/v1/admin/memberships/:
+    get:
+      operationId: admin_memberships_list
+      description: 'Customers'' memberships. Waiting for payment: `?status=pending_payment`.'
+      parameters:
+      - in: query
+        name: customer
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: plan
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - cancelled
+          - expired
+          - pending_payment
+        description: |-
+          * `pending_payment` - Awaiting payment
+          * `active` - Active
+          * `expired` - Expired
+          * `cancelled` - Cancelled
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminMembershipList'
+          description: ''
+  /api/v1/admin/memberships/{id}/:
+    get:
+      operationId: admin_memberships_retrieve
+      description: 'Customers'' memberships. Waiting for payment: `?status=pending_payment`.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this customer membership.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembership'
+          description: ''
+  /api/v1/admin/memberships/{id}/activate/:
+    post:
+      operationId: admin_memberships_activate_create
+      description: 'Customers'' memberships. Waiting for payment: `?status=pending_payment`.'
+      summary: Activate a membership paid another way (e.g. at the office). Audited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this customer membership.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMembership'
+          description: ''
   /api/v1/admin/no-shows/:
     get:
       operationId: admin_no_shows_list
@@ -1794,6 +2017,7 @@ paths:
           - cancellation_fee
           - commission
           - featured_listing
+          - membership
           - subscription
           - tip
         description: |-
@@ -1803,6 +2027,7 @@ paths:
           * `commission` - Commission owed by a worker
           * `cancellation_fee` - Late cancellation fee
           * `tip` - Tip for a worker
+          * `membership` - Customer membership
       - in: query
         name: refunded
         schema:
@@ -2366,8 +2591,8 @@ paths:
   /api/v1/admin/revenue/other/:
     get:
       operationId: admin_revenue_other_retrieve
-      summary: Revenue from subscriptions, featured listings and emergency fees (completed
-        payments).
+      summary: Revenue from subscriptions, featured listings, customer memberships
+        and emergency fees (completed payments).
       parameters:
       - in: query
         name: date_from
@@ -5962,6 +6187,80 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/membership/:
+    get:
+      operationId: membership_retrieve
+      summary: The customer's membership now, what it has saved, and past memberships.
+      tags:
+      - membership
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyMembership'
+          description: ''
+    post:
+      operationId: membership_create
+      summary: Buy or renew a plan. Returns the gateway checkout; the plan starts
+        once the payment is verified. Renewing the same plan adds the days on top
+        of what is left.
+      tags:
+      - membership
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuyMembershipRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BuyMembershipRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BuyMembershipRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuyMembershipResponse'
+          description: ''
+  /api/v1/membership/plans/:
+    get:
+      operationId: membership_plans_list
+      summary: Membership plans customers can buy.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - membership
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MembershipPlan'
+          description: ''
   /api/v1/notifications/:
     get:
       operationId: notifications_list
@@ -6586,6 +6885,7 @@ paths:
           - cancellation_fee
           - commission
           - featured_listing
+          - membership
           - subscription
           - tip
         description: |-
@@ -6595,6 +6895,7 @@ paths:
           * `commission` - Commission owed by a worker
           * `cancellation_fee` - Late cancellation fee
           * `tip` - Tip for a worker
+          * `membership` - Customer membership
       - name: search
         required: false
         in: query
@@ -9692,6 +9993,193 @@ components:
       - status
       - subject
       - updated_at
+    AdminMembership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        customer:
+          type: integer
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        plan:
+          type: integer
+          readOnly: true
+        plan_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PurchaseStatusEnum'
+          readOnly: true
+          default: pending_payment
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        payment:
+          type: integer
+          readOnly: true
+          nullable: true
+        payment_reference:
+          type: string
+          readOnly: true
+          default: ''
+        activated_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Set when an admin activates the membership by hand (e.g. paid
+            at the office).
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - activated_by
+      - amount
+      - created_at
+      - customer
+      - customer_name
+      - customer_phone
+      - ends_at
+      - id
+      - payment
+      - payment_reference
+      - plan
+      - plan_name
+      - starts_at
+      - status
+    AdminMembershipPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        name_ur:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 255
+        description_ur:
+          type: string
+          maxLength: 255
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        duration_days:
+          type: integer
+          maximum: 366
+          minimum: 1
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Off the job price (not the emergency fee). KaamNow pays it.
+        max_discount_per_job:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Blank = no cap (the platform's overall discount cap still applies).
+        covers_emergency_fee:
+          type: boolean
+          description: KaamNow pays the emergency fee for members.
+        priority:
+          type: boolean
+          description: Members' new jobs are shown first to workers.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        members:
+          type: integer
+          readOnly: true
+          description: Customers with this plan active now.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - members
+      - name
+      - price
+    AdminMembershipPlanRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        name_ur:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 255
+        description_ur:
+          type: string
+          maxLength: 255
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        duration_days:
+          type: integer
+          maximum: 366
+          minimum: 1
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Off the job price (not the emergency fee). KaamNow pays it.
+        max_discount_per_job:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Blank = no cap (the platform's overall discount cap still applies).
+        covers_emergency_fee:
+          type: boolean
+          description: KaamNow pays the emergency fee for members.
+        priority:
+          type: boolean
+          description: Members' new jobs are shown first to workers.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - name
+      - price
     AdminNoShow:
       type: object
       properties:
@@ -9918,6 +10406,12 @@ components:
           readOnly: true
           description: Promo code and credit taken off the booking total; KaamNow
             pays it. amount = total - discount.
+        member_discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The part of discount_amount that came from the customer's membership.
         created_at:
           type: string
           format: date-time
@@ -9959,6 +10453,7 @@ components:
       - failure_reason
       - gateway_transaction_id
       - id
+      - member_discount
       - method
       - payer
       - payer_name
@@ -11051,6 +11546,7 @@ components:
       - city_changed
       - skill_question_changed
       - business_changed
+      - membership_changed
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -11084,6 +11580,7 @@ components:
         * `city_changed` - City added or changed
         * `skill_question_changed` - Skills test question added or changed
         * `business_changed` - Business account or bill changed
+        * `membership_changed` - Membership plan changed or membership activated
     AuthResponse:
       type: object
       properties:
@@ -11582,6 +12079,28 @@ components:
         * `pending` - Waiting for KaamNow
         * `active` - Active
         * `suspended` - Suspended
+    BuyMembershipRequest:
+      type: object
+      properties:
+        plan:
+          type: integer
+        method:
+          $ref: '#/components/schemas/OnlinePaymentMethodEnum'
+      required:
+      - method
+      - plan
+    BuyMembershipResponse:
+      type: object
+      properties:
+        membership:
+          $ref: '#/components/schemas/Membership'
+        checkout:
+          allOf:
+          - $ref: '#/components/schemas/Checkout'
+          nullable: true
+      required:
+      - checkout
+      - membership
     CancelRequest:
       type: object
       properties:
@@ -13238,6 +13757,99 @@ components:
         * `owner` - Owner
         * `manager` - Manager
         * `staff` - Staff
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/MembershipPlan'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PurchaseStatusEnum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - ends_at
+      - id
+      - plan
+      - starts_at
+      - status
+    MembershipPlan:
+      type: object
+      description: A plan as customers see it, in their language.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        duration_days:
+          type: integer
+          readOnly: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Off the job price (not the emergency fee). KaamNow pays it.
+        max_discount_per_job:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: Blank = no cap (the platform's overall discount cap still applies).
+        covers_emergency_fee:
+          type: boolean
+          readOnly: true
+          description: KaamNow pays the emergency fee for members.
+        priority:
+          type: boolean
+          readOnly: true
+          description: Members' new jobs are shown first to workers.
+      required:
+      - covers_emergency_fee
+      - description
+      - discount_percent
+      - duration_days
+      - id
+      - max_discount_per_job
+      - name
+      - price
+      - priority
     ModerationReasonRequest:
       type: object
       properties:
@@ -13247,6 +13859,28 @@ components:
           maxLength: 255
       required:
       - reason
+    MyMembership:
+      type: object
+      properties:
+        active:
+          allOf:
+          - $ref: '#/components/schemas/Membership'
+          nullable: true
+          description: The membership in force now, or null.
+        saved:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: What the membership has saved on paid jobs while it has been
+            active.
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membership'
+      required:
+      - active
+      - history
+      - saved
     MyPackage:
       type: object
       description: A package as its worker sees and edits it.
@@ -13910,6 +14544,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminComplaint'
+    PaginatedAdminMembershipList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminMembership'
     PaginatedAdminNoShowList:
       type: object
       properties:
@@ -14657,6 +15310,53 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+    PatchedAdminMembershipPlanRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        name_ur:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 255
+        description_ur:
+          type: string
+          maxLength: 255
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        duration_days:
+          type: integer
+          maximum: 366
+          minimum: 1
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: Off the job price (not the emergency fee). KaamNow pays it.
+        max_discount_per_job:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Blank = no cap (the platform's overall discount cap still applies).
+        covers_emergency_fee:
+          type: boolean
+          description: KaamNow pays the emergency fee for members.
+        priority:
+          type: boolean
+          description: Members' new jobs are shown first to workers.
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
     PatchedAdminPromoCodeRequest:
       type: object
       properties:
@@ -15274,6 +15974,12 @@ components:
           readOnly: true
           description: Promo code and credit taken off the booking total; KaamNow
             pays it. amount = total - discount.
+        member_discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The part of discount_amount that came from the customer's membership.
         created_at:
           type: string
           format: date-time
@@ -15291,6 +15997,7 @@ components:
       - expires_at
       - failure_reason
       - id
+      - member_discount
       - method
       - purpose
       - reference
@@ -15401,6 +16108,12 @@ components:
           readOnly: true
           description: Promo code and credit taken off the booking total; KaamNow
             pays it. amount = total - discount.
+        member_discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The part of discount_amount that came from the customer's membership.
         created_at:
           type: string
           format: date-time
@@ -15426,6 +16139,7 @@ components:
       - expires_at
       - failure_reason
       - id
+      - member_discount
       - method
       - purpose
       - reference
@@ -15952,6 +16666,7 @@ components:
       - commission
       - cancellation_fee
       - tip
+      - membership
       type: string
       description: |-
         * `booking` - Booking
@@ -15960,6 +16675,7 @@ components:
         * `commission` - Commission owed by a worker
         * `cancellation_fee` - Late cancellation fee
         * `tip` - Tip for a worker
+        * `membership` - Customer membership
     Quote:
       type: object
       properties:
@@ -15975,6 +16691,14 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        member_plan:
+          type: string
+          description: The customer's membership plan, or empty.
+        member_discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Taken off by the membership (KaamNow pays it).
         credit_balance:
           type: string
           format: decimal
@@ -16002,6 +16726,8 @@ components:
       - credit_used
       - discount
       - max_discount
+      - member_discount
+      - member_plan
       - promo_code
       - promo_description
       - promo_discount
@@ -17092,6 +17818,11 @@ components:
         is_emergency:
           type: boolean
           readOnly: true
+        is_priority:
+          type: boolean
+          readOnly: true
+          description: 'Booked by a member whose plan gives priority: shown first
+            to workers.'
         emergency_fee:
           type: string
           format: decimal
@@ -17174,6 +17905,7 @@ components:
       - images
       - invited_worker
       - is_emergency
+      - is_priority
       - latitude
       - longitude
       - matched_workers_count

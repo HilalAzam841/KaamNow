@@ -32,10 +32,10 @@ Map<String, dynamic> quoteJson({String code = '', String promo = '0.00', String 
 }
 
 Future<Harness> pumpScreen(WidgetTester tester, Widget screen,
-    {String role = 'customer', void Function(Harness h)? setup}) async {
+    {String role = 'customer', void Function(Harness h)? setup, Map<String, dynamic>? config}) async {
   final h = Harness(access: 'A', refresh: 'R');
   setup?.call(h);
-  h.backend.on('GET /app/config/', (_) => ok(configJson()));
+  h.backend.on('GET /app/config/', (_) => ok(config ?? configJson()));
   h.backend.on('GET /auth/me/', (_) => ok(userJson(role: role)));
   await h.session.restore();
   final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => Scaffold(body: screen))]);

@@ -310,6 +310,12 @@
   "changeHowOften": "Change how often",
   "changePassword": "Change password",
   "changePhoto": "Change photo",
+  "changePlanAfter": "You can change to this plan after {date}.",
+  "@changePlanAfter": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "chat": "Chat",
   "chooseAService": "Choose a service",
   "chooseDaysOff": "Choose your days off",
@@ -892,6 +898,31 @@
   "maxAddressesReached": "You have 10 addresses, the most allowed.",
   "maxContactsReached": "You have 3 contacts, the most allowed.",
   "maxPhotosReached": "You have 12 photos, the most allowed. Delete one to add another.",
+  "memberDiscountLine": "{plan} member discount: {amount} off",
+  "@memberDiscountLine": {
+    "placeholders": {
+      "plan": {},
+      "amount": {}
+    }
+  },
+  "memberJob": "KaamNow member",
+  "memberSaved": "Saved so far: {amount}",
+  "@memberSaved": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "memberUntil": "Active until {date}",
+  "@memberUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "membership": "KaamNow membership",
+  "membershipFinePrint": "The discount is taken off when you pay for a finished job, in cash or online. It does not apply to business account jobs. Memberships are not refunded and do not renew on their own.",
+  "membershipHint": "Save on every job, no emergency fee",
+  "membershipIntro": "Become a member and save on every job. KaamNow pays your discount, so workers still get their full price.",
+  "membershipPaymentClosed": "Your membership starts once the payment is confirmed.",
   "messageNotSent": "Message not sent.",
   "messageToCustomer": "Message to the customer (optional)",
   "messagesPrivate": "Messages are private between you and the other person on this booking.",
@@ -1037,6 +1068,7 @@
   "noCompletedJobs": "No completed jobs yet.",
   "noEmergencyContacts": "No emergency contacts yet",
   "noEmergencyContactsHint": "Add up to 3 people you trust. When you press SOS during a job, they get a text with a link to follow it.",
+  "noMembershipPlans": "No membership plans right now.",
   "noMessagesYet": "No messages yet",
   "noOffers": "No offers",
   "noOffersHere": "No offers here",
@@ -1316,6 +1348,21 @@
   "periodThisMonth": "This month",
   "periodThisWeek": "This week",
   "periodThisYear": "This year",
+  "perkDiscount": "{percent}% off every job",
+  "@perkDiscount": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "perkDiscountUpTo": "{percent}% off every job (up to {max} a job)",
+  "@perkDiscountUpTo": {
+    "placeholders": {
+      "percent": {},
+      "max": {}
+    }
+  },
+  "perkNoEmergencyFee": "No emergency fee on urgent jobs",
+  "perkPriority": "Your jobs are shown first to workers",
   "personAdded": "Added. They can now book jobs for the business.",
   "phoneNumber": "Phone number",
   "photoAdded": "Photo added.",
@@ -1499,6 +1546,18 @@
   },
   "removeTimeOffBody": "You will get job alerts on these days again.",
   "removeTimeOffTitle": "Remove these days off?",
+  "renewAddsDays": "Renewing now adds {days} days to your membership.",
+  "@renewAddsDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "renewWith": "Renew with {method}",
+  "@renewWith": {
+    "placeholders": {
+      "method": {}
+    }
+  },
   "renewsOrEnds": "Renews or ends {date}",
   "@renewsOrEnds": {
     "placeholders": {
@@ -2236,6 +2295,12 @@
   "you": "You",
   "youAgreed": "You agreed. Waiting for the customer.",
   "youAreAvailable": "You are available for jobs",
+  "youAreMember": "You are a {plan} member",
+  "@youAreMember": {
+    "placeholders": {
+      "plan": {}
+    }
+  },
   "youAreOffline": "You are offline",
   "youEarned": "You earned",
   "youPay": "You pay {amount}",
