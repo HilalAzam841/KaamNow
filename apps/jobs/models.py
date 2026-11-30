@@ -33,6 +33,8 @@ class ServiceRequest(TimeStampedModel):
     )
     budget = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     is_emergency = models.BooleanField(default=False, db_index=True)
+    is_priority = models.BooleanField(
+        default=False, help_text="Booked by a member whose plan gives priority: shown first to workers.")
     emergency_fee = models.DecimalField(
         max_digits=10, decimal_places=2, default=0, help_text="Locked at request creation from platform settings."
     )

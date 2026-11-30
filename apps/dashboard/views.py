@@ -51,6 +51,7 @@ from apps.billing.serializers import (
 from apps.common.permissions import IsPlatformAdmin
 from apps.jobs.models import Booking, ServiceRequest
 from apps.jobs.serializers import BookingSerializer, ServiceRequestSerializer
+from apps.membership.models import CustomerMembership
 from apps.support import services as support_services
 from apps.support.models import Complaint
 from apps.support.serializers import AdminComplaintSerializer, ComplaintStatusSerializer
@@ -437,7 +438,8 @@ class AdminComplaintViewSet(viewsets.ReadOnlyModelViewSet):
 
 class OtherRevenueView(AdminAPIView):
     @extend_schema(tags=["admin"], parameters=DATE_PARAMS, responses={200: dict},
-                   summary="Revenue from subscriptions, featured listings and emergency fees (completed payments).")
+                   summary="Revenue from subscriptions, featured listings, customer memberships and emergency fees "
+                           "(completed payments).")
     def get(self, request):
         qs = LedgerEntry.objects.filter(_date_filter(request), payment__status=Payment.Status.COMPLETED)
         sums = {r["entry_type"]: r["s"] for r in qs.values("entry_type").annotate(s=Sum("amount"))}
@@ -446,6 +448,8 @@ class OtherRevenueView(AdminAPIView):
             "subscription_revenue": money(sums.get(LedgerEntry.EntryType.SUBSCRIPTION_REVENUE)),
             "featured_revenue": money(sums.get(LedgerEntry.EntryType.FEATURED_REVENUE)),
             "emergency_fee_revenue": money(sums.get(LedgerEntry.EntryType.EMERGENCY_FEE)),
+            "membership_revenue": money(sums.get(LedgerEntry.EntryType.MEMBERSHIP_REVENUE)),
+            "active_memberships": CustomerMembership.objects.filter(status="active", ends_at__gt=now).count(),
             "active_subscriptions": _count_by(
                 WorkerSubscription.objects.filter(status="active", ends_at__gt=now), "plan__slug"
             ),

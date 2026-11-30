@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "apps.cities",
     "apps.skills",
     "apps.business",
+    "apps.membership",
     "apps.scheduling",
 ]
 

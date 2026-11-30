@@ -97,7 +97,8 @@ def _reference():
     return f"KN{timezone.now():%Y%m%d}{secrets.token_hex(5).upper()}"
 
 
-def _create_payment(*, purpose, payer, amount, method, booking=None, discount_amount=Decimal("0.00")):
+def _create_payment(*, purpose, payer, amount, method, booking=None, discount_amount=Decimal("0.00"),
+                    member_discount=Decimal("0.00")):
     """Creates a pending payment. For online methods also returns the gateway checkout."""
     checkout = None
     expires_at = None
@@ -111,6 +112,7 @@ def _create_payment(*, purpose, payer, amount, method, booking=None, discount_am
             payment = Payment.objects.create(
                 purpose=purpose, booking=booking, payer=payer, amount=amount, method=method,
                 reference=_reference(), expires_at=expires_at, discount_amount=discount_amount,
+                member_discount=member_discount,
             )
     except IntegrityError as exc:
         raise ConflictError(_("A payment for this booking is already in progress.")) from exc
@@ -190,7 +192,8 @@ def _complete_payment(payment, confirmed_by=None):
                                                 reason=f"Parts for booking #{booking.pk}")
         if payment.discount_amount > 0:
             entries.append(_ledger(payment, LedgerEntry.EntryType.PROMO_DISCOUNT, payment.discount_amount,
-                                   "Promo code / credit discount paid by KaamNow", booking, booking.worker))
+                                   "Promo code / membership / credit discount paid by KaamNow", booking,
+                                   booking.worker))
         LedgerEntry.objects.bulk_create(entries)
         from apps.promotions import services as promotions
 
@@ -238,6 +241,11 @@ def _complete_payment(payment, confirmed_by=None):
         from apps.tips.services import on_payment_completed as tip_paid
 
         tip_paid(payment)
+
+    elif payment.purpose == Payment.Purpose.MEMBERSHIP:
+        from apps.membership.services import on_payment_completed as membership_paid
+
+        membership_paid(payment)
     return payment
 
 
@@ -290,7 +298,7 @@ def record_payment(booking, payer, method, promo_code="", use_credit=False):
     quote = promotions.quote(booking, payer, promo_code=promo_code, use_credit=use_credit)
     payment, checkout = _create_payment(
         purpose=Payment.Purpose.BOOKING, payer=payer, amount=quote["amount"], method=method, booking=booking,
-        discount_amount=quote["discount"],
+        discount_amount=quote["discount"], member_discount=quote["member_discount"],
     )
     promotions.hold(payment, quote, payer)
     if method == Payment.Method.CASH:
@@ -588,7 +596,9 @@ def expire_subscriptions_and_featured():
     featured = FeaturedListing.objects.filter(status=FeaturedListing.Status.ACTIVE, ends_at__lte=now).update(
         status=FeaturedListing.Status.EXPIRED, updated_at=now
     )
-    return {"subscriptions": subs, "featured_listings": featured}
+    from apps.membership.services import expire_and_remind
+
+    return {"subscriptions": subs, "featured_listings": featured, "memberships": expire_and_remind()}
 
 
 __all__ = ["SignatureError", "GatewayError"]

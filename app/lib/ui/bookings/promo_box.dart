@@ -77,6 +77,18 @@ class _PromoBoxState extends State<PromoBox> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (q != null && q.hasMember)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Icon(Icons.workspace_premium, size: 18, color: Colors.amber.shade800),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(t.memberDiscountLine(q.memberPlan, rs(q.memberDiscount)),
+                    key: const Key('member-discount'), style: TextStyle(color: Colors.green.shade800)),
+              ),
+            ]),
+          ),
         if (_applied.isEmpty)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

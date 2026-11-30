@@ -992,6 +992,12 @@ abstract class AppLocalizations {
   /// **'Change photo'**
   String get changePhoto;
 
+  /// No description provided for @changePlanAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change to this plan after {date}.'**
+  String changePlanAfter(Object date);
+
   /// No description provided for @chat.
   ///
   /// In en, this message translates to:
@@ -2618,6 +2624,60 @@ abstract class AppLocalizations {
   /// **'You have 12 photos, the most allowed. Delete one to add another.'**
   String get maxPhotosReached;
 
+  /// No description provided for @memberDiscountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} member discount: {amount} off'**
+  String memberDiscountLine(Object plan, Object amount);
+
+  /// No description provided for @memberJob.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow member'**
+  String get memberJob;
+
+  /// No description provided for @memberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far: {amount}'**
+  String memberSaved(Object amount);
+
+  /// No description provided for @memberUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String memberUntil(Object date);
+
+  /// No description provided for @membership.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow membership'**
+  String get membership;
+
+  /// No description provided for @membershipFinePrint.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is taken off when you pay for a finished job, in cash or online. It does not apply to business account jobs. Memberships are not refunded and do not renew on their own.'**
+  String get membershipFinePrint;
+
+  /// No description provided for @membershipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on every job, no emergency fee'**
+  String get membershipHint;
+
+  /// No description provided for @membershipIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member and save on every job. KaamNow pays your discount, so workers still get their full price.'**
+  String get membershipIntro;
+
+  /// No description provided for @membershipPaymentClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership starts once the payment is confirmed.'**
+  String get membershipPaymentClosed;
+
   /// No description provided for @messageNotSent.
   ///
   /// In en, this message translates to:
@@ -2977,6 +3037,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add up to 3 people you trust. When you press SOS during a job, they get a text with a link to follow it.'**
   String get noEmergencyContactsHint;
+
+  /// No description provided for @noMembershipPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No membership plans right now.'**
+  String get noMembershipPlans;
 
   /// No description provided for @noMessagesYet.
   ///
@@ -3854,6 +3920,30 @@ abstract class AppLocalizations {
   /// **'This year'**
   String get periodThisYear;
 
+  /// No description provided for @perkDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off every job'**
+  String perkDiscount(Object percent);
+
+  /// No description provided for @perkDiscountUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off every job (up to {max} a job)'**
+  String perkDiscountUpTo(Object percent, Object max);
+
+  /// No description provided for @perkNoEmergencyFee.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency fee on urgent jobs'**
+  String get perkNoEmergencyFee;
+
+  /// No description provided for @perkPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Your jobs are shown first to workers'**
+  String get perkPriority;
+
   /// No description provided for @personAdded.
   ///
   /// In en, this message translates to:
@@ -4399,6 +4489,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove these days off?'**
   String get removeTimeOffTitle;
+
+  /// No description provided for @renewAddsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewing now adds {days} days to your membership.'**
+  String renewAddsDays(Object days);
+
+  /// No description provided for @renewWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew with {method}'**
+  String renewWith(Object method);
 
   /// No description provided for @renewsOrEnds.
   ///
@@ -6403,6 +6505,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are available for jobs'**
   String get youAreAvailable;
+
+  /// No description provided for @youAreMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a {plan} member'**
+  String youAreMember(Object plan);
 
   /// No description provided for @youAreOffline.
   ///

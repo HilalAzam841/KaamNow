@@ -508,6 +508,17 @@ class KaamNowApi {
   // ---- Worker ------------------------------------------------------------
   Future<WorkerProfile> myWorkerProfile() async => WorkerProfile.fromJson(asMap(await client.get('/workers/me/')));
 
+  // ---- membership -----------------------------------------------------------------
+  Future<List<MembershipPlan>> membershipPlans() async =>
+      parseList(await client.get('/membership/plans/'), MembershipPlan.fromJson);
+  Future<MyMembership> myMembership() async => MyMembership.fromJson(asMap(await client.get('/membership/')));
+
+  /// Buy or renew a plan: returns the gateway checkout to open.
+  Future<Checkout?> buyMembership(int planId, String method) async {
+    final m = asMap(await client.post('/membership/', body: {'plan': planId, 'method': method}));
+    return m['checkout'] == null ? null : Checkout.fromJson(asMap(m['checkout']));
+  }
+
   // ---- business account ---------------------------------------------------------
   /// The business account the customer is part of, or null when they are not part of one.
   Future<Business?> myBusiness() async {

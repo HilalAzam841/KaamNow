@@ -223,7 +223,7 @@ class ServiceRequest {
       required this.status, this.images = const [], this.offersCount = 0, this.bookingId,
       this.matchedWorkersCount, this.cancelReason = '', this.createdAt, this.durationMinutes = 120,
       this.invitedWorkerId, this.invitedWorkerName = '', this.isDirect = false, this.voiceNote,
-      this.businessName = ''});
+      this.businessName = '', this.isPriority = false});
 
   factory ServiceRequest.fromJson(Map<String, dynamic> j) => ServiceRequest(
         id: parseInt(j['id']),
@@ -252,10 +252,14 @@ class ServiceRequest {
         invitedWorkerName: j['invited_worker'] is Map ? str((j['invited_worker'] as Map)['full_name']) : '',
         isDirect: j['is_direct'] == true,
         businessName: str(j['business_name']),
+        isPriority: j['is_priority'] == true,
       );
 
   /// The business the job was booked for, or empty.
   final String businessName;
+
+  /// Booked by a KaamNow member: shown first to workers.
+  final bool isPriority;
 
   /// Customer side: the one worker this job was sent to (book again), null when open to everyone.
   final int? invitedWorkerId;
@@ -562,7 +566,7 @@ class Checkout {
 class Payment {
   Payment({required this.id, required this.purpose, this.bookingId, required this.amount, required this.method,
       required this.status, this.reference = '', this.failureReason = '', this.checkout, this.createdAt,
-      this.refundedAmount = '0.00', this.discountAmount = '0.00'});
+      this.refundedAmount = '0.00', this.discountAmount = '0.00', this.memberDiscount = '0.00'});
   factory Payment.fromJson(Map<String, dynamic> j) => Payment(
         id: parseInt(j['id']),
         purpose: str(j['purpose']),
@@ -576,6 +580,7 @@ class Payment {
         createdAt: parseDate(j['created_at']),
         refundedAmount: j['refunded_amount'] == null ? '0.00' : str(j['refunded_amount']),
         discountAmount: j['discount_amount'] == null ? '0.00' : str(j['discount_amount']),
+        memberDiscount: j['member_discount'] == null ? '0.00' : str(j['member_discount']),
       );
   final int id;
   final String purpose;
@@ -594,6 +599,9 @@ class Payment {
 
   /// Promo code and credit taken off the booking total (paid by KaamNow).
   final String discountAmount;
+
+  /// The part of [discountAmount] that came from the customer's membership.
+  final String memberDiscount;
   bool get hasDiscount => (double.tryParse(discountAmount) ?? 0) > 0;
 }
 
@@ -1132,7 +1140,8 @@ class Wallet {
 /// What a customer would pay for a booking with a promo code and/or credit (`POST promos/check/`).
 class PaymentQuote {
   PaymentQuote({required this.total, this.promoCode = '', this.promoDescription = '', this.promoDiscount = '0.00',
-      this.creditBalance = '0.00', this.creditUsed = '0.00', this.discount = '0.00', required this.amount});
+      this.creditBalance = '0.00', this.creditUsed = '0.00', this.discount = '0.00', required this.amount,
+      this.memberPlan = '', this.memberDiscount = '0.00'});
   factory PaymentQuote.fromJson(Map<String, dynamic> j) => PaymentQuote(
         total: str(j['total']),
         promoCode: str(j['promo_code']),
@@ -1142,8 +1151,15 @@ class PaymentQuote {
         creditUsed: str(j['credit_used']),
         discount: str(j['discount']),
         amount: str(j['amount']),
+        memberPlan: str(j['member_plan']),
+        memberDiscount: j['member_discount'] == null ? '0.00' : str(j['member_discount']),
       );
   final String total;
+
+  /// The customer's membership plan and what it takes off (KaamNow pays it).
+  final String memberPlan;
+  final String memberDiscount;
+  bool get hasMember => _positive(memberDiscount);
   final String promoCode;
   final String promoDescription;
   final String promoDiscount;
@@ -2057,4 +2073,76 @@ class BusinessInvoice {
   final String paidReference;
   final List<BusinessInvoiceLine> lines;
   bool get isPaid => status == 'paid';
+}
+
+
+// ---- customer membership -------------------------------------------------------
+class MembershipPlan {
+  MembershipPlan({required this.id, required this.name, this.description = '', required this.price,
+      this.durationDays = 30, this.discountPercent = '0', this.maxDiscountPerJob, this.coversEmergencyFee = false,
+      this.priority = false});
+  factory MembershipPlan.fromJson(Map<String, dynamic> j) => MembershipPlan(
+        id: parseInt(j['id']),
+        name: str(j['name']),
+        description: str(j['description']),
+        price: str(j['price']),
+        durationDays: parseInt(j['duration_days'], 30),
+        discountPercent: str(j['discount_percent']),
+        maxDiscountPerJob: j['max_discount_per_job'] == null ? null : str(j['max_discount_per_job']),
+        coversEmergencyFee: j['covers_emergency_fee'] == true,
+        priority: j['priority'] == true,
+      );
+  final int id;
+  final String name;
+  final String description;
+  final String price;
+  final int durationDays;
+  final String discountPercent;
+  final String? maxDiscountPerJob;
+  final bool coversEmergencyFee;
+  final bool priority;
+
+  /// "10" for 10.00, "7.5" for 7.50.
+  String get percentLabel {
+    final v = double.tryParse(discountPercent) ?? 0;
+    return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+  }
+
+  bool get hasDiscount => (double.tryParse(discountPercent) ?? 0) > 0;
+}
+
+class Membership {
+  Membership({required this.id, required this.plan, required this.status, this.amount = '0.00', this.startsAt, this.endsAt});
+  factory Membership.fromJson(Map<String, dynamic> j) => Membership(
+        id: parseInt(j['id']),
+        plan: MembershipPlan.fromJson(asMap(j['plan'])),
+        status: str(j['status']),
+        amount: str(j['amount']),
+        startsAt: parseDate(j['starts_at']),
+        endsAt: parseDate(j['ends_at']),
+      );
+  final int id;
+  final MembershipPlan plan;
+
+  /// pending_payment, active, expired or cancelled.
+  final String status;
+  final String amount;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+}
+
+class MyMembership {
+  MyMembership({this.active, this.saved = '0.00', this.history = const []});
+  factory MyMembership.fromJson(Map<String, dynamic> j) => MyMembership(
+        active: j['active'] is Map ? Membership.fromJson(asMap(j['active'])) : null,
+        saved: str(j['saved']),
+        history: parseList(j['history'], Membership.fromJson),
+      );
+
+  /// The membership in force now, or null.
+  final Membership? active;
+
+  /// What it has saved on paid jobs so far.
+  final String saved;
+  final List<Membership> history;
 }

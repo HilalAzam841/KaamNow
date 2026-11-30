@@ -14,7 +14,7 @@ later, and talks to the backend only through the REST API and the booking WebSoc
 
 **Stage 1 (Backend MVP), Stage 2 (Advanced features) and Stage 3 (Flutter web client) are done,
 and Stage 4 adds the admin dashboard to the web app.** Every backend feature below has its business logic, REST endpoint(s), validation and
-automated tests. All 779 backend tests pass against PostgreSQL 16, and the Flutter app has 238
+automated tests. All 789 backend tests pass against PostgreSQL 16, and the Flutter app has 244
 unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 
 ### Stage 1: Backend MVP
@@ -474,6 +474,15 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | Once the business is active, members switch on **Book for {business}** on the new job screen and pick one of its places. Business jobs are listed for the owner and managers (staff see their own) | `for_business`, `business_address` on `POST requests/`, `business_name` on requests, `GET business/jobs/` |
 | When an admin switches on monthly billing with a limit, a finished business job can be put on the business's monthly bill instead of paying the worker. KaamNow holds the money like an online payment: the commission is collected and the worker's share goes to their wallet. The limit counts jobs not billed yet plus unpaid bills (`409 business_credit_limit`). Promo codes and credit are not used on business payments. A business job can still be paid in cash or online | `business` payment method, `business` on bookings, app: booking → **Put on {business}'s monthly bill** |
 | Admins make a monthly bill with every job not billed yet (due in 15 days), and mark it paid with the bank reference. The owner and managers are told, and see each bill with every job, who booked it and the worker | `POST admin/businesses/{id}/invoice/`, `GET admin/business-invoices/`, `POST admin/business-invoices/{id}/mark-paid/`, `GET business/invoices/`, `GET business/invoices/{id}/` |
+### Stage 39: customer membership plan
+
+| Feature | Where |
+|---|---|
+| Admins make membership plans: price and days, a discount on every job (up to 50%, with an optional cap per job), KaamNow paying the emergency fee, and members' jobs shown first to workers. Plans can be switched off but not deleted; every change is audited. A starter plan, **KaamNow Plus** (Rs 499 for 30 days, 10% off up to Rs 300 a job, no emergency fee, priority), is added on update | `apps/membership/`, `GET/POST admin/membership-plans/`, `PATCH admin/membership-plans/{id}/`, app: Admin → **Membership** |
+| Customers see the plans with their perks and buy one with JazzCash or Easypaisa. It starts once the payment is verified. Renewing the same plan adds the days on top; switching plans waits until the current one ends (`409 membership_active`). They are reminded 3 days before it ends and told when it has ended. Admins can activate a membership paid another way (e.g. at the office) | `GET membership/plans/`, `GET/POST membership/`, `GET admin/memberships/`, `POST admin/memberships/{id}/activate/`, app: Account → **KaamNow membership** |
+| When a member pays for a job (cash or online), their discount comes off first, then any promo code and credit, all within the overall discount cap. KaamNow pays it like a promo code, so the worker's share is unchanged: with cash the worker takes less and owes that much less commission. The pay box and the receipt show the member discount, and the membership screen shows what it has saved | `member_plan`, `member_discount` in `POST promos/check/`, `member_discount` on payments, receipts |
+| Jobs from members whose plan has priority are marked for workers and listed first after emergencies | `is_priority` on requests, app: job feed |
+| Admins see membership revenue and how many members there are | `membership_revenue`, `active_memberships` in `GET admin/revenue/other/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).

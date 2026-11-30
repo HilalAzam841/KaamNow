@@ -41,7 +41,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         model = Payment
         fields = [
             "id", "purpose", "booking", "amount", "method", "status", "reference", "failure_reason", "expires_at",
-            "confirmed_at", "refunded_amount", "discount_amount", "created_at", "updated_at",
+            "confirmed_at", "refunded_amount", "discount_amount", "member_discount", "created_at", "updated_at",
         ]
         read_only_fields = fields
 

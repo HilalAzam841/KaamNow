@@ -83,6 +83,19 @@ class AdminApi {
   Future<AdminSkillQuestion> updateSkillQuestion(int id, Map<String, dynamic> fields) async =>
       AdminSkillQuestion.fromJson(asMap(await client.patch('/admin/skill-questions/$id/', body: fields)));
 
+  // ---- customer membership ----------------------------------------------------
+  Future<List<AdminMembershipPlan>> membershipPlans() async =>
+      Paged.parse(await client.get('/admin/membership-plans/'), AdminMembershipPlan.fromJson).results;
+  Future<AdminMembershipPlan> createMembershipPlan(Map<String, dynamic> fields) async =>
+      AdminMembershipPlan.fromJson(asMap(await client.post('/admin/membership-plans/', body: fields)));
+  Future<AdminMembershipPlan> updateMembershipPlan(int id, Map<String, dynamic> fields) async =>
+      AdminMembershipPlan.fromJson(asMap(await client.patch('/admin/membership-plans/$id/', body: fields)));
+  Future<Paged<AdminMembership>> memberships({String? status, String? search, int page = 1}) async => Paged.parse(
+      await client.get('/admin/memberships/', query: {'status': status, 'search': search, 'page': page}),
+      AdminMembership.fromJson);
+  Future<AdminMembership> activateMembership(int id) async =>
+      AdminMembership.fromJson(asMap(await client.post('/admin/memberships/$id/activate/')));
+
   // ---- business accounts ------------------------------------------------------
   Future<Paged<AdminBusiness>> businesses({String? status, String? search, int page = 1}) async => Paged.parse(
       await client.get('/admin/businesses/', query: {'status': status, 'search': search, 'page': page}),

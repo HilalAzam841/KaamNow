@@ -129,8 +129,8 @@ def open_requests_for_worker(worker):
         ends = [r.window[1] for r in results]
         schedule = schedules_for([worker], min(starts), max(ends))[worker.pk]
         results = [r for r in results if request_fits_worker(worker, r, schedule)]
-    # Emergencies first, then newest.
-    results.sort(key=lambda r: (not r.is_emergency, -r.created_at.timestamp()))
+    # Emergencies first, then members with priority, then newest.
+    results.sort(key=lambda r: (not r.is_emergency, not r.is_priority, -r.created_at.timestamp()))
     return results
 
 
@@ -163,6 +163,9 @@ def create_service_request(customer, images=None, **data):
         data["emergency_fee"] = cities.emergency_fee(city, platform)
     else:
         data["emergency_fee"] = Decimal("0")
+    from apps.membership.services import has_priority
+
+    data["is_priority"] = has_priority(customer)
     invited = data.get("invited_worker")
     if invited is not None and data.get("is_emergency"):
         raise BusinessRuleError(_("Emergency jobs go to every worker nearby. Turn off emergency to book one worker."))

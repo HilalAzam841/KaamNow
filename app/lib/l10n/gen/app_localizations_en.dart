@@ -531,6 +531,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePhoto => 'Change photo';
 
   @override
+  String changePlanAfter(Object date) {
+    return 'You can change to this plan after $date.';
+  }
+
+  @override
   String get chat => 'Chat';
 
   @override
@@ -1500,6 +1505,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have 12 photos, the most allowed. Delete one to add another.';
 
   @override
+  String memberDiscountLine(Object plan, Object amount) {
+    return '$plan member discount: $amount off';
+  }
+
+  @override
+  String get memberJob => 'KaamNow member';
+
+  @override
+  String memberSaved(Object amount) {
+    return 'Saved so far: $amount';
+  }
+
+  @override
+  String memberUntil(Object date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get membership => 'KaamNow membership';
+
+  @override
+  String get membershipFinePrint =>
+      'The discount is taken off when you pay for a finished job, in cash or online. It does not apply to business account jobs. Memberships are not refunded and do not renew on their own.';
+
+  @override
+  String get membershipHint => 'Save on every job, no emergency fee';
+
+  @override
+  String get membershipIntro =>
+      'Become a member and save on every job. KaamNow pays your discount, so workers still get their full price.';
+
+  @override
+  String get membershipPaymentClosed =>
+      'Your membership starts once the payment is confirmed.';
+
+  @override
   String get messageNotSent => 'Message not sent.';
 
   @override
@@ -1718,6 +1759,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noEmergencyContactsHint =>
       'Add up to 3 people you trust. When you press SOS during a job, they get a text with a link to follow it.';
+
+  @override
+  String get noMembershipPlans => 'No membership plans right now.';
 
   @override
   String get noMessagesYet => 'No messages yet';
@@ -2253,6 +2297,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodThisYear => 'This year';
 
   @override
+  String perkDiscount(Object percent) {
+    return '$percent% off every job';
+  }
+
+  @override
+  String perkDiscountUpTo(Object percent, Object max) {
+    return '$percent% off every job (up to $max a job)';
+  }
+
+  @override
+  String get perkNoEmergencyFee => 'No emergency fee on urgent jobs';
+
+  @override
+  String get perkPriority => 'Your jobs are shown first to workers';
+
+  @override
   String get personAdded => 'Added. They can now book jobs for the business.';
 
   @override
@@ -2566,6 +2626,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeTimeOffTitle => 'Remove these days off?';
+
+  @override
+  String renewAddsDays(Object days) {
+    return 'Renewing now adds $days days to your membership.';
+  }
+
+  @override
+  String renewWith(Object method) {
+    return 'Renew with $method';
+  }
 
   @override
   String renewsOrEnds(Object date) {
@@ -3743,6 +3813,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youAreAvailable => 'You are available for jobs';
+
+  @override
+  String youAreMember(Object plan) {
+    return 'You are a $plan member';
+  }
 
   @override
   String get youAreOffline => 'You are offline';

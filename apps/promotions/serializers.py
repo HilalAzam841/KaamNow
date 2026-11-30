@@ -18,6 +18,9 @@ class QuoteSerializer(serializers.Serializer):
     promo_code = serializers.CharField()
     promo_description = serializers.CharField()
     promo_discount = serializers.DecimalField(max_digits=12, decimal_places=2)
+    member_plan = serializers.CharField(help_text="The customer's membership plan, or empty.")
+    member_discount = serializers.DecimalField(max_digits=12, decimal_places=2,
+                                               help_text="Taken off by the membership (KaamNow pays it).")
     credit_balance = serializers.DecimalField(max_digits=12, decimal_places=2)
     credit_used = serializers.DecimalField(max_digits=12, decimal_places=2)
     discount = serializers.DecimalField(max_digits=12, decimal_places=2)

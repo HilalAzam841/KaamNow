@@ -159,6 +159,14 @@ class AccountScreen extends StatelessWidget {
             ),
           if (u.isCustomer)
             ListTile(
+              key: const Key('account-membership'),
+              leading: Icon(Icons.workspace_premium, color: Colors.amber.shade800),
+              title: Text(context.t.membership),
+              subtitle: Text(context.t.membershipHint),
+              onTap: () => context.push('/membership'),
+            ),
+          if (u.isCustomer)
+            ListTile(
               key: const Key('account-business'),
               leading: const Icon(Icons.business),
               title: Text(context.t.businessAccount),

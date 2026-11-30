@@ -472,6 +472,22 @@ folders = [
         req("Admin: mark the bill paid", "POST", "/admin/business-invoices/{{business_invoice_id}}/mark-paid/",
             {"reference": "HBL-778"}, token="admin_access"),
     ]),
+    ("14. Customer membership", [
+        req("Membership plans", "GET", "/membership/plans/", token=None),
+        req("Buy a plan (returns checkout)", "POST", "/membership/", {"plan": 1, "method": "jazzcash"},
+            tests=[save("membership_id", ".membership.id")]),
+        req("My membership and what it saved", "GET", "/membership/"),
+        req("Member discount on a booking", "POST", "/promos/check/", {"booking": "{{booking_id}}"}),
+        req("Admin: membership plans", "GET", "/admin/membership-plans/", token="admin_access"),
+        req("Admin: add a plan", "POST", "/admin/membership-plans/", {
+            "name": "Basic", "name_ur": "بیسک", "price": "299", "duration_days": 30, "discount_percent": "5",
+            "max_discount_per_job": "150", "covers_emergency_fee": False, "priority": False,
+        }, token="admin_access"),
+        req("Admin: memberships waiting for payment", "GET", "/admin/memberships/?status=pending_payment",
+            token="admin_access"),
+        req("Admin: activate a membership paid at the office", "POST",
+            "/admin/memberships/{{membership_id}}/activate/", token="admin_access"),
+    ]),
 ]
 
 collection = {
@@ -486,7 +502,7 @@ collection = {
             "customer_access", "customer_refresh", "worker_access", "admin_access", "worker_id", "request_id",
             "offer_id", "booking_id", "recurring_id", "share_url", "photo_id", "otp", "payment_id", "time_off_id", "direct_request_id",
             "package_id", "package_booking_id", "cancellation_fee_id", "tip_id", "review_id", "review_photo_id",
-            "business_id", "business_address_id", "business_invoice_id",
+            "business_id", "business_address_id", "business_invoice_id", "membership_id",
         )
     ],
     "item": [{"name": name, "item": items} for name, items in folders],
