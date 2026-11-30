@@ -520,6 +520,119 @@
           }
         },
         {
+          "name": "My skills tests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/workers/me/skill-tests/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "workers",
+                "me",
+                "skill-tests"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{worker_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Start a skills test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/workers/me/skill-tests/start/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "workers",
+                "me",
+                "skill-tests",
+                "start"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{worker_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('skill_attempt_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hand in the answers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/workers/me/skill-tests/{{skill_attempt_id}}/submit/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "workers",
+                "me",
+                "skill-tests",
+                "{{skill_attempt_id}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{worker_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    0,\n    1,\n    2,\n    0,\n    1\n  ]\n}"
+            }
+          }
+        },
+        {
           "name": "Upload CNIC front",
           "request": {
             "method": "POST",
@@ -1907,6 +2020,95 @@
                 "admin",
                 "requests",
                 "?city={{city_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: skill questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-questions/?category=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-questions",
+                "?category=1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: add a skill question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-questions/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-questions"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": 1,\n  \"text\": \"Which wire is the earth wire?\",\n  \"text_ur\": \"\\u0627\\u0631\\u062a\\u06be \\u06a9\\u06cc \\u062a\\u0627\\u0631 \\u06a9\\u0648\\u0646 \\u0633\\u06cc \\u06c1\\u0648\\u062a\\u06cc \\u06c1\\u06d2\\u061f\",\n  \"choices\": [\n    \"Red\",\n    \"Black\",\n    \"Green\"\n  ],\n  \"choices_ur\": [\n    \"\\u0644\\u0627\\u0644\",\n    \"\\u06a9\\u0627\\u0644\\u06cc\",\n    \"\\u06c1\\u0631\\u06cc\"\n  ],\n  \"correct_choice\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin: skills tests taken",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/skill-tests/?passed=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "skill-tests",
+                "?passed=true"
               ]
             },
             "auth": {

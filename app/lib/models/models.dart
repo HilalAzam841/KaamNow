@@ -151,7 +151,8 @@ class WorkerProfile {
       this.bio = '', this.experienceYears = 0, this.profilePicture, this.baseLatitude, this.baseLongitude,
       this.serviceArea = '', this.serviceRadiusKm = '10', this.isAvailable = false,
       this.verificationStatus = 'pending', this.rejectionReason = '', this.averageRating = '0.00',
-      this.ratingCount = 0, this.completedJobs = 0, this.services = const [], this.documentsUploaded = const []});
+      this.ratingCount = 0, this.completedJobs = 0, this.services = const [], this.documentsUploaded = const [],
+      this.skillTestsMissing = const []});
 
   factory WorkerProfile.fromJson(Map<String, dynamic> j) => WorkerProfile(
         id: parseInt(j['id']),
@@ -173,6 +174,7 @@ class WorkerProfile {
         completedJobs: parseInt(j['completed_jobs_count']),
         services: parseList(j['services'], WorkerServiceInline.fromJson),
         documentsUploaded: (j['documents_uploaded'] as List? ?? const []).map((e) => '$e').toList(),
+        skillTestsMissing: [for (final m in (j['skill_tests_missing'] as List? ?? const [])) str(asMap(m)['name'])],
       );
 
   final int id;
@@ -194,6 +196,9 @@ class WorkerProfile {
   final int completedJobs;
   final List<WorkerServiceInline> services;
   final List<String> documentsUploaded;
+
+  /// Services whose skills test the worker still has to pass before approval.
+  final List<String> skillTestsMissing;
 
   bool get isVerified => verificationStatus == 'verified';
 }
@@ -1810,4 +1815,87 @@ class CancellationQuote {
   final DateTime? freeUntil;
   final String? feeAfter;
   bool get isFree => (double.tryParse(fee) ?? 0) <= 0;
+}
+
+/// One service's skills test and how the worker did.
+class SkillTestRow {
+  SkillTestRow({required this.category, required this.categoryName, required this.status, this.attemptId,
+      this.correct, this.total, this.percent, this.attempts = 0, this.retryAt});
+  factory SkillTestRow.fromJson(Map<String, dynamic> j) => SkillTestRow(
+      category: parseInt(j['category']),
+      categoryName: str(j['category_name']),
+      status: str(j['status']),
+      attemptId: j['attempt_id'] == null ? null : parseInt(j['attempt_id']),
+      correct: j['correct'] == null ? null : parseInt(j['correct']),
+      total: j['total'] == null ? null : parseInt(j['total']),
+      percent: j['percent'] == null ? null : parseInt(j['percent']),
+      attempts: parseInt(j['attempts']),
+      retryAt: parseDate(j['retry_at']));
+  final int category;
+  final String categoryName;
+
+  /// passed, failed, in_progress or not_taken.
+  final String status;
+  final int? attemptId;
+  final int? correct;
+  final int? total;
+  final int? percent;
+  final int attempts;
+
+  /// When a failed test can be tried again (null: now).
+  final DateTime? retryAt;
+
+  bool get passed => status == 'passed';
+}
+
+class SkillTests {
+  SkillTests({required this.enabled, required this.questions, required this.passPercent, required this.minutes,
+      required this.tests});
+  factory SkillTests.fromJson(Map<String, dynamic> j) => SkillTests(
+      enabled: j['enabled'] == true,
+      questions: parseInt(j['questions']),
+      passPercent: parseInt(j['pass_percent']),
+      minutes: parseInt(j['minutes']),
+      tests: parseList(j['tests'], SkillTestRow.fromJson));
+  final bool enabled;
+  final int questions;
+  final int passPercent;
+  final int minutes;
+  final List<SkillTestRow> tests;
+}
+
+class QuizQuestion {
+  QuizQuestion({required this.id, required this.text, required this.choices});
+  factory QuizQuestion.fromJson(Map<String, dynamic> j) => QuizQuestion(
+      id: parseInt(j['id']), text: str(j['text']), choices: [for (final c in (j['choices'] as List? ?? const [])) str(c)]);
+  final int id;
+  final String text;
+  final List<String> choices;
+}
+
+/// One go at a skills test. While it is open it has its questions; once handed in, the score.
+class SkillTestAttempt {
+  SkillTestAttempt({required this.id, required this.category, required this.categoryName, required this.total,
+      this.correct = 0, this.percent = 0, this.passed, this.expiresAt, this.retryAt, this.questions = const []});
+  factory SkillTestAttempt.fromJson(Map<String, dynamic> j) => SkillTestAttempt(
+      id: parseInt(j['id']),
+      category: parseInt(j['category']),
+      categoryName: str(j['category_name']),
+      total: parseInt(j['total']),
+      correct: parseInt(j['correct']),
+      percent: parseInt(j['percent']),
+      passed: j['passed'] as bool?,
+      expiresAt: parseDate(j['expires_at']),
+      retryAt: parseDate(j['retry_at']),
+      questions: parseList(j['questions'], QuizQuestion.fromJson));
+  final int id;
+  final int category;
+  final String categoryName;
+  final int total;
+  final int correct;
+  final int percent;
+  final bool? passed;
+  final DateTime? expiresAt;
+  final DateTime? retryAt;
+  final List<QuizQuestion> questions;
 }

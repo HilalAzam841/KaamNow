@@ -171,6 +171,7 @@ paths:
           - promo_saved
           - review_moderated
           - settings_changed
+          - skill_question_changed
           - sos_handled
           - subscription_activated
           - user_reactivated
@@ -208,6 +209,7 @@ paths:
           * `part_receipt_viewed` - Parts receipt photo viewed
           * `voice_note_played` - Job voice note played
           * `city_changed` - City added or changed
+          * `skill_question_changed` - Skills test question added or changed
       - in: query
         name: actor
         schema:
@@ -2633,6 +2635,180 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Settlement'
+          description: ''
+  /api/v1/admin/skill-questions/:
+    get:
+      operationId: admin_skill_questions_list
+      description: Questions for each service's skills test. Switch a question off
+        instead of deleting it.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminSkillQuestion'
+          description: ''
+    post:
+      operationId: admin_skill_questions_create
+      description: Questions for each service's skills test. Switch a question off
+        instead of deleting it.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSkillQuestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSkillQuestionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSkillQuestionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSkillQuestion'
+          description: ''
+  /api/v1/admin/skill-questions/{id}/:
+    get:
+      operationId: admin_skill_questions_retrieve
+      description: Questions for each service's skills test. Switch a question off
+        instead of deleting it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this skill question.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSkillQuestion'
+          description: ''
+    patch:
+      operationId: admin_skill_questions_partial_update
+      description: Questions for each service's skills test. Switch a question off
+        instead of deleting it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this skill question.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSkillQuestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSkillQuestionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSkillQuestionRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSkillQuestion'
+          description: ''
+  /api/v1/admin/skill-tests/:
+    get:
+      operationId: admin_skill_tests_list
+      description: Every skills test taken, newest first.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: passed
+        schema:
+          type: boolean
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: worker
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminAttemptList'
           description: ''
   /api/v1/admin/sos-alerts/:
     get:
@@ -8320,6 +8496,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/Schedule'
           description: ''
+  /api/v1/workers/me/skill-tests/:
+    get:
+      operationId: workers_me_skill_tests_retrieve
+      summary: 'Your skills tests: one per service that has questions, and how you
+        did.'
+      tags:
+      - skills
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySkillTests'
+          description: ''
+  /api/v1/workers/me/skill-tests/{id}/submit/:
+    post:
+      operationId: workers_me_skill_tests_submit_create
+      summary: Hand in your answers. Returns your score and whether you passed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - skills
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+          description: ''
+  /api/v1/workers/me/skill-tests/start/:
+    post:
+      operationId: workers_me_skill_tests_start_create
+      summary: Start (or carry on) a service's skills test. The questions come without
+        the answers.
+      tags:
+      - skills
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+          description: ''
   /api/v1/workers/me/time-off/:
     post:
       operationId: workers_me_time_off_create
@@ -8423,6 +8676,59 @@ components:
           type: integer
       required:
       - worker
+    AdminAttempt:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        worker:
+          type: integer
+          readOnly: true
+        worker_name:
+          type: string
+          readOnly: true
+        category:
+          type: integer
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        correct:
+          type: integer
+          readOnly: true
+        total:
+          type: integer
+          readOnly: true
+        percent:
+          type: integer
+          readOnly: true
+        passed:
+          type: boolean
+          readOnly: true
+          nullable: true
+          description: Empty while the test is being taken.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - category
+      - category_name
+      - correct
+      - created_at
+      - id
+      - passed
+      - percent
+      - submitted_at
+      - total
+      - worker
+      - worker_name
     AdminCancellationFee:
       type: object
       properties:
@@ -9300,6 +9606,81 @@ components:
       - id
       - image
       - is_hidden
+    AdminSkillQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          maxLength: 300
+        text_ur:
+          type: string
+          title: Urdu question
+          maxLength: 300
+        choices:
+          description: 2 to 4 answers.
+        choices_ur:
+          description: The same answers in Urdu, in the same order.
+        correct_choice:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Position of the right answer, from 0.
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - choices
+      - correct_choice
+      - created_at
+      - id
+      - text
+      - updated_at
+    AdminSkillQuestionRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        text_ur:
+          type: string
+          title: Urdu question
+          maxLength: 300
+        choices:
+          description: 2 to 4 answers.
+        choices_ur:
+          description: The same answers in Urdu, in the same order.
+        correct_choice:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Position of the right answer, from 0.
+        is_active:
+          type: boolean
+      required:
+      - category
+      - choices
+      - correct_choice
+      - text
     AdminSosAlert:
       type: object
       description: Everything an admin needs to act fast, including both phone numbers
@@ -9621,6 +10002,14 @@ components:
           items:
             type: string
           readOnly: true
+        skill_tests_missing:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+          description: Services the worker must still pass a skills test for before
+            approval ({id, name}).
         created_at:
           type: string
           format: date-time
@@ -9636,6 +10025,13 @@ components:
         user_id:
           type: integer
           readOnly: true
+        skill_tests:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+          description: Each service's skills test and how the worker did.
       required:
       - average_rating
       - badges
@@ -9661,6 +10057,8 @@ components:
       - service_area
       - service_radius_km
       - services
+      - skill_tests
+      - skill_tests_missing
       - user_id
       - verification_status
       - verified_at
@@ -9844,6 +10242,57 @@ components:
       required:
       - enabled
       - public_key
+    Attempt:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        total:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        correct:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        percent:
+          type: integer
+          readOnly: true
+        passed:
+          type: boolean
+          nullable: true
+          description: Empty while the test is being taken.
+        expires_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        retry_at:
+          type: string
+          nullable: true
+          readOnly: true
+        questions:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - expires_at
+      - id
+      - percent
+      - questions
+      - retry_at
     AuditLog:
       type: object
       properties:
@@ -9918,6 +10367,7 @@ components:
       - part_receipt_viewed
       - voice_note_played
       - city_changed
+      - skill_question_changed
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -9949,6 +10399,7 @@ components:
         * `part_receipt_viewed` - Parts receipt photo viewed
         * `voice_note_played` - Job voice note played
         * `city_changed` - City added or changed
+        * `skill_question_changed` - Skills test question added or changed
     AuthResponse:
       type: object
       properties:
@@ -11944,6 +12395,27 @@ components:
       - image
       - is_hidden
       - position
+    MySkillTests:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        questions:
+          type: integer
+        pass_percent:
+          type: integer
+        minutes:
+          type: integer
+        tests:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillTestRow'
+      required:
+      - enabled
+      - minutes
+      - pass_percent
+      - questions
+      - tests
     MySubscription:
       type: object
       properties:
@@ -12353,6 +12825,25 @@ components:
       - level
       - profile_picture
       - rating_count
+    PaginatedAdminAttemptList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAttempt'
     PaginatedAdminCancellationFeeList:
       type: object
       properties:
@@ -13135,6 +13626,30 @@ components:
           description: Only for customers who have never paid a booking.
         is_active:
           type: boolean
+    PatchedAdminSkillQuestionRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        text_ur:
+          type: string
+          title: Urdu question
+          maxLength: 300
+        choices:
+          description: 2 to 4 answers.
+        choices_ur:
+          description: The same answers in Urdu, in the same order.
+        correct_choice:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          description: Position of the right answer, from 0.
+        is_active:
+          type: boolean
     PatchedFeaturedPlanRequest:
       type: object
       properties:
@@ -13310,6 +13825,27 @@ components:
           minimum: 1
           description: Customers can make a guarantee claim for this many days after
             a job is completed.
+        skill_test_enabled:
+          type: boolean
+          description: New workers must pass a short quiz for each service that has
+            questions before an admin can approve them.
+        skill_test_questions:
+          type: integer
+          maximum: 20
+          minimum: 3
+          description: How many questions each skills test asks (fewer if the service
+            has fewer).
+        skill_test_pass_percent:
+          type: integer
+          maximum: 100
+          minimum: 40
+          description: The share of right answers needed to pass.
+        skill_test_retry_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          description: How long a worker waits before trying a failed test again.
+            0 = right away.
     PatchedPortfolioUpdateRequest:
       type: object
       properties:
@@ -13938,6 +14474,27 @@ components:
           minimum: 1
           description: Customers can make a guarantee claim for this many days after
             a job is completed.
+        skill_test_enabled:
+          type: boolean
+          description: New workers must pass a short quiz for each service that has
+            questions before an admin can approve them.
+        skill_test_questions:
+          type: integer
+          maximum: 20
+          minimum: 3
+          description: How many questions each skills test asks (fewer if the service
+            has fewer).
+        skill_test_pass_percent:
+          type: integer
+          maximum: 100
+          minimum: 40
+          description: The share of right answers needed to pass.
+        skill_test_retry_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          description: How long a worker waits before trying a failed test again.
+            0 = right away.
         updated_at:
           type: string
           format: date-time
@@ -15856,6 +16413,55 @@ components:
       description: |-
         * `worker` - Worker did not come
         * `customer` - Customer was not there
+    SkillTestRow:
+      type: object
+      properties:
+        category:
+          type: integer
+        category_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SkillTestRowStatusEnum'
+        attempt_id:
+          type: integer
+          nullable: true
+        correct:
+          type: integer
+          nullable: true
+        total:
+          type: integer
+          nullable: true
+        percent:
+          type: integer
+          nullable: true
+        attempts:
+          type: integer
+        retry_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - attempt_id
+      - attempts
+      - category
+      - category_name
+      - correct
+      - percent
+      - retry_at
+      - status
+      - total
+    SkillTestRowStatusEnum:
+      enum:
+      - passed
+      - failed
+      - in_progress
+      - not_taken
+      type: string
+      description: |-
+        * `passed` - passed
+        * `failed` - failed
+        * `in_progress` - in_progress
+        * `not_taken` - not_taken
     Slot:
       type: object
       properties:
@@ -15929,6 +16535,27 @@ components:
         * `open` - Open
         * `acknowledged` - Someone is on it
         * `resolved` - Resolved
+    StartRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+      required:
+      - category
+    SubmitRequest:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+            maximum: 3
+            minimum: 0
+          description: The chosen answer's position (from 0) for each question, in
+            order.
+          maxItems: 20
+      required:
+      - answers
     SubscribeRequest:
       type: object
       properties:
@@ -16801,6 +17428,14 @@ components:
           items:
             type: string
           readOnly: true
+        skill_tests_missing:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+          description: Services the worker must still pass a skills test for before
+            approval ({id, name}).
         created_at:
           type: string
           format: date-time
@@ -16821,6 +17456,7 @@ components:
       - rating_count
       - rejection_reason
       - services
+      - skill_tests_missing
       - verification_status
       - verified_at
     WorkerService:

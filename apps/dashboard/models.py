@@ -35,6 +35,7 @@ class AuditLog(models.Model):
         PART_RECEIPT_VIEWED = "part_receipt_viewed", "Parts receipt photo viewed"
         VOICE_NOTE_PLAYED = "voice_note_played", "Job voice note played"
         CITY_CHANGED = "city_changed", "City added or changed"
+        SKILL_QUESTION_CHANGED = "skill_question_changed", "Skills test question added or changed"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="audit_logs")
     action = models.CharField(max_length=30, choices=Action.choices, db_index=True)

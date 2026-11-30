@@ -117,6 +117,22 @@ class _ReadinessBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (!profile.isVerified && profile.verificationStatus != 'rejected' && profile.skillTestsMissing.isNotEmpty) {
+      return Card(
+        key: const Key('skill-test-needed'),
+        color: theme.colorScheme.tertiaryContainer,
+        child: ListTile(
+          leading: const Icon(Icons.quiz_outlined),
+          title: Text(context.t.takeSkillTest),
+          subtitle: Text(context.t.takeSkillTestHint(profile.skillTestsMissing.join(', '))),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            await context.push('/worker/skill-tests');
+            onChanged();
+          },
+        ),
+      );
+    }
     if (!profile.isVerified) {
       final rejected = profile.verificationStatus == 'rejected';
       // Registration sent (both CNIC sides in): waiting for an admin.

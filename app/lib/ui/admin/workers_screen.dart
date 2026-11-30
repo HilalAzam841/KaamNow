@@ -55,9 +55,11 @@ class _AdminWorkersScreenState extends State<AdminWorkersScreen> {
                 subtitle: Text('${w.profile.phone} · CNIC ${w.profile.cnicNumber}\n'
                     '${w.profile.services.map((s) => s.categoryName).join(', ').ifEmpty('No services yet')} · signed up ${ago(w.createdAt)}'),
                 isThreeLine: true,
-                trailing: w.hasBothCnicSides
-                    ? const Chip(label: Text('Ready to review'))
-                    : const Chip(label: Text('CNIC incomplete')),
+                trailing: !w.hasBothCnicSides
+                    ? const Chip(label: Text('CNIC incomplete'))
+                    : !w.skillTestsPassed
+                        ? const Chip(label: Text('Skills test pending'))
+                        : const Chip(label: Text('Ready to review')),
                 onTap: () async {
                   await context.push('/admin/workers/${w.profile.id}');
                   reload();
@@ -139,6 +141,26 @@ class _AdminWorkerReviewScreenState extends State<AdminWorkerReviewScreen> {
               Wrap(spacing: 12, runSpacing: 12, children: [for (final d in w.documents) _DocumentTile(api: api, doc: d)]),
               const SizedBox(height: 4),
               Text('Opening a document is recorded in the audit log.', style: theme.textTheme.bodySmall),
+              if (w.skillTests.isNotEmpty) ...[
+                const SectionTitle('Skills tests'),
+                for (final t in w.skillTests)
+                  ListTile(
+                    key: Key('admin-skill-${t.category}'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(t.passed ? Icons.verified : Icons.pending_outlined,
+                        color: t.passed ? Colors.green : theme.colorScheme.error),
+                    title: Text(t.categoryName),
+                    subtitle: Text(switch (t.status) {
+                      'passed' => 'Passed with ${t.percent}%',
+                      'failed' => 'Not passed yet: ${t.percent}% on the last of ${t.attempts} tries',
+                      'in_progress' => 'Taking it now',
+                      _ => 'Not taken yet',
+                    }),
+                  ),
+                if (!w.skillTestsPassed)
+                  Text('The worker can be verified once every test is passed.', style: theme.textTheme.bodySmall),
+              ],
               const SectionTitle('Services'),
               if (p.services.isEmpty) const Text('No services added.'),
               for (final s in p.services)

@@ -120,6 +120,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get answerAllQuestions => 'Answer every question first.';
+
+  @override
   String get anyWorkerNearby => 'Any free worker nearby';
 
   @override
@@ -609,6 +612,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
+  String get continueTest => 'Carry on';
+
+  @override
   String get copyInvite => 'Copy invite';
 
   @override
@@ -1049,6 +1055,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String guaranteeUntil(Object date) {
     return 'guarantee until $date';
   }
+
+  @override
+  String get handIn => 'Hand in';
 
   @override
   String get helpAndComplaints => 'Help and complaints';
@@ -1648,6 +1657,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noShowWorkerReported => 'Reported: the worker did not come.';
 
   @override
+  String get noSkillTests => 'None of your services needs a skills test.';
+
+  @override
   String get noSlotsLeft =>
       'No time slots left on this day. Choose another day.';
 
@@ -2202,6 +2214,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pushTurnedOn => 'Notifications are on for this device.';
 
   @override
+  String questionOf(Object n, Object total) {
+    return 'Question $n of $total';
+  }
+
+  @override
   String get rateThisJob => 'Rate this job';
 
   @override
@@ -2548,6 +2565,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumedRepeating => 'Resumed.';
 
   @override
+  String get retryTest => 'Try again';
+
+  @override
   String get reviewAddPhotos => 'Add photos';
 
   @override
@@ -2791,6 +2811,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sixDigitCode => '6-digit code from the customer';
 
   @override
+  String skillFailed(Object percent) {
+    return 'Not passed · $percent%';
+  }
+
+  @override
+  String get skillInProgress => 'Started, not handed in';
+
+  @override
+  String get skillNotTaken => 'Not taken yet';
+
+  @override
+  String skillPassed(Object percent) {
+    return 'Passed · $percent%';
+  }
+
+  @override
+  String skillRetryAt(Object time) {
+    return 'Try again from $time';
+  }
+
+  @override
+  String skillTestIntro(Object questions, Object minutes, Object percent) {
+    return 'Each test has up to $questions questions. You have $minutes minutes and need $percent% to pass.';
+  }
+
+  @override
+  String get skillTests => 'Skills test';
+
+  @override
   String get skipNextVisit => 'Skip next visit';
 
   @override
@@ -2860,6 +2909,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startRepeating => 'Start repeating';
+
+  @override
+  String get startTest => 'Start test';
 
   @override
   String get startWork => 'Start work';
@@ -3019,10 +3071,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Trusted help in Lahore, at your price';
 
   @override
+  String get takeSkillTest => 'Take your skills test';
+
+  @override
+  String takeSkillTestHint(Object services) {
+    return 'Pass a short quiz for $services so KaamNow can approve you.';
+  }
+
+  @override
   String get tapMapToPin => 'Tap the map to place the pin.';
 
   @override
   String get tellUsWhatHappened => 'Tell us what happened';
+
+  @override
+  String get testFailedTitle => 'Not passed this time';
+
+  @override
+  String get testPassedTitle => 'You passed!';
+
+  @override
+  String testScore(Object correct, Object total) {
+    return '$correct of $total right.';
+  }
 
   @override
   String get textMyContacts => 'Text it to my emergency contacts';
@@ -3035,6 +3106,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thanksWillReview => 'Thanks. KaamNow will review your report.';
+
+  @override
+  String timeLeft(Object time) {
+    return 'Time left: $time';
+  }
 
   @override
   String get timeOff => 'Days off';

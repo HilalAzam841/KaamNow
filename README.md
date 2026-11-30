@@ -14,7 +14,7 @@ later, and talks to the backend only through the REST API and the booking WebSoc
 
 **Stage 1 (Backend MVP), Stage 2 (Advanced features) and Stage 3 (Flutter web client) are done,
 and Stage 4 adds the admin dashboard to the web app.** Every backend feature below has its business logic, REST endpoint(s), validation and
-automated tests. All 756 backend tests pass against PostgreSQL 16, and the Flutter app has 225
+automated tests. All 769 backend tests pass against PostgreSQL 16, and the Flutter app has 230
 unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 
 ### Stage 1: Backend MVP
@@ -456,6 +456,14 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | Workers set their base inside a city, and see which city they are in | `city_name` on `GET/PATCH workers/me/` |
 | The app checks the pin as soon as the customer places it: outside every city it says KaamNow is not there yet and does not post. Inside, it names the city, warns about a service the city does not offer, and shows that city's emergency fee. Before a pin, city buttons move the map to each city | `GET cities/`, `GET cities/locate/`, `cities` in `GET app/config/`, app: new job screen |
 | Admins filter jobs by city and see bookings per city in reports | `GET admin/requests/?city=`, `GET admin/bookings/?request__city=`, `bookings_by_city` in `GET admin/reports/` |
+
+### Stage 37: worker skills test
+
+| Feature | Where |
+|---|---|
+| Admins write multiple-choice questions for each service (2 to 4 answers, the right one marked, optional Urdu). Questions are switched off, never deleted, and every change is audited. `python manage.py seed_skill_questions` adds 5 starter questions each for Electrician, Plumber and AC Technician where a service has none (`scripts\windows.ps1 update` and `seed_demo_data` run it) | `apps/skills/`, `GET/POST admin/skill-questions/`, `PATCH admin/skill-questions/{id}/`, app: Admin → **Skill questions** |
+| A new worker takes a test for each of their services that has questions: a few of them at random (5 by default), 15 minutes, 70% to pass. Questions come without the answers, in the worker's language. A failed test can be tried again after 24 hours. Admins change all of this under Settings, or switch tests off | `GET workers/me/skill-tests/`, `POST workers/me/skill-tests/start/`, `POST workers/me/skill-tests/{id}/submit/`, `skill_test_*` in `admin/settings/`, app: job feed → **Take your skills test** |
+| An admin cannot approve a worker until every test is passed (`409 skill_test_pending`). Admins see each test's result on the worker's page, and are told when a worker with both CNIC sides passes their last test. Services with no questions need no test, so nothing changes until questions are added. The test is for approval: workers already approved are not asked | `check_can_verify` in `apps/skills/services.py`, `skill_tests` on admin workers, `skill_tests_missing` on `workers/me/`, `GET admin/skill-tests/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).

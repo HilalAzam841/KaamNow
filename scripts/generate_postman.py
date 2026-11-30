@@ -70,6 +70,11 @@ folders = [
             "base_latitude": "31.510000", "base_longitude": "74.344000", "service_radius_km": "10",
             "service_area": "Gulberg, Lahore", "experience_years": 8, "bio": "Licensed electrician",
         }, token="worker_access"),
+        req("My skills tests", "GET", "/workers/me/skill-tests/", token="worker_access"),
+        req("Start a skills test", "POST", "/workers/me/skill-tests/start/", {"category": 1}, token="worker_access",
+            tests=[save("skill_attempt_id", ".id")]),
+        req("Hand in the answers", "POST", "/workers/me/skill-tests/{{skill_attempt_id}}/submit/",
+            {"answers": [0, 1, 2, 0, 1]}, token="worker_access"),
         req("Upload CNIC front", "POST", "/workers/documents/", token="worker_access", form=[
             {"key": "document_type", "value": "cnic_front", "type": "text"},
             {"key": "file", "type": "file", "src": ""},
@@ -146,6 +151,12 @@ folders = [
         req("Admin: change a city's services or switch it off", "PATCH", "/admin/cities/{{city_id}}/",
             {"categories": [1, 2], "is_active": True}, token="admin_access"),
         req("Admin: jobs in one city", "GET", "/admin/requests/?city={{city_id}}", token="admin_access"),
+        req("Admin: skill questions", "GET", "/admin/skill-questions/?category=1", token="admin_access"),
+        req("Admin: add a skill question", "POST", "/admin/skill-questions/", {
+            "category": 1, "text": "Which wire is the earth wire?", "text_ur": "ارتھ کی تار کون سی ہوتی ہے؟",
+            "choices": ["Red", "Black", "Green"], "choices_ur": ["لال", "کالی", "ہری"], "correct_choice": 2,
+        }, token="admin_access"),
+        req("Admin: skills tests taken", "GET", "/admin/skill-tests/?passed=true", token="admin_access"),
     ]),
     ("4. Customer request", [
         req("List categories", "GET", "/services/categories/", token=None),

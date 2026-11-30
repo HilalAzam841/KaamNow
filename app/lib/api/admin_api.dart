@@ -75,6 +75,14 @@ class AdminApi {
   Future<PlatformSettings> updateSettings(Map<String, dynamic> fields) async =>
       PlatformSettings.fromJson(asMap(await client.patch('/admin/settings/', body: fields)));
 
+  Future<List<AdminSkillQuestion>> skillQuestions({int? category}) async => Paged.parse(
+      await client.get('/admin/skill-questions/', query: {if (category != null) 'category': '$category'}),
+      AdminSkillQuestion.fromJson).results;
+  Future<AdminSkillQuestion> createSkillQuestion(Map<String, dynamic> fields) async =>
+      AdminSkillQuestion.fromJson(asMap(await client.post('/admin/skill-questions/', body: fields)));
+  Future<AdminSkillQuestion> updateSkillQuestion(int id, Map<String, dynamic> fields) async =>
+      AdminSkillQuestion.fromJson(asMap(await client.patch('/admin/skill-questions/$id/', body: fields)));
+
   Future<List<AdminCity>> cities() async =>
       Paged.parse(await client.get('/admin/cities/'), AdminCity.fromJson).results;
   Future<AdminCity> createCity(Map<String, dynamic> fields) async =>

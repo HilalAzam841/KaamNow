@@ -33,6 +33,7 @@ import 'ui/admin/promo_codes_screen.dart';
 import 'ui/admin/payouts_screen.dart';
 import 'ui/admin/plans_screen.dart';
 import 'ui/admin/cities_screen.dart';
+import 'ui/admin/skill_questions_screen.dart';
 import 'ui/admin/revenue_screen.dart';
 import 'ui/admin/settings_screen.dart';
 import 'ui/admin/users_screen.dart';
@@ -64,6 +65,7 @@ import 'ui/worker/portfolio_screen.dart';
 import 'ui/shell/home_shell.dart';
 import 'ui/worker/earnings_report_screen.dart';
 import 'ui/worker/earnings_screen.dart';
+import 'ui/worker/skill_tests_screen.dart';
 import 'ui/worker/job_detail_screen.dart';
 import 'ui/worker/job_feed_screen.dart';
 import 'ui/worker/my_offers_screen.dart';
@@ -104,6 +106,7 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/payouts', builder: (_, _) => const AdminPayoutsScreen()),
           GoRoute(path: '/admin/plans', builder: (_, _) => const AdminPlansScreen()),
           GoRoute(path: '/admin/cities', builder: (_, _) => const AdminCitiesScreen()),
+          GoRoute(path: '/admin/skill-questions', builder: (_, _) => const AdminSkillQuestionsScreen()),
           GoRoute(path: '/admin/complaints', builder: (_, _) => const admin.AdminComplaintsScreen()),
           GoRoute(path: '/admin/no-shows', builder: (_, _) => const AdminNoShowsScreen()),
           GoRoute(path: '/admin/sos', builder: (_, _) => const AdminSosScreen()),
@@ -146,6 +149,7 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/bookings/:id', builder: (_, s) => BookingDetailScreen(id: int.parse(s.pathParameters['id']!))),
       GoRoute(path: '/bookings/:id/chat', builder: (_, s) => ChatScreen(bookingId: int.parse(s.pathParameters['id']!))),
       GoRoute(path: '/worker/profile', builder: (_, _) => const WorkerProfileScreen()),
+      GoRoute(path: '/worker/skill-tests', builder: (_, _) => const SkillTestsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
       GoRoute(path: '/worker/schedule', builder: (_, _) => const ScheduleScreen()),
       GoRoute(path: '/worker/portfolio', builder: (_, _) => const PortfolioScreen()),

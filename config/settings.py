@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "apps.parts",
     "apps.voicenotes",
     "apps.cities",
+    "apps.skills",
     "apps.scheduling",
 ]
 
