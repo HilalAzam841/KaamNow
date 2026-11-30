@@ -161,7 +161,7 @@ def _grade(worker, attempt, answers):
     if len(answers) != len(attempt.question_ids):
         raise BusinessRuleError(_("Answer every question."), code="answer_all")
     by_id = SkillQuestion.objects.in_bulk(attempt.question_ids)
-    correct = sum(1 for qid, a in zip(attempt.question_ids, answers)
+    correct = sum(1 for qid, a in zip(attempt.question_ids, answers, strict=True)
                   if qid in by_id and by_id[qid].correct_choice == a)
     platform = _settings()
     attempt.answers = list(answers)
