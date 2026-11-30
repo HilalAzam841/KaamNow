@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'json.dart';
 
 export 'json.dart';
@@ -908,13 +910,65 @@ class PaymentMethodOption {
   final bool available;
 }
 
+/// A city KaamNow works in: jobs can only be posted inside one (when any are set up).
+class City {
+  City({required this.id, required this.name, required this.latitude, required this.longitude,
+      required this.radiusKm, this.categoryIds, this.emergencyFee});
+  factory City.fromJson(Map<String, dynamic> j) => City(
+      id: parseInt(j['id']),
+      name: str(j['name']),
+      latitude: parseDouble(j['latitude']) ?? 0,
+      longitude: parseDouble(j['longitude']) ?? 0,
+      radiusKm: parseDouble(j['radius_km']) ?? 0,
+      categoryIds: j['category_ids'] is List ? [for (final c in j['category_ids'] as List) parseInt(c)] : null,
+      emergencyFee: j['emergency_fee'] == null ? null : str(j['emergency_fee']));
+  final int id;
+  final String name;
+  final double latitude;
+  final double longitude;
+  final double radiusKm;
+
+  /// Services offered here; null means every service.
+  final List<int>? categoryIds;
+
+  /// This city's emergency fee; null means the usual fee.
+  final String? emergencyFee;
+
+  bool offers(int categoryId) => categoryIds == null || categoryIds!.contains(categoryId);
+}
+
+/// Great-circle distance in km (same formula as the server).
+double distanceKm(double lat1, double lng1, double lat2, double lng2) {
+  const r = 6371.0088;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  final a = math.pow(math.sin(dLat / 2), 2) +
+      math.cos(rad(lat1)) * math.cos(rad(lat2)) * math.pow(math.sin(dLng / 2), 2);
+  return r * 2 * math.asin(math.sqrt(a));
+}
+
+/// The nearest city whose area covers the point, or null.
+City? cityAt(List<City> cities, double lat, double lng) {
+  City? best;
+  double? bestKm;
+  for (final c in cities) {
+    final km = distanceKm(c.latitude, c.longitude, lat, lng);
+    if (km <= c.radiusKm && (bestKm == null || km < bestKm)) {
+      best = c;
+      bestKm = km;
+    }
+  }
+  return best;
+}
+
 class ClientConfig {
   ClientConfig({required this.cityLat, required this.cityLng, required this.emergencyEnabled,
       required this.emergencyFee, required this.paymentMethods, required this.minOfferPrice,
       required this.minWebVersion, this.supportEmail = '', this.supportPhone = '',
       this.webPushEnabled = false, this.webPushPublicKey = '', this.phonePushEnabled = false,
       this.phoneVerificationRequired = false,
-      this.smsAvailable = false, this.googleMapsBrowserKey = '', this.tips = const TipSettings()});
+      this.smsAvailable = false, this.googleMapsBrowserKey = '', this.tips = const TipSettings(),
+      this.cities = const []});
   factory ClientConfig.fromJson(Map<String, dynamic> j) {
     final city = asMap(j['city']);
     final em = asMap(j['emergency']);
@@ -935,6 +989,7 @@ class ClientConfig {
       phoneVerificationRequired: asMap(j['phone_verification'])['required'] == true,
       smsAvailable: asMap(j['phone_verification'])['sms_available'] == true,
       tips: j['tips'] is Map ? TipSettings.fromJson(asMap(j['tips'])) : const TipSettings(),
+      cities: parseList(j['cities'], City.fromJson),
     );
   }
   static ClientConfig fallback() => ClientConfig(cityLat: 31.5204, cityLng: 74.3587, emergencyEnabled: false,
@@ -966,6 +1021,9 @@ class ClientConfig {
 
   /// Tip limits and suggested amounts.
   final TipSettings tips;
+
+  /// The cities KaamNow works in. Empty: no area limit.
+  final List<City> cities;
 }
 
 /// A payout to a worker, or a commission payment from one (see the server's wallet.py).

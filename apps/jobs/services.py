@@ -147,14 +147,20 @@ def create_service_request(customer, images=None, **data):
 
     check_no_unpaid_fee(customer)
 
+    from apps.cities import services as cities
+
     category = data["category"]
     if not category.is_active:
         raise BusinessRuleError(_("This service category is not available."))
+    city = cities.require_city(data["latitude"], data["longitude"])
+    if city is not None:
+        cities.check_category(city, category)
+    data["city"] = city
     if data.get("is_emergency"):
         platform = PlatformSettings.load()
         if not platform.emergency_enabled:
             raise BusinessRuleError(_("Emergency service is not available right now."))
-        data["emergency_fee"] = platform.emergency_fee
+        data["emergency_fee"] = cities.emergency_fee(city, platform)
     else:
         data["emergency_fee"] = Decimal("0")
     invited = data.get("invited_worker")

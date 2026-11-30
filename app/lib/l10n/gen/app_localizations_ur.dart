@@ -429,6 +429,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get chooseService => 'سروس منتخب کریں۔';
 
   @override
+  String get cityLabel => 'شہر';
+
+  @override
   String get claimAcceptedMsg => 'قبول کر لیا۔ گاہک کو بتا دیا گیا ہے۔';
 
   @override
@@ -1162,6 +1165,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get jobCompletedButton => 'کام مکمل ہو گیا';
 
   @override
+  String jobInCity(Object city) {
+    return 'یہ کام $city میں ہے۔';
+  }
+
+  @override
   String get jobIsBooked => 'یہ کام بک ہو چکا ہے';
 
   @override
@@ -1669,6 +1677,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get notFinishedYet => 'ابھی کام باقی ہے';
+
+  @override
+  String notInAreaYet(Object cities) {
+    return 'کام ناؤ ابھی اس علاقے میں نہیں ہے۔ ہم ان شہروں میں کام کرتے ہیں: $cities۔';
+  }
 
   @override
   String get notNow => 'ابھی نہیں';
@@ -2708,6 +2721,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get serviceAdded => 'سروس شامل ہو گئی۔';
+
+  @override
+  String serviceNotInCity(Object city) {
+    return 'یہ سروس ابھی $city میں دستیاب نہیں۔';
+  }
 
   @override
   String get services => 'خدمات';

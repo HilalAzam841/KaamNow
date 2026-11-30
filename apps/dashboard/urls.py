@@ -13,6 +13,7 @@ from apps.jobphotos.views import AdminBookingPhotoFileView, AdminBookingPhotosVi
 from apps.guarantee.views import AdminGuaranteeClaimViewSet
 from apps.parts.views import AdminBookingPartReceiptView, AdminBookingPartsView
 from apps.voicenotes.views import AdminRequestVoiceNoteView
+from apps.cities.views import AdminCityViewSet
 
 from . import views
 
@@ -32,6 +33,7 @@ router.register("cancellation-fees", AdminCancellationFeeViewSet, basename="admi
 router.register("tips", AdminTipViewSet, basename="admin-tip")
 router.register("guarantee-claims", AdminGuaranteeClaimViewSet, basename="admin-guarantee-claim")
 router.register("reviews", AdminReviewViewSet, basename="admin-review")
+router.register("cities", AdminCityViewSet, basename="admin-city")
 router.register("settlements", views.AdminSettlementViewSet, basename="admin-settlement")
 
 urlpatterns = [

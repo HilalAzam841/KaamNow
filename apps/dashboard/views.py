@@ -196,12 +196,12 @@ class ReactivateUserView(AdminAPIView):
 class AdminRequestsView(generics.ListAPIView):
     permission_classes = [IsPlatformAdmin]
     serializer_class = ServiceRequestSerializer
-    filterset_fields = ["status", "category"]
+    filterset_fields = ["status", "category", "city"]
 
     def get_queryset(self):
         return (
             ServiceRequest.objects.filter(_date_filter(self.request))
-            .select_related("category", "customer").prefetch_related("images")
+            .select_related("category", "customer", "city").prefetch_related("images")
         )
 
 
@@ -209,7 +209,7 @@ class AdminRequestsView(generics.ListAPIView):
 class AdminBookingsView(generics.ListAPIView):
     permission_classes = [IsPlatformAdmin]
     serializer_class = BookingSerializer
-    filterset_fields = ["status", "worker"]
+    filterset_fields = {"status": ["exact"], "worker": ["exact"], "request__city": ["exact"]}
     ordering_fields = ["created_at", "agreed_price"]
 
     def get_queryset(self):
@@ -305,6 +305,11 @@ class ReportsView(AdminAPIView):
             .order_by("-completed_jobs_count", "-average_rating")
             .select_related("user")[:10]
         )
+        by_city = (
+            bookings.values("request__city__name")
+            .annotate(bookings=Count("id"), completed=Count("id", filter=Q(status=Booking.Status.COMPLETED)))
+            .order_by("-bookings")
+        )
         daily = (
             Booking.objects.filter(created_at__gte=since).annotate(day=TruncDate("created_at"))
             .values("day").annotate(n=Count("id")).order_by("day")
@@ -319,6 +324,10 @@ class ReportsView(AdminAPIView):
                 {"category": r["request__category__name"], "bookings": r["bookings"], "completed": r["completed"],
                  "avg_price": money(r["avg_price"]) if r["avg_price"] is not None else None}
                 for r in by_category
+            ],
+            "bookings_by_city": [
+                {"city": r["request__city__name"], "bookings": r["bookings"], "completed": r["completed"]}
+                for r in by_city
             ],
             "top_workers": [
                 {"id": w.pk, "name": w.user.full_name, "completed_jobs": w.completed_jobs_count,

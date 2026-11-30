@@ -184,7 +184,7 @@ class TestBook:
 
     def test_time_off_and_far_addresses_are_refused(self, customer, worker, category):
         pkg = make_package(worker, category)
-        resp = book(customer, pkg, latitude="31.900000", longitude="74.900000")
+        resp = book(customer, pkg, latitude="31.700000", longitude="74.358700")  # in Lahore, ~20 km away
         assert resp.status_code == 409 and resp.json()["error"]["code"] == "worker_too_far"
         day = timezone.localdate() + timedelta(days=3)
         TimeOff.objects.create(worker=worker, start_date=day, end_date=day)

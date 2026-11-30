@@ -288,6 +288,14 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
     if (!_form.currentState!.validate()) return;
     if (_category == null) return showInfo(context, context.t.chooseService);
     if (_pin == null) return showInfo(context, context.t.setLocationFirst);
+    if (_outsideCities) {
+      return showInfo(context, context.t.notInAreaYet(
+          context.read<Session>().config.cities.map((c) => c.name).join(', ')));
+    }
+    final city = _city;
+    if (widget.workerId == null && city != null && !city.offers(_category!)) {
+      return showInfo(context, context.t.serviceNotInCity(city.name));
+    }
     setState(() => _busy = true);
     try {
       final api = context.read<Session>().api;
@@ -332,14 +340,71 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
   }
 
   /// (category id, name) the customer can choose: the worker's services when booking one worker.
+  /// A service the job's city does not offer stays in the list and gets a note under it.
   List<(int, String)> get _serviceChoices => _worker != null
       ? [for (final s in _worker!.activeServices) (s.category, s.categoryName)]
       : [for (final c in _categories) (c.id, c.name)];
 
+  /// The city the pin is in (null before a pin, outside every city, or when no city is set up).
+  City? get _city {
+    final cities = context.read<Session>().config.cities;
+    return _pin == null ? null : cityAt(cities, _pin!.latitude, _pin!.longitude);
+  }
+
+  /// True when the pin is somewhere KaamNow does not work yet.
+  bool get _outsideCities => _pin != null && context.read<Session>().config.cities.isNotEmpty && _city == null;
+
+  /// The city whose map the customer is looking at before placing a pin.
+  City? _viewCity;
+
+  Widget _cityStatus(BuildContext context) {
+    final t = context.t;
+    final theme = Theme.of(context);
+    final cities = context.read<Session>().config.cities;
+    if (_outsideCities) {
+      return Card(
+        key: const Key('outside-cities'),
+        color: theme.colorScheme.errorContainer,
+        child: ListTile(
+          leading: const Icon(Icons.location_off),
+          title: Text(t.notInAreaYet(cities.map((c) => c.name).join(', '))),
+        ),
+      );
+    }
+    final city = _city;
+    if (city == null || cities.length < 2) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(t.jobInCity(city.name), key: const Key('job-city'), style: theme.textTheme.bodySmall),
+    );
+  }
+
+  Widget _cityChips(BuildContext context) {
+    final cities = context.read<Session>().config.cities;
+    if (cities.length < 2 || _pin != null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(spacing: 8, runSpacing: 4, children: [
+        for (final c in cities)
+          ChoiceChip(
+            key: Key('city-${c.id}'),
+            avatar: const Icon(Icons.location_city, size: 18),
+            label: Text(c.name),
+            selected: (_viewCity ?? cities.first).id == c.id,
+            onSelected: (_) => setState(() => _viewCity = c),
+          ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final config = context.watch<Session>().config;
-    final center = _pin ?? LatLng(config.cityLat, config.cityLng);
+    final view = _viewCity ?? (config.cities.isEmpty ? null : config.cities.first);
+    final center = _pin ?? (view == null ? LatLng(config.cityLat, config.cityLng) : LatLng(view.latitude, view.longitude));
+    final city = _city;
+    final emergencyFee = city?.emergencyFee ?? config.emergencyFee;
+    final categoryHidden = _worker == null && _category != null && city != null && !city.offers(_category!);
     return Scaffold(
       appBar: AppBar(title: Text(context.t.postAJob), actions: const [LanguageButton()]),
       body: PageBody(
@@ -367,6 +432,12 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
               },
               validator: (v) => v == null ? context.t.chooseAService : _fieldErrors['category'],
             ),
+            if (categoryHidden)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(context.t.serviceNotInCity(city.name), key: const Key('service-not-in-city'),
+                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('req-title'),
@@ -387,10 +458,11 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
             VoiceNoteRecorder(onChanged: (clip) => _voice = clip),
             SectionTitle(context.t.location),
             _savedPlaces(context),
+            _cityChips(context),
             KaamMap(
               center: center,
               zoom: _pin == null ? 12 : 15,
-              key: ValueKey(_pin),
+              key: ValueKey(_pin ?? view?.id),
               pins: [if (_pin != null) MapPin(_pin!, icon: Icons.location_pin, color: Colors.red, label: context.t.jobLocation)],
               onTap: (p) {
                 setState(() {
@@ -414,6 +486,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                 label: Text(context.t.useMyLocation),
               ),
             ]),
+            _cityStatus(context),
             const SizedBox(height: 8),
             TextFormField(
               key: const Key('req-address'),
@@ -469,7 +542,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                   _loadSlots();
                 },
                 title: Text(context.t.emergency),
-                subtitle: Text(context.t.emergencySubtitle(rs(config.emergencyFee))),
+                subtitle: Text(context.t.emergencySubtitle(rs(emergencyFee))),
               ),
             SectionTitle(context.t.photosOptional),
             Wrap(spacing: 8, runSpacing: 8, children: [

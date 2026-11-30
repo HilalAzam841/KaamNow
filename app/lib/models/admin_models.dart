@@ -495,3 +495,37 @@ class AdminReviewPhoto {
   final bool isHidden;
   final String hiddenReason;
 }
+
+/// A city as admins see it: its area, services, emergency fee and how many jobs it has.
+class AdminCity {
+  AdminCity({required this.id, required this.name, this.nameUr = '', required this.latitude, required this.longitude,
+      required this.radiusKm, this.isActive = true, this.categories = const [], this.emergencyFee,
+      this.sortOrder = 0, this.openRequests = 0, this.totalRequests = 0});
+  factory AdminCity.fromJson(Map<String, dynamic> j) => AdminCity(
+      id: parseInt(j['id']),
+      name: str(j['name']),
+      nameUr: str(j['name_ur']),
+      latitude: str(j['latitude']),
+      longitude: str(j['longitude']),
+      radiusKm: str(j['radius_km']),
+      isActive: j['is_active'] == true,
+      categories: [for (final c in (j['categories'] is List ? j['categories'] as List : const [])) parseInt(c)],
+      emergencyFee: j['emergency_fee'] == null ? null : str(j['emergency_fee']),
+      sortOrder: parseInt(j['sort_order']),
+      openRequests: parseInt(j['open_requests']),
+      totalRequests: parseInt(j['total_requests']));
+  final int id;
+  final String name;
+  final String nameUr;
+  final String latitude;
+  final String longitude;
+  final String radiusKm;
+  final bool isActive;
+
+  /// Services offered here; empty means every service.
+  final List<int> categories;
+  final String? emergencyFee;
+  final int sortOrder;
+  final int openRequests;
+  final int totalRequests;
+}

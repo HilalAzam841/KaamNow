@@ -237,6 +237,7 @@
   "chooseNewPassword": "Choose a new password",
   "chooseOneWorkingDay": "Choose at least one working day, or turn on \"Available any time\".",
   "chooseService": "Choose a service.",
+  "cityLabel": "City",
   "claimAcceptedMsg": "Accepted. The customer has been told.",
   "claimAnswerBy": "The customer asked for a free fix. Please answer by {time}.",
   "@claimAnswerBy": {
@@ -693,6 +694,12 @@
   "jobAddress": "Job address",
   "jobCompleted": "Job completed.",
   "jobCompletedButton": "Job completed",
+  "jobInCity": "This job is in {city}.",
+  "@jobInCity": {
+    "placeholders": {
+      "city": {}
+    }
+  },
   "jobIsBooked": "This job is booked",
   "jobLocation": "Job location",
   "jobNowRepeats": "This job now repeats.",
@@ -971,6 +978,12 @@
   "noneFree": "none free",
   "notFinishedReason": "What is still left to do?",
   "notFinishedYet": "Not finished yet",
+  "notInAreaYet": "KaamNow is not in this area yet. We work in: {cities}.",
+  "@notInAreaYet": {
+    "placeholders": {
+      "cities": {}
+    }
+  },
   "notNow": "Not now",
   "noteOptional": "Note (optional)",
   "numberConfirmed": "Phone number confirmed.",
@@ -1604,6 +1617,12 @@
   "serverTrouble": "KaamNow is having trouble right now. Please try again.",
   "service": "Service",
   "serviceAdded": "Service added.",
+  "serviceNotInCity": "This service is not offered in {city} yet.",
+  "@serviceNotInCity": {
+    "placeholders": {
+      "city": {}
+    }
+  },
   "services": "Services",
   "setLocationFirst": "Set the job location on the map, or use your current location.",
   "setPinFirst": "Put the pin on the map first.",

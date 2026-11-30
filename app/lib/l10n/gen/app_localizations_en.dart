@@ -430,6 +430,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseService => 'Choose a service.';
 
   @override
+  String get cityLabel => 'City';
+
+  @override
   String get claimAcceptedMsg => 'Accepted. The customer has been told.';
 
   @override
@@ -1160,6 +1163,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobCompletedButton => 'Job completed';
 
   @override
+  String jobInCity(Object city) {
+    return 'This job is in $city.';
+  }
+
+  @override
   String get jobIsBooked => 'This job is booked';
 
   @override
@@ -1665,6 +1673,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFinishedYet => 'Not finished yet';
+
+  @override
+  String notInAreaYet(Object cities) {
+    return 'KaamNow is not in this area yet. We work in: $cities.';
+  }
 
   @override
   String get notNow => 'Not now';
@@ -2706,6 +2719,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceAdded => 'Service added.';
+
+  @override
+  String serviceNotInCity(Object city) {
+    return 'This service is not offered in $city yet.';
+  }
 
   @override
   String get services => 'Services';

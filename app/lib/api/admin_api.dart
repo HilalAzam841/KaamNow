@@ -75,6 +75,13 @@ class AdminApi {
   Future<PlatformSettings> updateSettings(Map<String, dynamic> fields) async =>
       PlatformSettings.fromJson(asMap(await client.patch('/admin/settings/', body: fields)));
 
+  Future<List<AdminCity>> cities() async =>
+      Paged.parse(await client.get('/admin/cities/'), AdminCity.fromJson).results;
+  Future<AdminCity> createCity(Map<String, dynamic> fields) async =>
+      AdminCity.fromJson(asMap(await client.post('/admin/cities/', body: fields)));
+  Future<AdminCity> updateCity(int id, Map<String, dynamic> fields) async =>
+      AdminCity.fromJson(asMap(await client.patch('/admin/cities/$id/', body: fields)));
+
   Future<List<SubscriptionPlan>> subscriptionPlans() async =>
       Paged.parse(await client.get('/admin/subscription-plans/'), SubscriptionPlan.fromJson).results;
   Future<SubscriptionPlan> updateSubscriptionPlan(int id, Map<String, dynamic> fields) async =>

@@ -174,12 +174,13 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
     phone = serializers.CharField(source="user.phone", read_only=True)
     services = WorkerServiceInlineSerializer(many=True, read_only=True)
     documents_uploaded = serializers.SerializerMethodField()
+    city_name = serializers.SerializerMethodField(help_text="The city the worker's base is in, or null.")
 
     class Meta:
         model = WorkerProfile
         fields = [
             "id", "full_name", "phone", "cnic_number", "bio", "experience_years", "profile_picture",
-            "base_latitude", "base_longitude", "service_area", "service_radius_km", "is_available",
+            "base_latitude", "base_longitude", "city_name", "service_area", "service_radius_km", "is_available",
             "verification_status", "rejection_reason", "verified_at", "average_rating", "rating_count",
             "completed_jobs_count", "level", "badges", "services", "documents_uploaded", "created_at",
         ]
@@ -190,6 +191,17 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
 
     def get_documents_uploaded(self, obj) -> list[str]:
         return sorted(set(obj.documents.values_list("document_type", flat=True)))
+
+    def get_city_name(self, obj) -> str | None:
+        if obj.base_latitude is None or obj.base_longitude is None:
+            return None
+        from apps.cities.services import active_cities, city_for_point
+
+        cache = self.context.setdefault("_active_cities", None)
+        if cache is None:
+            cache = self.context["_active_cities"] = active_cities()
+        city = city_for_point(obj.base_latitude, obj.base_longitude, cache)
+        return city.display_name if city else None
 
     def validate_cnic_number(self, value):
         try:
@@ -207,6 +219,13 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
         lng = attrs.get("base_longitude", getattr(self.instance, "base_longitude", None))
         if (lat is None) != (lng is None):
             raise serializers.ValidationError(_("Provide both base_latitude and base_longitude."))
+        if lat is not None and ("base_latitude" in attrs or "base_longitude" in attrs):
+            from apps.cities.services import active_cities, city_for_point, served_names
+
+            cities = active_cities()
+            if cities and city_for_point(lat, lng, cities) is None:
+                raise serializers.ValidationError({"base_latitude": _(
+                    "KaamNow is not in this area yet. We work in: %(cities)s.") % {"cities": served_names(cities)}})
         return attrs
 
     def update(self, instance, validated_data):

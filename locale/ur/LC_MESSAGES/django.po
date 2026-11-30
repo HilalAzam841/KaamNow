@@ -2208,3 +2208,17 @@ msgid "Incorrect completion code. {n} attempt left."
 msgid_plural "Incorrect completion code. {n} attempts left."
 msgstr[0] "غلط تکمیل کوڈ۔ {n} کوشش باقی ہے۔"
 msgstr[1] "غلط تکمیل کوڈ۔ {n} کوششیں باقی ہیں۔"
+
+#: apps/cities/services.py apps/accounts/serializers.py
+#, python-format
+msgid "KaamNow is not in this area yet. We work in: %(cities)s."
+msgstr "کام ناؤ ابھی اس علاقے میں نہیں ہے۔ ہم ان شہروں میں کام کرتے ہیں: %(cities)s۔"
+
+#: apps/cities/services.py
+#, python-format
+msgid "%(service)s is not offered in %(city)s yet."
+msgstr "%(service)s کی سروس ابھی %(city)s میں دستیاب نہیں۔"
+
+#: apps/cities/serializers.py
+msgid "A city with this name already exists."
+msgstr "اس نام کا شہر پہلے سے موجود ہے۔"
