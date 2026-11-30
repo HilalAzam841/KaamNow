@@ -32,6 +32,7 @@ import 'ui/admin/payments_screen.dart';
 import 'ui/admin/promo_codes_screen.dart';
 import 'ui/admin/payouts_screen.dart';
 import 'ui/admin/plans_screen.dart';
+import 'ui/admin/cities_screen.dart';
 import 'ui/admin/revenue_screen.dart';
 import 'ui/admin/settings_screen.dart';
 import 'ui/admin/users_screen.dart';
@@ -102,6 +103,7 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/promo-codes', builder: (_, _) => const AdminPromoCodesScreen()),
           GoRoute(path: '/admin/payouts', builder: (_, _) => const AdminPayoutsScreen()),
           GoRoute(path: '/admin/plans', builder: (_, _) => const AdminPlansScreen()),
+          GoRoute(path: '/admin/cities', builder: (_, _) => const AdminCitiesScreen()),
           GoRoute(path: '/admin/complaints', builder: (_, _) => const admin.AdminComplaintsScreen()),
           GoRoute(path: '/admin/no-shows', builder: (_, _) => const AdminNoShowsScreen()),
           GoRoute(path: '/admin/sos', builder: (_, _) => const AdminSosScreen()),

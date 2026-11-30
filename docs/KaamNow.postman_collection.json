@@ -1784,6 +1784,141 @@
               ]
             }
           }
+        },
+        {
+          "name": "Admin: cities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/cities/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "cities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: add a city",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/cities/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "cities"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Karachi\",\n  \"name_ur\": \"\\u06a9\\u0631\\u0627\\u0686\\u06cc\",\n  \"latitude\": \"24.860700\",\n  \"longitude\": \"67.001100\",\n  \"radius_km\": \"45\",\n  \"categories\": [],\n  \"emergency_fee\": \"600\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('city_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: change a city's services or switch it off",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/cities/{{city_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "cities",
+                "{{city_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    1,\n    2\n  ],\n  \"is_active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin: jobs in one city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/requests/?city={{city_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "requests",
+                "?city={{city_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_access}}"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -1803,6 +1938,67 @@
               "path": [
                 "services",
                 "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cities KaamNow works in",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cities/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cities"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Is this point in a city?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cities/locate/?latitude=31.5100&longitude=74.3440",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cities",
+                "locate",
+                "?latitude=31.5100&longitude=74.3440"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Categories offered in a city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/categories/?city=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "categories",
+                "?city=1"
               ]
             },
             "auth": {

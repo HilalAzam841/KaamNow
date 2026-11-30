@@ -46,6 +46,10 @@ class ServiceRequest(TimeStampedModel):
         "packages.ServicePackage", on_delete=models.SET_NULL, null=True, blank=True, related_name="requests",
         help_text="Set when the customer booked one of the worker's fixed-price packages.",
     )
+    city = models.ForeignKey(
+        "cities.City", on_delete=models.PROTECT, null=True, blank=True, related_name="requests",
+        help_text="The city the job is in, set when it is posted (empty when no city is set up).",
+    )
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_reason = models.CharField(max_length=255, blank=True)
 

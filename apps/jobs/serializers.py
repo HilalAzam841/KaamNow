@@ -111,11 +111,13 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
     matched_workers_count = serializers.SerializerMethodField()
     invited_worker = serializers.SerializerMethodField()
     voice_note = serializers.SerializerMethodField(help_text="The customer's voice note (seconds, url), or null.")
+    city_name = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceRequest
         fields = [
             "id", "category", "category_name", "title", "description", "latitude", "longitude", "address", "area",
+            "city", "city_name",
             "preferred_time", "duration_minutes", "budget", "is_emergency", "emergency_fee", "status", "images",
             "voice_note", "offers_count",
             "booking_id", "matched_workers_count", "invited_worker", "package",
@@ -125,6 +127,9 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
 
     def get_offers_count(self, obj) -> int:
         return obj.offers.count()
+
+    def get_city_name(self, obj) -> str | None:
+        return obj.city.display_name if obj.city_id else None
 
     def get_booking_id(self, obj) -> int | None:
         booking = getattr(obj, "booking", None) if hasattr(obj, "booking") else None

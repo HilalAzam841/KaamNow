@@ -14,7 +14,7 @@ later, and talks to the backend only through the REST API and the booking WebSoc
 
 **Stage 1 (Backend MVP), Stage 2 (Advanced features) and Stage 3 (Flutter web client) are done,
 and Stage 4 adds the admin dashboard to the web app.** Every backend feature below has its business logic, REST endpoint(s), validation and
-automated tests. All 675 backend tests pass against PostgreSQL 16, and the Flutter app has 191
+automated tests. All 756 backend tests pass against PostgreSQL 16, and the Flutter app has 225
 unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 
 ### Stage 1: Backend MVP
@@ -445,6 +445,17 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | New workers are registered only after an admin approves them (this was already the rule: unverified workers cannot go online or send offers). Right after sign-up the app says the registration is pending, and the job feed shows what is missing (both CNIC sides) or, once sent, "Registration pending" | app: sign-up, job feed banner |
 | Admins get a notification as soon as a worker has uploaded both CNIC sides, and again if a rejected worker sends new documents | `notify_admins_new_worker` in `apps/accounts/services.py` |
 | When an admin approves, the worker gets an app notification and an SMS in their language: "You are registered successfully". A rejection is sent the same way, with the reason. The SMS is sent after the decision is saved, retried if the SMS service fails, and skipped when no SMS service is set up | `apps/accounts/tasks.py` (`text_worker_decision`), `SMS_BACKEND` |
+
+### Stage 36: more cities
+
+| Feature | Where |
+|---|---|
+| Admins add the cities KaamNow works in: a name (and Urdu name), a centre point and an area in km around it. Lahore is added automatically (50 km around the centre), and jobs already posted there are put in it. Cities are switched off, never deleted | `apps/cities/`, `GET/POST admin/cities/`, `PATCH admin/cities/{id}/` (audited), app: Admin → **Cities** |
+| A job can only be posted inside an active city (`400 outside_service_area`, naming the cities KaamNow works in). Where two areas overlap, the nearest city wins. With no city set up at all there is no area limit, as before | `apps/cities/services.py`, `city` and `city_name` on requests |
+| Each city can offer only some services (`400 category_not_in_city`) and charge its own emergency fee; empty means every service and the fee from Settings | `categories`, `emergency_fee` on cities, `GET services/categories/?city=` |
+| Workers set their base inside a city, and see which city they are in | `city_name` on `GET/PATCH workers/me/` |
+| The app checks the pin as soon as the customer places it: outside every city it says KaamNow is not there yet and does not post. Inside, it names the city, warns about a service the city does not offer, and shows that city's emergency fee. Before a pin, city buttons move the map to each city | `GET cities/`, `GET cities/locate/`, `cities` in `GET app/config/`, app: new job screen |
+| Admins filter jobs by city and see bookings per city in reports | `GET admin/requests/?city=`, `GET admin/bookings/?request__city=`, `bookings_by_city` in `GET admin/reports/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).

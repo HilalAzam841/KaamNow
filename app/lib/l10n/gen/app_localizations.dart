@@ -830,6 +830,12 @@ abstract class AppLocalizations {
   /// **'Choose a service.'**
   String get chooseService;
 
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
   /// No description provided for @claimAcceptedMsg.
   ///
   /// In en, this message translates to:
@@ -2060,6 +2066,12 @@ abstract class AppLocalizations {
   /// **'Job completed'**
   String get jobCompletedButton;
 
+  /// No description provided for @jobInCity.
+  ///
+  /// In en, this message translates to:
+  /// **'This job is in {city}.'**
+  String jobInCity(Object city);
+
   /// No description provided for @jobIsBooked.
   ///
   /// In en, this message translates to:
@@ -2905,6 +2917,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not finished yet'**
   String get notFinishedYet;
+
+  /// No description provided for @notInAreaYet.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow is not in this area yet. We work in: {cities}.'**
+  String notInAreaYet(Object cities);
 
   /// No description provided for @notNow.
   ///
@@ -4627,6 +4645,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service added.'**
   String get serviceAdded;
+
+  /// No description provided for @serviceNotInCity.
+  ///
+  /// In en, this message translates to:
+  /// **'This service is not offered in {city} yet.'**
+  String serviceNotInCity(Object city);
 
   /// No description provided for @services.
   ///

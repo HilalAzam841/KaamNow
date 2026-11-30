@@ -151,6 +151,7 @@ paths:
           enum:
           - cancellation_fee_settled
           - category_changed
+          - city_changed
           - commission_changed
           - commission_collected
           - complaint_updated
@@ -206,6 +207,7 @@ paths:
           * `job_photo_viewed` - Before or after job photo viewed
           * `part_receipt_viewed` - Parts receipt photo viewed
           * `voice_note_played` - Job voice note played
+          * `city_changed` - City added or changed
       - in: query
         name: actor
         schema:
@@ -277,6 +279,10 @@ paths:
         required: false
         in: query
         description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: request__city
         schema:
           type: integer
       - name: search
@@ -558,6 +564,120 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminCancellationFee'
+          description: ''
+  /api/v1/admin/cities/:
+    get:
+      operationId: admin_cities_list
+      description: Admins add cities and change their area, services and emergency
+        fee. Cities are switched off, never deleted.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminCity'
+          description: ''
+    post:
+      operationId: admin_cities_create
+      description: Admins add cities and change their area, services and emergency
+        fee. Cities are switched off, never deleted.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCityRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+          description: ''
+  /api/v1/admin/cities/{id}/:
+    get:
+      operationId: admin_cities_retrieve
+      description: Admins add cities and change their area, services and emergency
+        fee. Cities are switched off, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this city.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+          description: ''
+    patch:
+      operationId: admin_cities_partial_update
+      description: Admins add cities and change their area, services and emergency
+        fee. Cities are switched off, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this city.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCityRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
           description: ''
   /api/v1/admin/commissions/:
     get:
@@ -1872,6 +1992,10 @@ paths:
       parameters:
       - in: query
         name: category
+        schema:
+          type: integer
+      - in: query
+        name: city
         schema:
           type: integer
       - in: query
@@ -4493,6 +4617,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentWithCheckout'
           description: ''
+  /api/v1/cities/:
+    get:
+      operationId: cities_list
+      summary: The cities KaamNow works in (no login needed).
+      tags:
+      - cities
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/City'
+          description: ''
+  /api/v1/cities/locate/:
+    get:
+      operationId: cities_locate_retrieve
+      description: '`served` is true inside a city, and also when no city is set up
+        (no area limit). `city.category_ids` lists the services offered there (null:
+        all of them).'
+      summary: Is this point in a city KaamNow works in? Call it when the customer
+        picks a job location.
+      parameters:
+      - in: query
+        name: latitude
+        schema:
+          type: number
+          format: double
+        required: true
+      - in: query
+        name: longitude
+        schema:
+          type: number
+          format: double
+        required: true
+      tags:
+      - cities
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocateCity'
+          description: ''
   /api/v1/complaints/:
     get:
       operationId: complaints_list
@@ -7085,6 +7260,11 @@ paths:
         activate and deactivate them.
       summary: List service categories
       parameters:
+      - in: query
+        name: city
+        schema:
+          type: integer
+        description: Only the services offered in this city.
       - name: ordering
         required: false
         in: query
@@ -8323,6 +8503,130 @@ components:
       - worker
       - worker_name
       - worker_share
+    AdminCity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        name_ur:
+          type: string
+          title: Urdu name
+          description: Shown to users who picked Urdu.
+          maxLength: 80
+        slug:
+          type: string
+          maxLength: 90
+          pattern: ^[-a-zA-Z0-9_]+$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: Jobs within this distance of the centre are in this city.
+        is_active:
+          type: boolean
+          description: 'Off: no new jobs can be posted here.'
+        categories:
+          type: array
+          items:
+            type: integer
+          description: 'Services offered here. Empty: every active service.'
+        emergency_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Emergency fee in this city. Empty: the fee from Settings.'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        open_requests:
+          type: integer
+          readOnly: true
+        total_requests:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - latitude
+      - longitude
+      - name
+      - open_requests
+      - total_requests
+      - updated_at
+    AdminCityRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name_ur:
+          type: string
+          title: Urdu name
+          description: Shown to users who picked Urdu.
+          maxLength: 80
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 90
+          pattern: ^[-a-zA-Z0-9_]+$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: Jobs within this distance of the centre are in this city.
+        is_active:
+          type: boolean
+          description: 'Off: no new jobs can be posted here.'
+        categories:
+          type: array
+          items:
+            type: integer
+          description: 'Services offered here. Empty: every active service.'
+        emergency_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Emergency fee in this city. Empty: the fee from Settings.'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - latitude
+      - longitude
+      - name
     AdminComplaint:
       type: object
       properties:
@@ -9251,6 +9555,11 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           readOnly: true
           nullable: true
+        city_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The city the worker's base is in, or null.
         service_area:
           type: string
           readOnly: true
@@ -9333,6 +9642,7 @@ components:
       - base_latitude
       - base_longitude
       - bio
+      - city_name
       - cnic_number
       - completed_jobs_count
       - created_at
@@ -9366,7 +9676,15 @@ components:
         currency:
           type: string
         city:
-          $ref: '#/components/schemas/AppConfigCity'
+          allOf:
+          - $ref: '#/components/schemas/AppConfigCity'
+          description: The first active city, where the map starts.
+        cities:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: Every active city (see GET cities/).
         emergency:
           $ref: '#/components/schemas/AppConfigEmergency'
         cancellation:
@@ -9395,6 +9713,7 @@ components:
       required:
       - api_version
       - cancellation
+      - cities
       - city
       - currency
       - emergency
@@ -9598,6 +9917,7 @@ components:
       - job_photo_viewed
       - part_receipt_viewed
       - voice_note_played
+      - city_changed
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -9628,6 +9948,7 @@ components:
         * `job_photo_viewed` - Before or after job photo viewed
         * `part_receipt_viewed` - Parts receipt photo viewed
         * `voice_note_played` - Job voice note played
+        * `city_changed` - City added or changed
     AuthResponse:
       type: object
       properties:
@@ -10181,6 +10502,52 @@ components:
       - fields
       - method
       - url
+    City:
+      type: object
+      description: Public view of a city. `category_ids` is null when every service
+        is offered there.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        slug:
+          type: string
+          maxLength: 90
+          pattern: ^[-a-zA-Z0-9_]+$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: Jobs within this distance of the centre are in this city.
+        category_ids:
+          type: array
+          items:
+            type: integer
+          nullable: true
+          readOnly: true
+        emergency_fee:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - category_ids
+      - emergency_fee
+      - id
+      - latitude
+      - longitude
+      - name
+      - slug
     Commission:
       type: object
       properties:
@@ -11288,6 +11655,23 @@ components:
       required:
       - latest
       - trail
+    LocateCity:
+      type: object
+      properties:
+        served:
+          type: boolean
+        city:
+          allOf:
+          - $ref: '#/components/schemas/City'
+          nullable: true
+        cities:
+          type: array
+          items:
+            $ref: '#/components/schemas/City'
+      required:
+      - cities
+      - city
+      - served
     LocationPoint:
       type: object
       properties:
@@ -12646,6 +13030,54 @@ components:
       - code
       - new_password
       - phone
+    PatchedAdminCityRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name_ur:
+          type: string
+          title: Urdu name
+          description: Shown to users who picked Urdu.
+          maxLength: 80
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 90
+          pattern: ^[-a-zA-Z0-9_]+$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          description: Jobs within this distance of the centre are in this city.
+        is_active:
+          type: boolean
+          description: 'Off: no new jobs can be posted here.'
+        categories:
+          type: array
+          items:
+            type: integer
+          description: 'Services offered here. Empty: every active service.'
+        emergency_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Emergency fee in this city. Empty: the fee from Settings.'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
     PatchedAdminPromoCodeRequest:
       type: object
       properties:
@@ -14949,6 +15381,16 @@ components:
           type: string
           readOnly: true
           description: Public area name, e.g. 'DHA Phase 5'.
+        city:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: The city the job is in, set when it is posted (empty when no
+            city is set up).
+        city_name:
+          type: string
+          nullable: true
+          readOnly: true
         preferred_time:
           type: string
           format: date-time
@@ -15037,6 +15479,8 @@ components:
       - cancelled_at
       - category
       - category_name
+      - city
+      - city_name
       - created_at
       - description
       - duration_minutes
@@ -16292,6 +16736,11 @@ components:
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           nullable: true
+        city_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The city the worker's base is in, or null.
         service_area:
           type: string
           description: e.g. Gulberg, Lahore
@@ -16359,6 +16808,7 @@ components:
       required:
       - average_rating
       - badges
+      - city_name
       - cnic_number
       - completed_jobs_count
       - created_at

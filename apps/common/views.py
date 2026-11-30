@@ -40,7 +40,9 @@ AppConfigSerializer = inline_serializer(
                 "latitude": serializers.FloatField(),
                 "longitude": serializers.FloatField(),
             },
+            help_text="The first active city, where the map starts.",
         ),
+        "cities": serializers.ListField(child=serializers.DictField(), help_text="Every active city (see GET cities/)."),
         "emergency": inline_serializer(
             name="AppConfigEmergency",
             fields={"enabled": serializers.BooleanField(), "fee": serializers.CharField()},
@@ -102,8 +104,13 @@ def app_config(request):
     from apps.tips.models import MIN_TIP
     from apps.tips.services import suggestions as tip_suggestions
 
+    from apps.cities.serializers import CitySerializer
+    from apps.cities.services import active_cities
+
     platform = PlatformSettings.load()
     app = settings.KAAMNOW_APP
+    cities = active_cities()
+    home = cities[0] if cities else None
     return Response(
         {
             "api_version": "v1",
@@ -113,7 +120,11 @@ def app_config(request):
                 "web": app["MIN_WEB_VERSION"],
             },
             "currency": "PKR",
-            "city": {"name": "Lahore", "latitude": app["CITY_LATITUDE"], "longitude": app["CITY_LONGITUDE"]},
+            "city": (
+                {"name": home.display_name, "latitude": float(home.latitude), "longitude": float(home.longitude)}
+                if home else {"name": "Lahore", "latitude": app["CITY_LATITUDE"], "longitude": app["CITY_LONGITUDE"]}
+            ),
+            "cities": CitySerializer(cities, many=True).data,
             "emergency": {"enabled": platform.emergency_enabled, "fee": f"{platform.emergency_fee:.2f}"},
             "cancellation": {
                 "enabled": platform.cancellation_fee_enabled,

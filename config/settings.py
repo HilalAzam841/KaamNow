@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "apps.guarantee",
     "apps.parts",
     "apps.voicenotes",
+    "apps.cities",
     "apps.scheduling",
 ]
 

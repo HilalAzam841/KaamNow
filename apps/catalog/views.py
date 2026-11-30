@@ -17,7 +17,8 @@ from .serializers import ServiceCategorySerializer, WorkerServiceSerializer
 
 
 @extend_schema_view(
-    list=extend_schema(tags=["services"], summary="List service categories"),
+    list=extend_schema(tags=["services"], summary="List service categories",
+                       parameters=[OpenApiParameter("city", int, description="Only the services offered in this city.")]),
     retrieve=extend_schema(tags=["services"]),
     create=extend_schema(tags=["services"], summary="Admin: create category"),
     partial_update=extend_schema(tags=["services"], summary="Admin: update / activate / deactivate category"),
@@ -42,6 +43,15 @@ class ServiceCategoryViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if not (user.is_authenticated and IsPlatformAdmin().has_permission(self.request, self)):
             qs = qs.filter(is_active=True)
+        city_id = self.request.query_params.get("city") if self.action == "list" else None
+        if city_id and city_id.isdigit():
+            from apps.cities.models import City
+            from apps.cities.services import category_ids
+
+            city = City.objects.filter(pk=int(city_id)).prefetch_related("categories").first()
+            ids = category_ids(city)
+            if ids is not None:
+                qs = qs.filter(pk__in=ids)
         return qs
 
     def perform_create(self, serializer):
