@@ -222,7 +222,8 @@ class ServiceRequest {
       this.area = '', this.preferredTime, this.budget, this.isEmergency = false, this.emergencyFee = '0.00',
       required this.status, this.images = const [], this.offersCount = 0, this.bookingId,
       this.matchedWorkersCount, this.cancelReason = '', this.createdAt, this.durationMinutes = 120,
-      this.invitedWorkerId, this.invitedWorkerName = '', this.isDirect = false, this.voiceNote});
+      this.invitedWorkerId, this.invitedWorkerName = '', this.isDirect = false, this.voiceNote,
+      this.businessName = ''});
 
   factory ServiceRequest.fromJson(Map<String, dynamic> j) => ServiceRequest(
         id: parseInt(j['id']),
@@ -250,7 +251,11 @@ class ServiceRequest {
         invitedWorkerId: j['invited_worker'] is Map ? parseInt((j['invited_worker'] as Map)['id']) : null,
         invitedWorkerName: j['invited_worker'] is Map ? str((j['invited_worker'] as Map)['full_name']) : '',
         isDirect: j['is_direct'] == true,
+        businessName: str(j['business_name']),
       );
+
+  /// The business the job was booked for, or empty.
+  final String businessName;
 
   /// Customer side: the one worker this job was sent to (book again), null when open to everyone.
   final int? invitedWorkerId;
@@ -365,7 +370,7 @@ class Booking {
       this.canReportNoShow, this.noShowOpensAt, this.canSos = false, this.sosStatus, this.sharingUntil, this.packageId, this.cancellationFee, this.tip, this.canTip = false,
       this.jobPhotos = const JobPhotoSummary(), this.guarantee = const BookingGuarantee(),
       this.workerFinishedAt, this.autoCompleteAt, this.partsAmount = '0.00', this.parts = const PartsSummary(),
-      this.voiceNote});
+      this.voiceNote, this.businessName = '', this.businessBilling = false});
 
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: parseInt(j['id']),
@@ -403,11 +408,19 @@ class Booking {
         partsAmount: j['parts_amount'] == null ? '0.00' : str(j['parts_amount']),
         parts: j['parts'] is Map ? PartsSummary.fromJson(asMap(j['parts'])) : const PartsSummary(),
         voiceNote: j['voice_note'] is Map ? VoiceNoteInfo.fromJson(asMap(j['voice_note'])) : null,
+        businessName: str(asMap(j['business'])['name']),
+        businessBilling: asMap(j['business'])['monthly_billing'] == true,
         createdAt: parseDate(j['created_at']),
       );
 
   final int id;
   final int requestId;
+
+  /// The business the job was booked for, or empty.
+  final String businessName;
+
+  /// Whether the job can go on the business's monthly bill.
+  final bool businessBilling;
 
   /// The fixed-price package this booking came from, or null for a bid job.
   final int? packageId;
@@ -1898,4 +1911,150 @@ class SkillTestAttempt {
   final DateTime? expiresAt;
   final DateTime? retryAt;
   final List<QuizQuestion> questions;
+}
+
+
+// ---- business accounts ---------------------------------------------------------
+class BusinessMemberInfo {
+  BusinessMemberInfo({required this.id, required this.fullName, required this.phone, required this.role});
+  factory BusinessMemberInfo.fromJson(Map<String, dynamic> j) => BusinessMemberInfo(
+      id: parseInt(j['id']), fullName: str(j['full_name']), phone: str(j['phone']), role: str(j['role']));
+  final int id;
+  final String fullName;
+  final String phone;
+
+  /// owner, manager or staff.
+  final String role;
+}
+
+class BusinessAddressInfo {
+  BusinessAddressInfo(
+      {required this.id, required this.name, required this.address, this.area = '', required this.latitude, required this.longitude});
+  factory BusinessAddressInfo.fromJson(Map<String, dynamic> j) => BusinessAddressInfo(
+        id: parseInt(j['id']),
+        name: str(j['name']),
+        address: str(j['address']),
+        area: str(j['area']),
+        latitude: parseDouble(j['latitude']) ?? 0,
+        longitude: parseDouble(j['longitude']) ?? 0,
+      );
+  final int id;
+  final String name;
+  final String address;
+  final String area;
+  final double latitude;
+  final double longitude;
+}
+
+class BusinessBalance {
+  const BusinessBalance({this.unbilled = '0.00', this.unpaid = '0.00', this.total = '0.00'});
+  factory BusinessBalance.fromJson(Map<String, dynamic> j) =>
+      BusinessBalance(unbilled: str(j['unbilled']), unpaid: str(j['unpaid']), total: str(j['total']));
+  final String unbilled;
+  final String unpaid;
+  final String total;
+}
+
+/// The customer's business account, as its members see it.
+class Business {
+  Business({required this.id, required this.name, this.contactPhone = '', this.email = '', this.billingAddress = '',
+      this.ntn = '', required this.status, this.monthlyBilling = false, this.creditLimit = '0.00', this.adminNote = '',
+      required this.myRole, this.members = const [], this.addresses = const [], this.balance});
+  factory Business.fromJson(Map<String, dynamic> j) => Business(
+        id: parseInt(j['id']),
+        name: str(j['name']),
+        contactPhone: str(j['contact_phone']),
+        email: str(j['email']),
+        billingAddress: str(j['billing_address']),
+        ntn: str(j['ntn']),
+        status: str(j['status']),
+        monthlyBilling: j['monthly_billing'] == true,
+        creditLimit: str(j['credit_limit']),
+        adminNote: str(j['admin_note']),
+        myRole: str(j['my_role']),
+        members: parseList(j['members'], BusinessMemberInfo.fromJson),
+        addresses: parseList(j['addresses'], BusinessAddressInfo.fromJson),
+        balance: j['balance'] is Map ? BusinessBalance.fromJson(asMap(j['balance'])) : null,
+      );
+  final int id;
+  final String name;
+  final String contactPhone;
+  final String email;
+  final String billingAddress;
+  final String ntn;
+
+  /// pending, active or suspended.
+  final String status;
+  final bool monthlyBilling;
+  final String creditLimit;
+  final String adminNote;
+  final String myRole;
+
+  /// Only filled for the owner and managers.
+  final List<BusinessMemberInfo> members;
+  final List<BusinessAddressInfo> addresses;
+
+  /// What the business owes. Only for the owner and managers.
+  final BusinessBalance? balance;
+
+  bool get isActive => status == 'active';
+  bool get canManage => myRole == 'owner' || myRole == 'manager';
+  bool get isOwner => myRole == 'owner';
+}
+
+class BusinessInvoiceLine {
+  BusinessInvoiceLine(
+      {required this.bookingId, this.date, required this.service, required this.title, required this.bookedBy, required this.worker, required this.amount});
+  factory BusinessInvoiceLine.fromJson(Map<String, dynamic> j) => BusinessInvoiceLine(
+        bookingId: parseInt(j['booking_id']),
+        date: parseDate(j['date']),
+        service: str(j['service']),
+        title: str(j['title']),
+        bookedBy: str(j['booked_by']),
+        worker: str(j['worker']),
+        amount: str(j['amount']),
+      );
+  final int bookingId;
+  final DateTime? date;
+  final String service;
+  final String title;
+  final String bookedBy;
+  final String worker;
+  final String amount;
+}
+
+/// A monthly bill for a business. [lines] is only filled when one bill is opened.
+class BusinessInvoice {
+  BusinessInvoice({required this.id, required this.number, required this.businessId, this.businessName = '',
+      this.periodEnd, required this.amount, this.jobsCount = 0, this.dueDate, required this.status, this.paidAt,
+      this.paidReference = '', this.lines = const []});
+  factory BusinessInvoice.fromJson(Map<String, dynamic> j) => BusinessInvoice(
+        id: parseInt(j['id']),
+        number: str(j['number']),
+        businessId: parseInt(j['business']),
+        businessName: str(j['business_name']),
+        periodEnd: parseDate(j['period_end']),
+        amount: str(j['amount']),
+        jobsCount: parseInt(j['jobs_count']),
+        dueDate: parseDate(j['due_date']),
+        status: str(j['status']),
+        paidAt: parseDate(j['paid_at']),
+        paidReference: str(j['paid_reference']),
+        lines: parseList(j['lines'], BusinessInvoiceLine.fromJson),
+      );
+  final int id;
+  final String number;
+  final int businessId;
+  final String businessName;
+  final DateTime? periodEnd;
+  final String amount;
+  final int jobsCount;
+  final DateTime? dueDate;
+
+  /// open or paid.
+  final String status;
+  final DateTime? paidAt;
+  final String paidReference;
+  final List<BusinessInvoiceLine> lines;
+  bool get isPaid => status == 'paid';
 }

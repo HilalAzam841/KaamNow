@@ -240,6 +240,8 @@ void main() {
       });
       await pumpAdmin(tester, h);
       tester.view.physicalSize = const Size(1400, 3200); // the whole settings form on screen
+      await tester.ensureVisible(find.text('Settings').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings').first);
       await tester.pumpAndSettle();
 

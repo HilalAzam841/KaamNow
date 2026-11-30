@@ -89,6 +89,7 @@ String paymentMethodLabel(String code) => switch (code) {
       'cash' => strings.methodCash,
       'jazzcash' => strings.methodJazzcash,
       'easypaisa' => strings.methodEasypaisa,
+      'business' => strings.methodBusiness,
       _ => humanize(code),
     };
 

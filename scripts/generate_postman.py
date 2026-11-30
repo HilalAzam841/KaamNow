@@ -444,6 +444,34 @@ folders = [
             {"status": "resolved", "resolution": "Refunded the difference."}, token="admin_access"),
         req("Other revenue", "GET", "/admin/revenue/other/", token="admin_access"),
     ]),
+    ("13. Business accounts", [
+        req("Open a business account", "POST", "/business/", {
+            "name": "Lahore Bakers", "contact_phone": "03001234567", "email": "accounts@bakers.pk",
+            "billing_address": "Shop 3, MM Alam Road, Gulberg", "ntn": "1234567-8",
+        }, tests=[save("business_id", ".id")]),
+        req("My business account", "GET", "/business/"),
+        req("Add a person by phone", "POST", "/business/members/", {"phone": "03011112222", "role": "staff"}),
+        req("Add a place", "POST", "/business/addresses/", {
+            "name": "Main branch", "address": "Shop 3, MM Alam Road", "area": "Gulberg",
+            "latitude": "31.510000", "longitude": "74.350000",
+        }, tests=[save("business_address_id", ".id")]),
+        req("Admin: approve the business and switch on monthly billing", "PATCH",
+            "/admin/businesses/{{business_id}}/",
+            {"status": "active", "monthly_billing": True, "credit_limit": "50000.00"}, token="admin_access"),
+        req("Book a job for the business at one of its places", "POST", "/requests/", {
+            "category": 1, "title": "Fix the shop lights", "description": "Two tube lights stopped working.",
+            "business_address": "{{business_address_id}}", "preferred_time": "2026-12-01T15:00:00+05:00",
+        }),
+        req("Put a finished business job on the monthly bill", "POST", "/payments/",
+            {"booking": "{{booking_id}}", "method": "business"}),
+        req("Business jobs", "GET", "/business/jobs/"),
+        req("Admin: make the monthly bill", "POST", "/admin/businesses/{{business_id}}/invoice/", {},
+            token="admin_access", tests=[save("business_invoice_id", ".id")]),
+        req("Monthly bills", "GET", "/business/invoices/"),
+        req("One bill with its jobs", "GET", "/business/invoices/{{business_invoice_id}}/"),
+        req("Admin: mark the bill paid", "POST", "/admin/business-invoices/{{business_invoice_id}}/mark-paid/",
+            {"reference": "HBL-778"}, token="admin_access"),
+    ]),
 ]
 
 collection = {
@@ -458,6 +486,7 @@ collection = {
             "customer_access", "customer_refresh", "worker_access", "admin_access", "worker_id", "request_id",
             "offer_id", "booking_id", "recurring_id", "share_url", "photo_id", "otp", "payment_id", "time_off_id", "direct_request_id",
             "package_id", "package_booking_id", "cancellation_fee_id", "tip_id", "review_id", "review_photo_id",
+            "business_id", "business_address_id", "business_invoice_id",
         )
     ],
     "item": [{"name": name, "item": items} for name, items in folders],

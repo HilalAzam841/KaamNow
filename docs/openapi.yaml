@@ -149,6 +149,7 @@ paths:
         schema:
           type: string
           enum:
+          - business_changed
           - cancellation_fee_settled
           - category_changed
           - city_changed
@@ -210,6 +211,7 @@ paths:
           * `voice_note_played` - Job voice note played
           * `city_changed` - City added or changed
           * `skill_question_changed` - Skills test question added or changed
+          * `business_changed` - Business account or bill changed
       - in: query
         name: actor
         schema:
@@ -424,6 +426,262 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/admin/business-invoices/:
+    get:
+      operationId: admin_business_invoices_list
+      parameters:
+      - in: query
+        name: business
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - open
+          - paid
+        description: |-
+          * `open` - Waiting for payment
+          * `paid` - Paid
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceList'
+          description: ''
+  /api/v1/admin/business-invoices/{id}/:
+    get:
+      operationId: admin_business_invoices_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this business invoice.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+          description: ''
+  /api/v1/admin/business-invoices/{id}/mark-paid/:
+    post:
+      operationId: admin_business_invoices_mark_paid_create
+      summary: Record that the business paid this bill (bank transfer or cheque reference).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this business invoice.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkPaidRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkPaidRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkPaidRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/admin/businesses/:
+    get:
+      operationId: admin_businesses_list
+      description: Approve or suspend business accounts, switch on monthly billing,
+        set the credit limit and make bills.
+      parameters:
+      - in: query
+        name: monthly_billing
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - pending
+          - suspended
+        description: |-
+          * `pending` - Waiting for KaamNow
+          * `active` - Active
+          * `suspended` - Suspended
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminBusinessList'
+          description: ''
+  /api/v1/admin/businesses/{id}/:
+    get:
+      operationId: admin_businesses_retrieve
+      description: Approve or suspend business accounts, switch on monthly billing,
+        set the credit limit and make bills.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this business account.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBusiness'
+          description: ''
+    patch:
+      operationId: admin_businesses_partial_update
+      description: Approve or suspend business accounts, switch on monthly billing,
+        set the credit limit and make bills.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this business account.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBusinessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBusinessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminBusinessRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBusiness'
+          description: ''
+  /api/v1/admin/businesses/{id}/invoice/:
+    post:
+      operationId: admin_businesses_invoice_create
+      description: Approve or suspend business accounts, switch on monthly billing,
+        set the credit limit and make bills.
+      summary: Make a bill with every job put on the account and not billed yet.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this business account.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MakeInvoiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MakeInvoiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MakeInvoiceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
           description: ''
   /api/v1/admin/cancellation-fees/:
     get:
@@ -1496,6 +1754,7 @@ paths:
         schema:
           type: string
           enum:
+          - business
           - cash
           - easypaisa
           - jazzcash
@@ -1503,6 +1762,7 @@ paths:
           * `cash` - Cash
           * `jazzcash` - JazzCash
           * `easypaisa` - Easypaisa
+          * `business` - Business account
       - name: ordering
         required: false
         in: query
@@ -4680,6 +4940,275 @@ paths:
               schema:
                 $ref: '#/components/schemas/TipWithCheckout'
           description: ''
+  /api/v1/business/:
+    get:
+      operationId: business_retrieve
+      summary: The business account you are part of (404 when none). Owners and managers
+        also see the people, and what the business owes.
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+          description: ''
+    post:
+      operationId: business_create
+      summary: Open a business account. You become its owner; KaamNow approves it
+        before staff can book.
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BusinessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BusinessRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+          description: ''
+    patch:
+      operationId: business_partial_update
+      summary: Owners and managers change the business details.
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+          description: ''
+  /api/v1/business/addresses/:
+    get:
+      operationId: business_addresses_list
+      summary: The business's branches and sites, for booking a job there.
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: business_addresses_create
+      summary: Owners and managers add an address.
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/business/addresses/{id}/:
+    patch:
+      operationId: business_addresses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: business_addresses_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/business/invoices/:
+    get:
+      operationId: business_invoices_list
+      summary: The business's monthly bills (owners and managers).
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/business/invoices/{id}/:
+    get:
+      operationId: business_invoices_retrieve
+      summary: One bill with every job on it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetail'
+          description: ''
+  /api/v1/business/jobs/:
+    get:
+      operationId: business_jobs_list
+      summary: 'Jobs booked for the business, newest first: every job for owners and
+        managers, your own for staff.'
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceRequest'
+          description: ''
+  /api/v1/business/leave/:
+    post:
+      operationId: business_leave_create
+      summary: Leave the business (not the owner).
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/business/members/:
+    post:
+      operationId: business_members_create
+      summary: Add someone by the phone number of their KaamNow customer account.
+        Only the owner adds managers.
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/business/members/{id}/:
+    delete:
+      operationId: business_members_destroy
+      summary: Remove someone from the business.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/cancellation-fees/:
     get:
       operationId: cancellation_fees_list
@@ -6021,6 +6550,7 @@ paths:
         schema:
           type: string
           enum:
+          - business
           - cash
           - easypaisa
           - jazzcash
@@ -6028,6 +6558,7 @@ paths:
           * `cash` - Cash
           * `jazzcash` - JazzCash
           * `easypaisa` - Easypaisa
+          * `business` - Business account
       - name: ordering
         required: false
         in: query
@@ -8676,6 +9207,85 @@ components:
           type: integer
       required:
       - worker
+    AddMemberRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        role:
+          allOf:
+          - $ref: '#/components/schemas/AddMemberRoleEnum'
+          default: staff
+      required:
+      - phone
+    AddMemberRoleEnum:
+      enum:
+      - manager
+      - staff
+      type: string
+      description: |-
+        * `manager` - manager
+        * `staff` - staff
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: e.g. Head office, Gulberg branch
+          maxLength: 60
+        address:
+          type: string
+          maxLength: 255
+        area:
+          type: string
+          maxLength: 100
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+      required:
+      - address
+      - id
+      - latitude
+      - longitude
+      - name
+    AddressRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: e.g. Head office, Gulberg branch
+          maxLength: 60
+        address:
+          type: string
+          minLength: 1
+          maxLength: 255
+        area:
+          type: string
+          maxLength: 100
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+      required:
+      - address
+      - latitude
+      - longitude
+      - name
     AdminAttempt:
       type: object
       properties:
@@ -8729,6 +9339,78 @@ components:
       - total
       - worker
       - worker_name
+    AdminBusiness:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        owner:
+          type: integer
+          readOnly: true
+        owner_name:
+          type: string
+          readOnly: true
+        owner_phone:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          description: Where the monthly bill is sent.
+        billing_address:
+          type: string
+          readOnly: true
+        ntn:
+          type: string
+          readOnly: true
+          description: Tax number, printed on the bill.
+        status:
+          $ref: '#/components/schemas/BusinessStatusEnum'
+        monthly_billing:
+          type: boolean
+          description: Jobs can be put on a monthly bill instead of being paid one
+            by one.
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The most the business can owe (unbilled jobs plus unpaid bills).
+        admin_note:
+          type: string
+          description: Why it was suspended; the business sees it.
+          maxLength: 255
+        members_count:
+          type: integer
+          readOnly: true
+        balance:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - balance
+      - billing_address
+      - contact_phone
+      - created_at
+      - email
+      - id
+      - members_count
+      - name
+      - ntn
+      - owner
+      - owner_name
+      - owner_phone
     AdminCancellationFee:
       type: object
       properties:
@@ -10368,6 +11050,7 @@ components:
       - voice_note_played
       - city_changed
       - skill_question_changed
+      - business_changed
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -10400,6 +11083,7 @@ components:
         * `voice_note_played` - Job voice note played
         * `city_changed` - City added or changed
         * `skill_question_changed` - Skills test question added or changed
+        * `business_changed` - Business account or bill changed
     AuthResponse:
       type: object
       properties:
@@ -10637,6 +11321,13 @@ components:
           readOnly: true
           description: The customer's voice note describing the problem (seconds,
             url), or null. Only the booking's customer and worker see bookings.
+        business:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+          description: 'The business the job was booked for (id, name, monthly_billing:
+            whether it can go on the business''s monthly bill), or null.'
         created_at:
           type: string
           format: date-time
@@ -10649,6 +11340,7 @@ components:
       - agreed_price
       - arrived_at
       - auto_complete_at
+      - business
       - can_tip
       - cancel_reason
       - cancellation_fee
@@ -10761,6 +11453,135 @@ components:
           maxLength: 255
       required:
       - status
+    Business:
+      type: object
+      description: The business as its members see it.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        contact_phone:
+          type: string
+          maxLength: 20
+        email:
+          description: Where the monthly bill is sent.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+          maxLength: 255
+        ntn:
+          type: string
+          description: Tax number, printed on the bill.
+          maxLength: 20
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BusinessStatusEnum'
+          readOnly: true
+        monthly_billing:
+          type: boolean
+          readOnly: true
+          description: Jobs can be put on a monthly bill instead of being paid one
+            by one.
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The most the business can owe (unbilled jobs plus unpaid bills).
+        admin_note:
+          type: string
+          readOnly: true
+          description: Why it was suspended; the business sees it.
+        my_role:
+          type: string
+          nullable: true
+          readOnly: true
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+          readOnly: true
+        balance:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - addresses
+      - admin_note
+      - balance
+      - created_at
+      - credit_limit
+      - id
+      - members
+      - monthly_billing
+      - my_role
+      - name
+      - status
+    BusinessInvoiceStatusEnum:
+      enum:
+      - open
+      - paid
+      type: string
+      description: |-
+        * `open` - Waiting for payment
+        * `paid` - Paid
+    BusinessRequest:
+      type: object
+      description: The business as its members see it.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_phone:
+          type: string
+          maxLength: 20
+        email:
+          description: Where the monthly bill is sent.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+          maxLength: 255
+        ntn:
+          type: string
+          description: Tax number, printed on the bill.
+          maxLength: 20
+      required:
+      - name
+    BusinessStatusEnum:
+      enum:
+      - pending
+      - active
+      - suspended
+      type: string
+      description: |-
+        * `pending` - Waiting for KaamNow
+        * `active` - Active
+        * `suspended` - Suspended
     CancelRequest:
       type: object
       properties:
@@ -11845,6 +12666,145 @@ components:
           maxLength: 255
       required:
       - reason
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        business:
+          type: integer
+          readOnly: true
+        business_name:
+          type: string
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+          description: Jobs paid up to the end of this day are on the bill.
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        jobs_count:
+          type: integer
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BusinessInvoiceStatusEnum'
+          readOnly: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        paid_reference:
+          type: string
+          readOnly: true
+          description: Bank transfer or cheque number.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - business
+      - business_name
+      - created_at
+      - due_date
+      - id
+      - jobs_count
+      - number
+      - paid_at
+      - paid_reference
+      - period_end
+      - status
+    InvoiceDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        business:
+          type: integer
+          readOnly: true
+        business_name:
+          type: string
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+          description: Jobs paid up to the end of this day are on the bill.
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        jobs_count:
+          type: integer
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BusinessInvoiceStatusEnum'
+          readOnly: true
+        paid_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        paid_reference:
+          type: string
+          readOnly: true
+          description: Bank transfer or cheque number.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ntn:
+          type: string
+          readOnly: true
+        billing_address:
+          type: string
+          readOnly: true
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - amount
+      - billing_address
+      - business
+      - business_name
+      - created_at
+      - due_date
+      - id
+      - jobs_count
+      - lines
+      - ntn
+      - number
+      - paid_at
+      - paid_reference
+      - period_end
+      - status
     JobPart:
       type: object
       properties:
@@ -12219,6 +13179,22 @@ components:
           maxLength: 1000
       required:
       - problem
+    MakeInvoiceRequest:
+      type: object
+      properties:
+        period_end:
+          type: string
+          format: date
+          description: 'Default: today.'
+    MarkPaidRequest:
+      type: object
+      properties:
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - reference
     MarkPayoutPaidRequest:
       type: object
       properties:
@@ -12229,6 +13205,39 @@ components:
           maxLength: 100
       required:
       - reference
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/MemberRoleEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - full_name
+      - id
+      - phone
+    MemberRoleEnum:
+      enum:
+      - owner
+      - manager
+      - staff
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `manager` - Manager
+        * `staff` - Staff
     ModerationReasonRequest:
       type: object
       properties:
@@ -12844,6 +13853,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminAttempt'
+    PaginatedAdminBusinessList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminBusiness'
     PaginatedAdminCancellationFeeList:
       type: object
       properties:
@@ -13224,6 +14252,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GuaranteeClaim'
+    PaginatedInvoiceList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
     PaginatedNearbyWorkerList:
       type: object
       properties:
@@ -13521,6 +14568,47 @@ components:
       - code
       - new_password
       - phone
+    PatchedAddressRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: e.g. Head office, Gulberg branch
+          maxLength: 60
+        address:
+          type: string
+          minLength: 1
+          maxLength: 255
+        area:
+          type: string
+          maxLength: 100
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+    PatchedAdminBusinessRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/BusinessStatusEnum'
+        monthly_billing:
+          type: boolean
+          description: Jobs can be put on a monthly bill instead of being paid one
+            by one.
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The most the business can owe (unbilled jobs plus unpaid bills).
+        admin_note:
+          type: string
+          description: Why it was suspended; the business sees it.
+          maxLength: 255
     PatchedAdminCityRequest:
       type: object
       properties:
@@ -13650,6 +14738,32 @@ components:
           description: Position of the right answer, from 0.
         is_active:
           type: boolean
+    PatchedBusinessRequest:
+      type: object
+      description: The business as its members see it.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_phone:
+          type: string
+          maxLength: 20
+        email:
+          description: Where the monthly bill is sent.
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+          maxLength: 255
+        ntn:
+          type: string
+          description: Tax number, printed on the bill.
+          maxLength: 20
     PatchedFeaturedPlanRequest:
       type: object
       properties:
@@ -14207,11 +15321,13 @@ components:
       - cash
       - jazzcash
       - easypaisa
+      - business
       type: string
       description: |-
         * `cash` - Cash
         * `jazzcash` - JazzCash
         * `easypaisa` - Easypaisa
+        * `business` - Business account
     PaymentStatusEnum:
       enum:
       - pending
@@ -15948,6 +17064,16 @@ components:
           type: string
           nullable: true
           readOnly: true
+        business:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Set when a member booked the job for their business.
+        business_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The business the job was booked for, or null.
         preferred_time:
           type: string
           format: date-time
@@ -16032,6 +17158,8 @@ components:
       - area
       - booking_id
       - budget
+      - business
+      - business_name
       - cancel_reason
       - cancelled_at
       - category
@@ -16120,6 +17248,16 @@ components:
           writeOnly: true
           description: One of your saved addresses. Fills latitude, longitude, address
             and area (they can be left out).
+        for_business:
+          type: boolean
+          writeOnly: true
+          default: false
+          description: Book for your business account (it must be active).
+        business_address:
+          type: integer
+          writeOnly: true
+          description: One of your business's addresses (sets for_business). Fills
+            the location like saved_address.
       required:
       - category
       - description

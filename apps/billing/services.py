@@ -165,7 +165,7 @@ def _complete_payment(payment, confirmed_by=None):
         # Who holds the money decides how it is settled with the worker later (see wallet.py).
         commission.paid_via = payment.method
         commission.discount_amount = payment.discount_amount
-        if payment.is_online and commission.status == Commission.Status.PENDING:
+        if payment.platform_held and commission.status == Commission.Status.PENDING:
             # The platform received the money, so the commission is already collected.
             commission.status = Commission.Status.COLLECTED
         commission.save(update_fields=["status", "paid_via", "discount_amount", "updated_at"])
@@ -184,7 +184,7 @@ def _complete_payment(payment, confirmed_by=None):
         if booking.parts_amount > 0:
             entries.append(_ledger(payment, LedgerEntry.EntryType.PARTS, booking.parts_amount,
                                    "Parts and materials (no commission)", booking, booking.worker))
-            if payment.is_online:
+            if payment.platform_held:
                 # KaamNow received the parts money too; it all goes to the worker who bought them.
                 WorkerAdjustment.objects.create(worker=booking.worker, amount=booking.parts_amount,
                                                 reason=f"Parts for booking #{booking.pk}")
@@ -200,7 +200,7 @@ def _complete_payment(payment, confirmed_by=None):
             t("Your payment of {amount} for booking #{id} is confirmed.", amount=money(payment.amount), id=booking.pk),
             {"payment_id": payment.pk, "booking_id": booking.pk},
         )
-        if payment.is_online:
+        if payment.platform_held:
             notify(
                 booking.worker.user, Notification.Type.PAYMENT, t("Payment received"),
                 t("The customer paid {amount} for booking #{id} via {method}.", amount=money(payment.amount),
@@ -278,6 +278,15 @@ def record_payment(booking, payer, method, promo_code="", use_credit=False):
     from apps.promotions import services as promotions
 
     require_no_pending(booking)
+    if method == Payment.Method.BUSINESS:
+        # Put on the business's monthly bill: no promo codes or credit, confirmed straight away.
+        from apps.business.services import check_can_charge
+
+        check_can_charge(booking, payer)
+        payment, checkout = _create_payment(
+            purpose=Payment.Purpose.BOOKING, payer=payer, amount=booking.total_amount, method=method, booking=booking,
+        )
+        return _complete_payment(payment), None
     quote = promotions.quote(booking, payer, promo_code=promo_code, use_credit=use_credit)
     payment, checkout = _create_payment(
         purpose=Payment.Purpose.BOOKING, payer=payer, amount=quote["amount"], method=method, booking=booking,

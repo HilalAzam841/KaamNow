@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../core/api_client.dart';
 import '../core/voice.dart';
+import '../core/api_exception.dart';
 import '../models/models.dart';
 
 /// YYYY-MM-DD for a calendar date.
@@ -84,7 +85,7 @@ class KaamNowApi {
   Future<ServiceRequest> createRequest({required int category, required String title, required String description,
       required double latitude, required double longitude, required String address, String area = '',
       required DateTime preferredTime, int durationMinutes = 120, String? budget, bool isEmergency = false,
-      int? workerId, List<UploadFile> images = const []}) async {
+      int? workerId, bool forBusiness = false, List<UploadFile> images = const []}) async {
     final fields = {
       'category': '$category',
       'title': title,
@@ -98,6 +99,7 @@ class KaamNowApi {
       'budget': ?(budget == null || budget.isEmpty ? null : budget),
       'is_emergency': isEmergency ? 'true' : 'false',
       'worker': ?(workerId == null ? null : '$workerId'),
+      'for_business': ?(forBusiness ? 'true' : null),
     };
     final data = await client.multipart('POST', '/requests/', fields: fields, files: images);
     return ServiceRequest.fromJson(asMap(data));
@@ -505,6 +507,34 @@ class KaamNowApi {
 
   // ---- Worker ------------------------------------------------------------
   Future<WorkerProfile> myWorkerProfile() async => WorkerProfile.fromJson(asMap(await client.get('/workers/me/')));
+
+  // ---- business account ---------------------------------------------------------
+  /// The business account the customer is part of, or null when they are not part of one.
+  Future<Business?> myBusiness() async {
+    try {
+      return Business.fromJson(asMap(await client.get('/business/')));
+    } on ApiException catch (e) {
+      if (e.code == 'not_in_business') return null;
+      rethrow;
+    }
+  }
+
+  Future<Business> openBusiness(Map<String, dynamic> fields) async =>
+      Business.fromJson(asMap(await client.post('/business/', body: fields)));
+  Future<Business> updateBusiness(Map<String, dynamic> fields) async =>
+      Business.fromJson(asMap(await client.patch('/business/', body: fields)));
+  Future<BusinessMemberInfo> addBusinessMember(String phone, String role) async =>
+      BusinessMemberInfo.fromJson(asMap(await client.post('/business/members/', body: {'phone': phone, 'role': role})));
+  Future<void> removeBusinessMember(int id) => client.delete('/business/members/$id/');
+  Future<void> leaveBusiness() => client.post('/business/leave/');
+  Future<BusinessAddressInfo> addBusinessAddress(Map<String, dynamic> fields) async =>
+      BusinessAddressInfo.fromJson(asMap(await client.post('/business/addresses/', body: fields)));
+  Future<void> deleteBusinessAddress(int id) => client.delete('/business/addresses/$id/');
+  Future<List<ServiceRequest>> businessJobs() async => parseList(await client.get('/business/jobs/'), ServiceRequest.fromJson);
+  Future<List<BusinessInvoice>> businessInvoices() async =>
+      parseList(await client.get('/business/invoices/'), BusinessInvoice.fromJson);
+  Future<BusinessInvoice> businessInvoice(int id) async =>
+      BusinessInvoice.fromJson(asMap(await client.get('/business/invoices/$id/')));
 
   // ---- skills tests -----------------------------------------------------------
   Future<SkillTests> mySkillTests() async => SkillTests.fromJson(asMap(await client.get('/workers/me/skill-tests/')));

@@ -24,7 +24,7 @@ from .models import Commission, Payment, WorkerAdjustment
 ZERO = Decimal("0.00")
 MAX_DAYS = 366
 GROUPS = ("day", "week", "month")
-ONLINE = tuple(Payment.ONLINE_METHODS)
+ONLINE = tuple(Payment.PLATFORM_HELD_METHODS)  # business jobs too: KaamNow is paid, not the worker
 
 
 def default_range(today=None):

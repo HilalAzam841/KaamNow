@@ -30,6 +30,7 @@ const adminDestinations = [
   _Dest('/admin/reviews', 'Reviews', Icons.rate_review_rounded),
   _Dest('/admin/packages', 'Service packages', Icons.sell_rounded),
   _Dest('/admin/no-shows', 'No-shows', Icons.person_off_rounded),
+  _Dest('/admin/businesses', 'Businesses', Icons.business_rounded),
   _Dest('/admin/cities', 'Cities', Icons.location_city_rounded),
   _Dest('/admin/skill-questions', 'Skill questions', Icons.quiz_rounded),
   _Dest('/admin/settings', 'Settings', Icons.tune_rounded),

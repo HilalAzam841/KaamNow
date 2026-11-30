@@ -83,6 +83,22 @@ class AdminApi {
   Future<AdminSkillQuestion> updateSkillQuestion(int id, Map<String, dynamic> fields) async =>
       AdminSkillQuestion.fromJson(asMap(await client.patch('/admin/skill-questions/$id/', body: fields)));
 
+  // ---- business accounts ------------------------------------------------------
+  Future<Paged<AdminBusiness>> businesses({String? status, String? search, int page = 1}) async => Paged.parse(
+      await client.get('/admin/businesses/', query: {'status': status, 'search': search, 'page': page}),
+      AdminBusiness.fromJson);
+  Future<AdminBusiness> updateBusiness(int id, Map<String, dynamic> fields) async =>
+      AdminBusiness.fromJson(asMap(await client.patch('/admin/businesses/$id/', body: fields)));
+  Future<BusinessInvoice> makeBusinessInvoice(int id) async =>
+      BusinessInvoice.fromJson(asMap(await client.post('/admin/businesses/$id/invoice/', body: {})));
+  Future<Paged<BusinessInvoice>> businessInvoices({int? business, String? status, int page = 1}) async => Paged.parse(
+      await client.get('/admin/business-invoices/', query: {'business': business, 'status': status, 'page': page}),
+      BusinessInvoice.fromJson);
+  Future<BusinessInvoice> businessInvoice(int id) async =>
+      BusinessInvoice.fromJson(asMap(await client.get('/admin/business-invoices/$id/')));
+  Future<BusinessInvoice> markBusinessInvoicePaid(int id, String reference) async => BusinessInvoice.fromJson(
+      asMap(await client.post('/admin/business-invoices/$id/mark-paid/', body: {'reference': reference})));
+
   Future<List<AdminCity>> cities() async =>
       Paged.parse(await client.get('/admin/cities/'), AdminCity.fromJson).results;
   Future<AdminCity> createCity(Map<String, dynamic> fields) async =>

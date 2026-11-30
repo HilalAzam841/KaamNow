@@ -14,7 +14,7 @@ later, and talks to the backend only through the REST API and the booking WebSoc
 
 **Stage 1 (Backend MVP), Stage 2 (Advanced features) and Stage 3 (Flutter web client) are done,
 and Stage 4 adds the admin dashboard to the web app.** Every backend feature below has its business logic, REST endpoint(s), validation and
-automated tests. All 769 backend tests pass against PostgreSQL 16, and the Flutter app has 230
+automated tests. All 779 backend tests pass against PostgreSQL 16, and the Flutter app has 238
 unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 
 ### Stage 1: Backend MVP
@@ -464,6 +464,16 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | Admins write multiple-choice questions for each service (2 to 4 answers, the right one marked, optional Urdu). Questions are switched off, never deleted, and every change is audited. `python manage.py seed_skill_questions` adds 5 starter questions each for Electrician, Plumber and AC Technician where a service has none (`scripts\windows.ps1 update` and `seed_demo_data` run it) | `apps/skills/`, `GET/POST admin/skill-questions/`, `PATCH admin/skill-questions/{id}/`, app: Admin → **Skill questions** |
 | A new worker takes a test for each of their services that has questions: a few of them at random (5 by default), 15 minutes, 70% to pass. Questions come without the answers, in the worker's language. A failed test can be tried again after 24 hours. Admins change all of this under Settings, or switch tests off | `GET workers/me/skill-tests/`, `POST workers/me/skill-tests/start/`, `POST workers/me/skill-tests/{id}/submit/`, `skill_test_*` in `admin/settings/`, app: job feed → **Take your skills test** |
 | An admin cannot approve a worker until every test is passed (`409 skill_test_pending`). Admins see each test's result on the worker's page, and are told when a worker with both CNIC sides passes their last test. Services with no questions need no test, so nothing changes until questions are added. The test is for approval: workers already approved are not asked | `check_can_verify` in `apps/skills/services.py`, `skill_tests` on admin workers, `skill_tests_missing` on `workers/me/`, `GET admin/skill-tests/` |
+
+### Stage 38: business accounts
+
+| Feature | Where |
+|---|---|
+| A customer opens a business account for their shop, office or company (name, phone, billing email and address, NTN). It waits for KaamNow: admins are told and approve or suspend it with a reason the owner sees | `apps/business/`, `GET/POST/PATCH business/`, `GET/PATCH admin/businesses/`, app: Account → **Business account**, Admin → **Businesses** |
+| The owner adds people by phone number (they need a KaamNow customer account) as staff or, owner only, managers. Owner and managers save the business's places (branches). Anyone but the owner can leave. Up to 50 people and 30 places | `POST business/members/`, `DELETE business/members/{id}/`, `POST business/leave/`, `GET/POST business/addresses/`, `PATCH/DELETE business/addresses/{id}/` |
+| Once the business is active, members switch on **Book for {business}** on the new job screen and pick one of its places. Business jobs are listed for the owner and managers (staff see their own) | `for_business`, `business_address` on `POST requests/`, `business_name` on requests, `GET business/jobs/` |
+| When an admin switches on monthly billing with a limit, a finished business job can be put on the business's monthly bill instead of paying the worker. KaamNow holds the money like an online payment: the commission is collected and the worker's share goes to their wallet. The limit counts jobs not billed yet plus unpaid bills (`409 business_credit_limit`). Promo codes and credit are not used on business payments. A business job can still be paid in cash or online | `business` payment method, `business` on bookings, app: booking → **Put on {business}'s monthly bill** |
+| Admins make a monthly bill with every job not billed yet (due in 15 days), and mark it paid with the bank reference. The owner and managers are told, and see each bill with every job, who booked it and the worker | `POST admin/businesses/{id}/invoice/`, `GET admin/business-invoices/`, `POST admin/business-invoices/{id}/mark-paid/`, `GET business/invoices/`, `GET business/invoices/{id}/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).
