@@ -15,9 +15,12 @@
   "addAddress": "Add address",
   "addAfterPhoto": "Add an after photo",
   "addBeforePhoto": "Add a before photo",
+  "addBusinessAddress": "Add address",
   "addContact": "Add contact",
   "addPackage": "Add package",
   "addPart": "Add part",
+  "addPerson": "Add person",
+  "addPersonHint": "They need a KaamNow customer account on this number.",
   "addPhoto": "Add photo",
   "addServicesToSeeJobs": "Add the services you offer to see matching jobs.",
   "addTimeOff": "Add days off",
@@ -106,6 +109,39 @@
   "baseLocation": "Base location",
   "baseLocationHint": "Jobs are matched by distance from here. Customers never see it.",
   "beforeWork": "Before",
+  "billLine": "{date} · booked by {name} · worker {worker}",
+  "@billLine": {
+    "placeholders": {
+      "date": {},
+      "name": {},
+      "worker": {}
+    }
+  },
+  "billPaidRef": "Paid on {date}. Reference: {reference}",
+  "@billPaidRef": {
+    "placeholders": {
+      "date": {},
+      "reference": {}
+    }
+  },
+  "billPayHow": "Pay this bill by bank transfer to KaamNow and share the reference with support.",
+  "billStatusOpen": "Waiting for payment",
+  "billStatusPaid": "Paid",
+  "billSummary": "{amount} · {jobs} jobs · due {date}",
+  "@billSummary": {
+    "placeholders": {
+      "amount": {},
+      "jobs": {},
+      "date": {}
+    }
+  },
+  "billTitle": "Bill {number}",
+  "@billTitle": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "billingAddressLabel": "Billing address (optional)",
   "book": "Book",
   "bookAgain": "Book again",
   "bookAgree": "You agree to pay {price}. All other offers will be closed.",
@@ -127,6 +163,13 @@
       "price": {}
     }
   },
+  "bookForBusiness": "Book for {name}",
+  "@bookForBusiness": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "bookForBusinessHint": "The job goes under your business account.",
   "bookPackage": "Book",
   "bookThisWorker": "Book this worker",
   "bookWorkerQ": "Book {name}?",
@@ -175,6 +218,41 @@
     }
   },
   "budgetOptional": "Your budget (optional)",
+  "businessAccount": "Business account",
+  "businessAccountHint": "Book jobs for your company and pay on one monthly bill",
+  "businessAddresses": "Business addresses",
+  "businessBills": "Monthly bills",
+  "businessEmailLabel": "Email for bills (optional)",
+  "businessJobTag": "For {name}",
+  "@businessJobTag": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "businessJobs": "Business jobs",
+  "businessNameLabel": "Business name",
+  "businessOpened": "Business account opened. KaamNow will check it soon.",
+  "businessOwes": "Not billed yet: {unbilled} · Unpaid bills: {unpaid}",
+  "@businessOwes": {
+    "placeholders": {
+      "unbilled": {},
+      "unpaid": {}
+    }
+  },
+  "businessPendingNote": "KaamNow is checking your business account. We will let you know when it is active.",
+  "businessPeople": "People",
+  "businessPhoneLabel": "Business phone (optional)",
+  "businessPlaceLabel": "Place name (e.g. Main branch)",
+  "businessSaved": "Business details saved.",
+  "businessStatusActive": "Active",
+  "businessStatusPending": "Waiting for KaamNow",
+  "businessStatusSuspended": "Suspended",
+  "businessSuspendedNote": "Your business account is suspended: {note}",
+  "@businessSuspendedNote": {
+    "placeholders": {
+      "note": {}
+    }
+  },
   "call": "Call",
   "cancel": "Cancel",
   "cancelBooking": "Cancel booking",
@@ -771,6 +849,13 @@
       }
     }
   },
+  "leaveBusiness": "Leave this business",
+  "leaveBusinessQ": "Leave {name}? You will no longer book jobs for it.",
+  "@leaveBusinessQ": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "leaveRepeatingBody": "{name} will be told, and future visits will go to other workers nearby.",
   "@leaveRepeatingBody": {
     "placeholders": {
@@ -780,6 +865,7 @@
     }
   },
   "leaveRepeatingQ": "Stop doing this job?",
+  "leftBusiness": "You left the business.",
   "leftRepeating": "Done. You will not get these visits any more.",
   "levelHelp": "KaamNow level, from jobs done, ratings and reliability",
   "levelNeedsVerification": "Levels start once your account is verified.",
@@ -809,6 +895,7 @@
   "messageNotSent": "Message not sent.",
   "messageToCustomer": "Message to the customer (optional)",
   "messagesPrivate": "Messages are private between you and the other person on this booking.",
+  "methodBusiness": "Business account",
   "methodCash": "Cash",
   "methodEasypaisa": "Easypaisa",
   "methodJazzcash": "JazzCash",
@@ -836,6 +923,13 @@
   "@minutesAgo": {
     "placeholders": {
       "n": {}
+    }
+  },
+  "monthlyBillingOff": "Monthly billing is off. Pay workers directly for now.",
+  "monthlyBillingOn": "Monthly billing is on. Limit: {limit}",
+  "@monthlyBillingOn": {
+    "placeholders": {
+      "limit": {}
     }
   },
   "moreDetail": "Please give a bit more detail (20+ characters)",
@@ -933,6 +1027,9 @@
   "noBadgesYet": "No badges yet. They come with experience, saved-by customers and always being on time.",
   "noBookingsCustomerHint": "Accept an offer on one of your requests to book a worker.",
   "noBookingsWorkerHint": "When a customer accepts your offer, the job appears here.",
+  "noBusinessAddresses": "No addresses yet. Add your office or branches.",
+  "noBusinessBills": "No bills yet.",
+  "noBusinessJobs": "No jobs booked for the business yet.",
   "noCancelledBookings": "No cancelled bookings",
   "noComplaints": "No complaints",
   "noComplaintsHint": "If something goes wrong with a job, report it here and KaamNow will look into it.",
@@ -990,6 +1087,7 @@
   },
   "notNow": "Not now",
   "noteOptional": "Note (optional)",
+  "ntnLabel": "NTN (optional)",
   "numberConfirmed": "Phone number confirmed.",
   "off": "Off",
   "offerSent": "Offer sent. The customer will be notified.",
@@ -1033,6 +1131,8 @@
   "onlyIfDone": "Only confirm if the work is done.",
   "openAction": "Open",
   "openBooking": "Open booking",
+  "openBusinessAccount": "Open a business account",
+  "openBusinessIntro": "Your shop, office or company can book workers under one account. Add your staff and your branches. Once KaamNow approves you, jobs can go on one monthly bill.",
   "osmCredit": "© OpenStreetMap contributors",
   "otherDay": "Other day",
   "packageBooked": "Booked! The worker has been told.",
@@ -1159,6 +1259,12 @@
   "payCash": "Pay the worker in cash. They will confirm when they receive it.",
   "payCommission": "Pay commission",
   "payCommissionOffice": "Pay online when available, or hand it to the KaamNow office and they will record it.",
+  "payOnBusinessBill": "Put on {name}'s monthly bill",
+  "@payOnBusinessBill": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "payWith": "Pay with {method}",
   "@payWith": {
     "placeholders": {
@@ -1210,6 +1316,7 @@
   "periodThisMonth": "This month",
   "periodThisWeek": "This week",
   "periodThisYear": "This year",
+  "personAdded": "Added. They can now book jobs for the business.",
   "phoneNumber": "Phone number",
   "photoAdded": "Photo added.",
   "photoCaptionLabel": "What is in the photo? (optional)",
@@ -1375,6 +1482,12 @@
   },
   "removeFromFavourites": "Remove from saved",
   "removePartQ": "Remove this part?",
+  "removePersonQ": "Remove {name}?",
+  "@removePersonQ": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "removePhotoBody": "The customer will no longer see it.",
   "removePhotoQ": "Remove this photo?",
   "removePromo": "Remove",
@@ -1570,6 +1683,10 @@
       "amount": {}
     }
   },
+  "roleLabel": "Role",
+  "roleManager": "Manager",
+  "roleOwner": "Owner",
+  "roleStaff": "Staff",
   "rsPrefix": "Rs ",
   "rupees": "Rs {amount}",
   "@rupees": {

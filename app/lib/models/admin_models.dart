@@ -571,3 +571,44 @@ class AdminSkillQuestion {
   final int correctChoice;
   final bool isActive;
 }
+
+
+/// A business account as admins see it.
+class AdminBusiness {
+  AdminBusiness({required this.id, required this.name, this.ownerName = '', this.ownerPhone = '',
+      this.contactPhone = '', this.email = '', this.billingAddress = '', this.ntn = '', required this.status,
+      this.monthlyBilling = false, this.creditLimit = '0.00', this.adminNote = '', this.membersCount = 0,
+      this.balance = const BusinessBalance(), this.createdAt});
+  factory AdminBusiness.fromJson(Map<String, dynamic> j) => AdminBusiness(
+        id: parseInt(j['id']),
+        name: str(j['name']),
+        ownerName: str(j['owner_name']),
+        ownerPhone: str(j['owner_phone']),
+        contactPhone: str(j['contact_phone']),
+        email: str(j['email']),
+        billingAddress: str(j['billing_address']),
+        ntn: str(j['ntn']),
+        status: str(j['status']),
+        monthlyBilling: j['monthly_billing'] == true,
+        creditLimit: str(j['credit_limit']),
+        adminNote: str(j['admin_note']),
+        membersCount: parseInt(j['members_count']),
+        balance: j['balance'] is Map ? BusinessBalance.fromJson(asMap(j['balance'])) : const BusinessBalance(),
+        createdAt: parseDate(j['created_at']),
+      );
+  final int id;
+  final String name;
+  final String ownerName;
+  final String ownerPhone;
+  final String contactPhone;
+  final String email;
+  final String billingAddress;
+  final String ntn;
+  final String status;
+  final bool monthlyBilling;
+  final String creditLimit;
+  final String adminNote;
+  final int membersCount;
+  final BusinessBalance balance;
+  final DateTime? createdAt;
+}

@@ -207,6 +207,14 @@ class _RequestHeader extends StatelessWidget {
           ]),
           const SizedBox(height: 4),
           Text('${r.categoryName} · ${whenWindow(r.preferredTime, r.durationMinutes)}'),
+          if (r.businessName.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(children: [
+              const Icon(Icons.business, size: 18),
+              const SizedBox(width: 4),
+              Flexible(child: Text(context.t.businessJobTag(r.businessName), key: const Key('req-business'))),
+            ]),
+          ],
           if (r.isEmergency) ...[
             const SizedBox(height: 6),
             Row(children: [

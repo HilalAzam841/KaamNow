@@ -2276,3 +2276,105 @@ msgstr "آپ یہ ٹیسٹ %(time)s سے دوبارہ دے سکتے ہیں۔"
 #: apps/skills/services.py
 msgid "You have already passed this test."
 msgstr "آپ یہ ٹیسٹ پہلے ہی پاس کر چکے ہیں۔"
+
+msgid "You were added to {name}"
+msgstr "{name} میں آپ کو شامل کر لیا گیا"
+
+msgid "You can now book jobs for {name} in the app."
+msgstr "اب آپ ایپ میں {name} کے لیے کام بک کر سکتے ہیں۔"
+
+msgid "You are not part of a business account."
+msgstr "آپ کسی بزنس اکاؤنٹ کا حصہ نہیں ہیں۔"
+
+msgid "Only the owner or a manager can do this."
+msgstr "یہ صرف مالک یا مینیجر کر سکتا ہے۔"
+
+msgid "Only customer accounts can open a business account."
+msgstr "بزنس اکاؤنٹ صرف کسٹمر اکاؤنٹ سے کھولا جا سکتا ہے۔"
+
+msgid "You are already part of a business account."
+msgstr "آپ پہلے سے ایک بزنس اکاؤنٹ کا حصہ ہیں۔"
+
+msgid "New business account"
+msgstr "نیا بزنس اکاؤنٹ"
+
+msgid "{name} asked for a business account. Review it under Businesses."
+msgstr "{name} نے بزنس اکاؤنٹ مانگا ہے۔ اسے Businesses میں دیکھیں۔"
+
+msgid "A business has one owner."
+msgstr "ایک بزنس کا ایک ہی مالک ہوتا ہے۔"
+
+msgid "Only the owner can add managers."
+msgstr "مینیجر صرف مالک شامل کر سکتا ہے۔"
+
+msgid "No customer account has this number. Ask them to sign up in the KaamNow app first."
+msgstr "اس نمبر پر کوئی کسٹمر اکاؤنٹ نہیں۔ انہیں پہلے KaamNow ایپ میں سائن اپ کرنے کو کہیں۔"
+
+msgid "Not found."
+msgstr "نہیں ملا۔"
+
+msgid "The owner cannot be removed."
+msgstr "مالک کو نہیں ہٹایا جا سکتا۔"
+
+msgid "Only the owner can remove managers."
+msgstr "مینیجر صرف مالک ہٹا سکتا ہے۔"
+
+msgid "The owner cannot leave the business."
+msgstr "مالک بزنس نہیں چھوڑ سکتا۔"
+
+msgid "Your business account is not active yet."
+msgstr "آپ کا بزنس اکاؤنٹ ابھی فعال نہیں ہوا۔"
+
+msgid "This job was not booked for a business."
+msgstr "یہ کام کسی بزنس کے لیے بک نہیں ہوا تھا۔"
+
+msgid "You are not part of this business account."
+msgstr "آپ اس بزنس اکاؤنٹ کا حصہ نہیں ہیں۔"
+
+msgid "Monthly billing is not switched on for your business. Pay the worker directly."
+msgstr "آپ کے بزنس کے لیے ماہانہ بل چالو نہیں۔ کاریگر کو براہ راست ادائیگی کریں۔"
+
+msgid "There are no jobs to bill."
+msgstr "بل کرنے کے لیے کوئی کام نہیں۔"
+
+msgid "Your monthly bill is ready"
+msgstr "آپ کا ماہانہ بل تیار ہے"
+
+msgid "Bill {number}: {amount} for {jobs} jobs, due by {due}."
+msgstr "بل {number}: {jobs} کاموں کے {amount}، آخری تاریخ {due}۔"
+
+msgid "This bill is already paid."
+msgstr "یہ بل پہلے ہی ادا ہو چکا ہے۔"
+
+msgid "Bill paid"
+msgstr "بل ادا ہو گیا"
+
+msgid "Thank you. Bill {number} for {amount} is marked as paid."
+msgstr "شکریہ۔ بل {number} ({amount}) ادا شدہ درج کر دیا گیا۔"
+
+#, python-format
+msgid "A business can have up to %(n)d people."
+msgstr "ایک بزنس میں زیادہ سے زیادہ %(n)d لوگ ہو سکتے ہیں۔"
+
+msgid "This person is already part of a business account."
+msgstr "یہ شخص پہلے سے ایک بزنس اکاؤنٹ کا حصہ ہے۔"
+
+#, python-format
+msgid "A business can save up to %(n)d addresses."
+msgstr "ایک بزنس زیادہ سے زیادہ %(n)d پتے محفوظ کر سکتا ہے۔"
+
+msgid "This business address was not found."
+msgstr "یہ بزنس پتہ نہیں ملا۔"
+
+#, python-format
+msgid "This would take your business over its limit of %(limit)s. Pay your open bills or pay the worker directly."
+msgstr "اس سے آپ کا بزنس اپنی %(limit)s کی حد سے بڑھ جائے گا۔ اپنے کھلے بل ادا کریں یا کاریگر کو براہ راست ادائیگی کریں۔"
+
+msgid "Your business account is active"
+msgstr "آپ کا بزنس اکاؤنٹ فعال ہے"
+
+msgid "Your business account is suspended"
+msgstr "آپ کا بزنس اکاؤنٹ معطل ہے"
+
+msgid "Your staff can now book jobs for {name}."
+msgstr "اب آپ کا عملہ {name} کے لیے کام بک کر سکتا ہے۔"

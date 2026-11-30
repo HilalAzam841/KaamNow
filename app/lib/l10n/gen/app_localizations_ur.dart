@@ -42,6 +42,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get addBeforePhoto => 'پہلے کی تصویر شامل کریں';
 
   @override
+  String get addBusinessAddress => 'پتہ شامل کریں';
+
+  @override
   String get addContact => 'رابطہ شامل کریں';
 
   @override
@@ -49,6 +52,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get addPart => 'پرزہ شامل کریں';
+
+  @override
+  String get addPerson => 'شخص شامل کریں';
+
+  @override
+  String get addPersonHint =>
+      'اس نمبر پر ان کا KaamNow کسٹمر اکاؤنٹ ہونا چاہیے۔';
 
   @override
   String get addPhoto => 'تصویر شامل کریں';
@@ -229,6 +239,39 @@ class AppLocalizationsUr extends AppLocalizations {
   String get beforeWork => 'پہلے';
 
   @override
+  String billLine(Object date, Object name, Object worker) {
+    return '$date · بک کیا $name نے · کاریگر $worker';
+  }
+
+  @override
+  String billPaidRef(Object date, Object reference) {
+    return '$date کو ادا ہوا۔ حوالہ: $reference';
+  }
+
+  @override
+  String get billPayHow =>
+      'یہ بل KaamNow کو بینک ٹرانسفر سے ادا کریں اور حوالہ سپورٹ کو بھیجیں۔';
+
+  @override
+  String get billStatusOpen => 'ادائیگی کا انتظار';
+
+  @override
+  String get billStatusPaid => 'ادا شدہ';
+
+  @override
+  String billSummary(Object amount, Object jobs, Object date) {
+    return '$amount · $jobs کام · آخری تاریخ $date';
+  }
+
+  @override
+  String billTitle(Object number) {
+    return 'بل $number';
+  }
+
+  @override
+  String get billingAddressLabel => 'بل کا پتہ (اختیاری)';
+
+  @override
   String get book => 'بک کریں';
 
   @override
@@ -248,6 +291,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String bookFor(Object price) {
     return '$price میں بک کریں';
   }
+
+  @override
+  String bookForBusiness(Object name) {
+    return '$name کے لیے بک کریں';
+  }
+
+  @override
+  String get bookForBusinessHint => 'یہ کام آپ کے بزنس اکاؤنٹ میں جائے گا۔';
 
   @override
   String get bookPackage => 'بک کریں';
@@ -307,6 +358,71 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get budgetOptional => 'آپ کا بجٹ (اختیاری)';
+
+  @override
+  String get businessAccount => 'بزنس اکاؤنٹ';
+
+  @override
+  String get businessAccountHint =>
+      'اپنی کمپنی کے لیے کام بک کریں اور ایک ماہانہ بل میں ادائیگی کریں';
+
+  @override
+  String get businessAddresses => 'بزنس کے پتے';
+
+  @override
+  String get businessBills => 'ماہانہ بل';
+
+  @override
+  String get businessEmailLabel => 'بلوں کے لیے ای میل (اختیاری)';
+
+  @override
+  String businessJobTag(Object name) {
+    return '$name کے لیے';
+  }
+
+  @override
+  String get businessJobs => 'بزنس کے کام';
+
+  @override
+  String get businessNameLabel => 'بزنس کا نام';
+
+  @override
+  String get businessOpened => 'بزنس اکاؤنٹ کھل گیا۔ KaamNow جلد اسے دیکھے گا۔';
+
+  @override
+  String businessOwes(Object unbilled, Object unpaid) {
+    return 'ابھی بل نہیں ہوا: $unbilled · ادا نہ شدہ بل: $unpaid';
+  }
+
+  @override
+  String get businessPendingNote =>
+      'KaamNow آپ کا بزنس اکاؤنٹ دیکھ رہا ہے۔ فعال ہونے پر ہم آپ کو بتائیں گے۔';
+
+  @override
+  String get businessPeople => 'لوگ';
+
+  @override
+  String get businessPhoneLabel => 'بزنس فون (اختیاری)';
+
+  @override
+  String get businessPlaceLabel => 'جگہ کا نام (مثلاً مین برانچ)';
+
+  @override
+  String get businessSaved => 'بزنس کی تفصیل محفوظ ہو گئی۔';
+
+  @override
+  String get businessStatusActive => 'فعال';
+
+  @override
+  String get businessStatusPending => 'KaamNow کا انتظار';
+
+  @override
+  String get businessStatusSuspended => 'معطل';
+
+  @override
+  String businessSuspendedNote(Object note) {
+    return 'آپ کا بزنس اکاؤنٹ معطل ہے: $note';
+  }
 
   @override
   String get call => 'کال کریں';
@@ -1281,12 +1397,23 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get leaveBusiness => 'یہ بزنس چھوڑیں';
+
+  @override
+  String leaveBusinessQ(Object name) {
+    return '$name چھوڑیں؟ آپ اس کے لیے مزید کام بک نہیں کر سکیں گے۔';
+  }
+
+  @override
   String leaveRepeatingBody(String name) {
     return '$name کو بتا دیا جائے گا، اور آئندہ کام قریب کے دوسرے ورکرز کو جائے گا۔';
   }
 
   @override
   String get leaveRepeatingQ => 'یہ کام چھوڑ دیں؟';
+
+  @override
+  String get leftBusiness => 'آپ نے بزنس چھوڑ دیا۔';
 
   @override
   String get leftRepeating => 'ہو گیا۔ اب آپ کو یہ کام نہیں ملیں گے۔';
@@ -1384,6 +1511,9 @@ class AppLocalizationsUr extends AppLocalizations {
       'پیغامات صرف آپ اور اس بکنگ کے دوسرے فرد کے درمیان ہیں۔';
 
   @override
+  String get methodBusiness => 'بزنس اکاؤنٹ';
+
+  @override
   String get methodCash => 'نقد';
 
   @override
@@ -1414,6 +1544,15 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String minutesAgo(Object n) {
     return '$n منٹ پہلے';
+  }
+
+  @override
+  String get monthlyBillingOff =>
+      'ماہانہ بل بند ہے۔ ابھی کاریگروں کو براہ راست ادائیگی کریں۔';
+
+  @override
+  String monthlyBillingOn(Object limit) {
+    return 'ماہانہ بل چالو ہے۔ حد: $limit';
   }
 
   @override
@@ -1549,6 +1688,16 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get noBookingsWorkerHint =>
       'جب کوئی گاہک آپ کی پیشکش قبول کرے گا تو کام یہاں نظر آئے گا۔';
+
+  @override
+  String get noBusinessAddresses =>
+      'ابھی کوئی پتہ نہیں۔ اپنا دفتر یا برانچیں شامل کریں۔';
+
+  @override
+  String get noBusinessBills => 'ابھی کوئی بل نہیں۔';
+
+  @override
+  String get noBusinessJobs => 'ابھی بزنس کے لیے کوئی کام بک نہیں ہوا۔';
 
   @override
   String get noCancelledBookings => 'کوئی منسوخ بکنگ نہیں';
@@ -1702,6 +1851,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noteOptional => 'نوٹ (اختیاری)';
 
   @override
+  String get ntnLabel => 'این ٹی این (اختیاری)';
+
+  @override
   String get numberConfirmed => 'فون نمبر کنفرم ہو گیا۔';
 
   @override
@@ -1767,6 +1919,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get openBooking => 'بکنگ کھولیں';
+
+  @override
+  String get openBusinessAccount => 'بزنس اکاؤنٹ کھولیں';
+
+  @override
+  String get openBusinessIntro =>
+      'آپ کی دکان، دفتر یا کمپنی ایک اکاؤنٹ سے کاریگر بک کر سکتی ہے۔ اپنا عملہ اور اپنی برانچیں شامل کریں۔ KaamNow کی منظوری کے بعد کام ایک ماہانہ بل میں جا سکتے ہیں۔';
 
   @override
   String get osmCredit => '© OpenStreetMap contributors';
@@ -2023,6 +2182,11 @@ class AppLocalizationsUr extends AppLocalizations {
       'دستیاب ہو تو آن لائن ادا کریں، یا کام ناؤ کے دفتر میں جمع کروائیں، وہ اسے درج کر لیں گے۔';
 
   @override
+  String payOnBusinessBill(Object name) {
+    return '$name کے ماہانہ بل میں ڈالیں';
+  }
+
+  @override
   String payWith(Object method) {
     return '$method سے ادائیگی کریں';
   }
@@ -2089,6 +2253,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get periodThisYear => 'اس سال';
+
+  @override
+  String get personAdded =>
+      'شامل ہو گئے۔ اب وہ بزنس کے لیے کام بک کر سکتے ہیں۔';
 
   @override
   String get phoneNumber => 'فون نمبر';
@@ -2377,6 +2545,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get removePartQ => 'یہ پرزہ ہٹائیں؟';
 
   @override
+  String removePersonQ(Object name) {
+    return '$name کو ہٹائیں؟';
+  }
+
+  @override
   String get removePhotoBody => 'گاہک اسے مزید نہیں دیکھ سکے گا۔';
 
   @override
@@ -2617,6 +2790,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String rewardsEarned(Object amount) {
     return 'حاصل شدہ انعامات: $amount';
   }
+
+  @override
+  String get roleLabel => 'کردار';
+
+  @override
+  String get roleManager => 'مینیجر';
+
+  @override
+  String get roleOwner => 'مالک';
+
+  @override
+  String get roleStaff => 'عملہ';
 
   @override
   String get rsPrefix => 'روپے ';

@@ -157,6 +157,14 @@ class AccountScreen extends StatelessWidget {
               subtitle: Text(context.t.savedAddressesHint),
               onTap: () => context.push('/addresses'),
             ),
+          if (u.isCustomer)
+            ListTile(
+              key: const Key('account-business'),
+              leading: const Icon(Icons.business),
+              title: Text(context.t.businessAccount),
+              subtitle: Text(context.t.businessAccountHint),
+              onTap: () => context.push('/business'),
+            ),
           ListTile(
             key: const Key('account-safety'),
             leading: const Icon(Icons.contact_phone),

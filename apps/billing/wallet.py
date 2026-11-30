@@ -32,7 +32,7 @@ from apps.notifications.services import notify
 from .models import Commission, LedgerEntry, Payment, PlatformSettings, WorkerAdjustment, WorkerSettlement
 
 ZERO = Decimal("0.00")
-ONLINE = [m.value for m in Payment.ONLINE_METHODS]
+ONLINE = [m.value for m in Payment.PLATFORM_HELD_METHODS]  # KaamNow holds the money
 
 
 def _open_commissions(worker):

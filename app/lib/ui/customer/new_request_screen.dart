@@ -56,6 +56,11 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
   Map<String, String> _fieldErrors = {};
   List<SavedAddress> _saved = [];
 
+  /// The customer's active business account, when they have one. [_forBusiness] books the job under it.
+  Business? _business;
+  bool _forBusiness = false;
+  int? _businessPlaceId;
+
   /// The saved place the location fields came from; cleared when the customer changes them.
   int? _savedId;
 
@@ -71,6 +76,9 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
       setState(() => _saved = list);
       final first = list.where((a) => a.isDefault).firstOrNull;
       if (widget.initialPin == null && _pin == null && first != null) _useSaved(first);
+    }).catchError((_) {});
+    session.api.myBusiness().then((b) {
+      if (mounted && b != null && b.isActive) setState(() => _business = b);
     }).catchError((_) {});
     session.api.categories().then((c) {
       if (mounted) setState(() => _categories = c);
@@ -202,8 +210,50 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
     ]);
   }
 
+  void _useBusinessPlace(BusinessAddressInfo a) {
+    setState(() {
+      _businessPlaceId = a.id;
+      _savedId = null;
+      _pin = LatLng(a.latitude, a.longitude);
+      _address.text = a.address;
+      _area.text = a.area;
+    });
+    _loadSlots();
+  }
+
+  Widget _businessSwitch(BuildContext context) {
+    final t = context.t;
+    final b = _business!;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SwitchListTile(
+        key: const Key('req-for-business'),
+        contentPadding: EdgeInsets.zero,
+        secondary: const Icon(Icons.business),
+        title: Text(t.bookForBusiness(b.name)),
+        subtitle: Text(t.bookForBusinessHint),
+        value: _forBusiness,
+        onChanged: (v) => setState(() {
+          _forBusiness = v;
+          if (!v) _businessPlaceId = null;
+        }),
+      ),
+      if (_forBusiness && b.addresses.isNotEmpty)
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final a in b.addresses)
+            ChoiceChip(
+              key: Key('business-place-${a.id}'),
+              avatar: const Icon(Icons.store, size: 18),
+              label: Text(a.name),
+              selected: _businessPlaceId == a.id,
+              onSelected: (_) => _useBusinessPlace(a),
+            ),
+        ]),
+    ]);
+  }
+
   void _useSaved(SavedAddress a) {
     setState(() {
+      _businessPlaceId = null;
       _savedId = a.id;
       _pin = LatLng(a.latitude, a.longitude);
       _address.text = a.address;
@@ -257,6 +307,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
       if (fix != null) {
         _pin = LatLng(fix.latitude, fix.longitude);
         _savedId = null;
+        _businessPlaceId = null;
       }
     });
     if (fix != null) _loadSlots();
@@ -312,6 +363,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
             workerId: widget.workerId,
             budget: _budget.text.trim(),
             isEmergency: _emergency,
+            forBusiness: _forBusiness && _business != null,
             images: _images,
           );
       // The voice note goes up after the job exists. If it fails the job is still posted.
@@ -457,6 +509,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
             const SizedBox(height: 8),
             VoiceNoteRecorder(onChanged: (clip) => _voice = clip),
             SectionTitle(context.t.location),
+            if (_business != null) _businessSwitch(context),
             _savedPlaces(context),
             _cityChips(context),
             KaamMap(
@@ -468,6 +521,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                 setState(() {
                   _pin = p;
                   _savedId = null;
+                  _businessPlaceId = null;
                 });
                 _loadSlots();
               },
@@ -492,7 +546,12 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
               key: const Key('req-address'),
               controller: _address,
               onChanged: (_) {
-                if (_savedId != null) setState(() => _savedId = null);
+                if (_savedId != null || _businessPlaceId != null) {
+                  setState(() {
+                    _savedId = null;
+                    _businessPlaceId = null;
+                  });
+                }
               },
               decoration: InputDecoration(labelText: context.t.address, helperText: context.t.addressHelper),
               validator: (v) => (v ?? '').trim().length < 5 ? context.t.enterAddress : _fieldErrors['address'],

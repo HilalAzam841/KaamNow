@@ -180,6 +180,7 @@ class Payment(TimeStampedModel):
         CASH = "cash", "Cash"
         JAZZCASH = "jazzcash", "JazzCash"
         EASYPAISA = "easypaisa", "Easypaisa"
+        BUSINESS = "business", "Business account"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Awaiting confirmation"
@@ -190,6 +191,9 @@ class Payment(TimeStampedModel):
         REFUNDED = "refunded", "Refunded"
 
     ONLINE_METHODS = (Method.JAZZCASH, Method.EASYPAISA)
+    # KaamNow holds the money (and owes the worker their share): online payments, and business
+    # jobs, which the business pays on its monthly bill.
+    PLATFORM_HELD_METHODS = (Method.JAZZCASH, Method.EASYPAISA, Method.BUSINESS)
 
     purpose = models.CharField(max_length=20, choices=Purpose.choices, default=Purpose.BOOKING, db_index=True)
     booking = models.ForeignKey(
@@ -237,6 +241,10 @@ class Payment(TimeStampedModel):
     @property
     def is_online(self):
         return self.method in self.ONLINE_METHODS
+
+    @property
+    def platform_held(self):
+        return self.method in self.PLATFORM_HELD_METHODS
 
     def __str__(self):
         return f"Payment {self.reference} Rs.{self.amount} ({self.status})"

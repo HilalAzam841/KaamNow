@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'Add a before photo'**
   String get addBeforePhoto;
 
+  /// No description provided for @addBusinessAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get addBusinessAddress;
+
   /// No description provided for @addContact.
   ///
   /// In en, this message translates to:
@@ -175,6 +181,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add part'**
   String get addPart;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get addPerson;
+
+  /// No description provided for @addPersonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They need a KaamNow customer account on this number.'**
+  String get addPersonHint;
 
   /// No description provided for @addPhoto.
   ///
@@ -494,6 +512,54 @@ abstract class AppLocalizations {
   /// **'Before'**
   String get beforeWork;
 
+  /// No description provided for @billLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · booked by {name} · worker {worker}'**
+  String billLine(Object date, Object name, Object worker);
+
+  /// No description provided for @billPaidRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on {date}. Reference: {reference}'**
+  String billPaidRef(Object date, Object reference);
+
+  /// No description provided for @billPayHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay this bill by bank transfer to KaamNow and share the reference with support.'**
+  String get billPayHow;
+
+  /// No description provided for @billStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get billStatusOpen;
+
+  /// No description provided for @billStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get billStatusPaid;
+
+  /// No description provided for @billSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {jobs} jobs · due {date}'**
+  String billSummary(Object amount, Object jobs, Object date);
+
+  /// No description provided for @billTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String billTitle(Object number);
+
+  /// No description provided for @billingAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address (optional)'**
+  String get billingAddressLabel;
+
   /// No description provided for @book.
   ///
   /// In en, this message translates to:
@@ -523,6 +589,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Book for {price}'**
   String bookFor(Object price);
+
+  /// No description provided for @bookForBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Book for {name}'**
+  String bookForBusiness(Object name);
+
+  /// No description provided for @bookForBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The job goes under your business account.'**
+  String get bookForBusinessHint;
 
   /// No description provided for @bookPackage.
   ///
@@ -613,6 +691,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your budget (optional)'**
   String get budgetOptional;
+
+  /// No description provided for @businessAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Business account'**
+  String get businessAccount;
+
+  /// No description provided for @businessAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Book jobs for your company and pay on one monthly bill'**
+  String get businessAccountHint;
+
+  /// No description provided for @businessAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Business addresses'**
+  String get businessAddresses;
+
+  /// No description provided for @businessBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly bills'**
+  String get businessBills;
+
+  /// No description provided for @businessEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email for bills (optional)'**
+  String get businessEmailLabel;
+
+  /// No description provided for @businessJobTag.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String businessJobTag(Object name);
+
+  /// No description provided for @businessJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Business jobs'**
+  String get businessJobs;
+
+  /// No description provided for @businessNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get businessNameLabel;
+
+  /// No description provided for @businessOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Business account opened. KaamNow will check it soon.'**
+  String get businessOpened;
+
+  /// No description provided for @businessOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Not billed yet: {unbilled} · Unpaid bills: {unpaid}'**
+  String businessOwes(Object unbilled, Object unpaid);
+
+  /// No description provided for @businessPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow is checking your business account. We will let you know when it is active.'**
+  String get businessPendingNote;
+
+  /// No description provided for @businessPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get businessPeople;
+
+  /// No description provided for @businessPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business phone (optional)'**
+  String get businessPhoneLabel;
+
+  /// No description provided for @businessPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name (e.g. Main branch)'**
+  String get businessPlaceLabel;
+
+  /// No description provided for @businessSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details saved.'**
+  String get businessSaved;
+
+  /// No description provided for @businessStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get businessStatusActive;
+
+  /// No description provided for @businessStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for KaamNow'**
+  String get businessStatusPending;
+
+  /// No description provided for @businessStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get businessStatusSuspended;
+
+  /// No description provided for @businessSuspendedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business account is suspended: {note}'**
+  String businessSuspendedNote(Object note);
 
   /// No description provided for @call.
   ///
@@ -2240,6 +2432,18 @@ abstract class AppLocalizations {
   /// **'Last job for you: {date}'**
   String lastBooked(String date);
 
+  /// No description provided for @leaveBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this business'**
+  String get leaveBusiness;
+
+  /// No description provided for @leaveBusinessQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {name}? You will no longer book jobs for it.'**
+  String leaveBusinessQ(Object name);
+
   /// No description provided for @leaveRepeatingBody.
   ///
   /// In en, this message translates to:
@@ -2251,6 +2455,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop doing this job?'**
   String get leaveRepeatingQ;
+
+  /// No description provided for @leftBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the business.'**
+  String get leftBusiness;
 
   /// No description provided for @leftRepeating.
   ///
@@ -2426,6 +2636,12 @@ abstract class AppLocalizations {
   /// **'Messages are private between you and the other person on this booking.'**
   String get messagesPrivate;
 
+  /// No description provided for @methodBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business account'**
+  String get methodBusiness;
+
   /// No description provided for @methodCash.
   ///
   /// In en, this message translates to:
@@ -2473,6 +2689,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} min ago'**
   String minutesAgo(Object n);
+
+  /// No description provided for @monthlyBillingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly billing is off. Pay workers directly for now.'**
+  String get monthlyBillingOff;
+
+  /// No description provided for @monthlyBillingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly billing is on. Limit: {limit}'**
+  String monthlyBillingOn(Object limit);
 
   /// No description provided for @moreDetail.
   ///
@@ -2689,6 +2917,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When a customer accepts your offer, the job appears here.'**
   String get noBookingsWorkerHint;
+
+  /// No description provided for @noBusinessAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'No addresses yet. Add your office or branches.'**
+  String get noBusinessAddresses;
+
+  /// No description provided for @noBusinessBills.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet.'**
+  String get noBusinessBills;
+
+  /// No description provided for @noBusinessJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs booked for the business yet.'**
+  String get noBusinessJobs;
 
   /// No description provided for @noCancelledBookings.
   ///
@@ -2960,6 +3206,12 @@ abstract class AppLocalizations {
   /// **'Note (optional)'**
   String get noteOptional;
 
+  /// No description provided for @ntnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NTN (optional)'**
+  String get ntnLabel;
+
   /// No description provided for @numberConfirmed.
   ///
   /// In en, this message translates to:
@@ -3055,6 +3307,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open booking'**
   String get openBooking;
+
+  /// No description provided for @openBusinessAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a business account'**
+  String get openBusinessAccount;
+
+  /// No description provided for @openBusinessIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop, office or company can book workers under one account. Add your staff and your branches. Once KaamNow approves you, jobs can go on one monthly bill.'**
+  String get openBusinessIntro;
 
   /// No description provided for @osmCredit.
   ///
@@ -3476,6 +3740,12 @@ abstract class AppLocalizations {
   /// **'Pay online when available, or hand it to the KaamNow office and they will record it.'**
   String get payCommissionOffice;
 
+  /// No description provided for @payOnBusinessBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on {name}\'s monthly bill'**
+  String payOnBusinessBill(Object name);
+
   /// No description provided for @payWith.
   ///
   /// In en, this message translates to:
@@ -3583,6 +3853,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This year'**
   String get periodThisYear;
+
+  /// No description provided for @personAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added. They can now book jobs for the business.'**
+  String get personAdded;
 
   /// No description provided for @phoneNumber.
   ///
@@ -4082,6 +4358,12 @@ abstract class AppLocalizations {
   /// **'Remove this part?'**
   String get removePartQ;
 
+  /// No description provided for @removePersonQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removePersonQ(Object name);
+
   /// No description provided for @removePhotoBody.
   ///
   /// In en, this message translates to:
@@ -4459,6 +4741,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewards earned: {amount}'**
   String rewardsEarned(Object amount);
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get roleLabel;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get roleStaff;
 
   /// No description provided for @rsPrefix.
   ///

@@ -42,6 +42,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBeforePhoto => 'Add a before photo';
 
   @override
+  String get addBusinessAddress => 'Add address';
+
+  @override
   String get addContact => 'Add contact';
 
   @override
@@ -49,6 +52,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPart => 'Add part';
+
+  @override
+  String get addPerson => 'Add person';
+
+  @override
+  String get addPersonHint =>
+      'They need a KaamNow customer account on this number.';
 
   @override
   String get addPhoto => 'Add photo';
@@ -230,6 +240,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get beforeWork => 'Before';
 
   @override
+  String billLine(Object date, Object name, Object worker) {
+    return '$date · booked by $name · worker $worker';
+  }
+
+  @override
+  String billPaidRef(Object date, Object reference) {
+    return 'Paid on $date. Reference: $reference';
+  }
+
+  @override
+  String get billPayHow =>
+      'Pay this bill by bank transfer to KaamNow and share the reference with support.';
+
+  @override
+  String get billStatusOpen => 'Waiting for payment';
+
+  @override
+  String get billStatusPaid => 'Paid';
+
+  @override
+  String billSummary(Object amount, Object jobs, Object date) {
+    return '$amount · $jobs jobs · due $date';
+  }
+
+  @override
+  String billTitle(Object number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String get billingAddressLabel => 'Billing address (optional)';
+
+  @override
   String get book => 'Book';
 
   @override
@@ -249,6 +292,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookFor(Object price) {
     return 'Book for $price';
   }
+
+  @override
+  String bookForBusiness(Object name) {
+    return 'Book for $name';
+  }
+
+  @override
+  String get bookForBusinessHint => 'The job goes under your business account.';
 
   @override
   String get bookPackage => 'Book';
@@ -308,6 +359,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetOptional => 'Your budget (optional)';
+
+  @override
+  String get businessAccount => 'Business account';
+
+  @override
+  String get businessAccountHint =>
+      'Book jobs for your company and pay on one monthly bill';
+
+  @override
+  String get businessAddresses => 'Business addresses';
+
+  @override
+  String get businessBills => 'Monthly bills';
+
+  @override
+  String get businessEmailLabel => 'Email for bills (optional)';
+
+  @override
+  String businessJobTag(Object name) {
+    return 'For $name';
+  }
+
+  @override
+  String get businessJobs => 'Business jobs';
+
+  @override
+  String get businessNameLabel => 'Business name';
+
+  @override
+  String get businessOpened =>
+      'Business account opened. KaamNow will check it soon.';
+
+  @override
+  String businessOwes(Object unbilled, Object unpaid) {
+    return 'Not billed yet: $unbilled · Unpaid bills: $unpaid';
+  }
+
+  @override
+  String get businessPendingNote =>
+      'KaamNow is checking your business account. We will let you know when it is active.';
+
+  @override
+  String get businessPeople => 'People';
+
+  @override
+  String get businessPhoneLabel => 'Business phone (optional)';
+
+  @override
+  String get businessPlaceLabel => 'Place name (e.g. Main branch)';
+
+  @override
+  String get businessSaved => 'Business details saved.';
+
+  @override
+  String get businessStatusActive => 'Active';
+
+  @override
+  String get businessStatusPending => 'Waiting for KaamNow';
+
+  @override
+  String get businessStatusSuspended => 'Suspended';
+
+  @override
+  String businessSuspendedNote(Object note) {
+    return 'Your business account is suspended: $note';
+  }
 
   @override
   String get call => 'Call';
@@ -1280,12 +1397,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get leaveBusiness => 'Leave this business';
+
+  @override
+  String leaveBusinessQ(Object name) {
+    return 'Leave $name? You will no longer book jobs for it.';
+  }
+
+  @override
   String leaveRepeatingBody(String name) {
     return '$name will be told, and future visits will go to other workers nearby.';
   }
 
   @override
   String get leaveRepeatingQ => 'Stop doing this job?';
+
+  @override
+  String get leftBusiness => 'You left the business.';
 
   @override
   String get leftRepeating => 'Done. You will not get these visits any more.';
@@ -1382,6 +1510,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Messages are private between you and the other person on this booking.';
 
   @override
+  String get methodBusiness => 'Business account';
+
+  @override
   String get methodCash => 'Cash';
 
   @override
@@ -1411,6 +1542,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String minutesAgo(Object n) {
     return '$n min ago';
+  }
+
+  @override
+  String get monthlyBillingOff =>
+      'Monthly billing is off. Pay workers directly for now.';
+
+  @override
+  String monthlyBillingOn(Object limit) {
+    return 'Monthly billing is on. Limit: $limit';
   }
 
   @override
@@ -1545,6 +1685,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noBookingsWorkerHint =>
       'When a customer accepts your offer, the job appears here.';
+
+  @override
+  String get noBusinessAddresses =>
+      'No addresses yet. Add your office or branches.';
+
+  @override
+  String get noBusinessBills => 'No bills yet.';
+
+  @override
+  String get noBusinessJobs => 'No jobs booked for the business yet.';
 
   @override
   String get noCancelledBookings => 'No cancelled bookings';
@@ -1698,6 +1848,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteOptional => 'Note (optional)';
 
   @override
+  String get ntnLabel => 'NTN (optional)';
+
+  @override
   String get numberConfirmed => 'Phone number confirmed.';
 
   @override
@@ -1763,6 +1916,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openBooking => 'Open booking';
+
+  @override
+  String get openBusinessAccount => 'Open a business account';
+
+  @override
+  String get openBusinessIntro =>
+      'Your shop, office or company can book workers under one account. Add your staff and your branches. Once KaamNow approves you, jobs can go on one monthly bill.';
 
   @override
   String get osmCredit => '© OpenStreetMap contributors';
@@ -2020,6 +2180,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pay online when available, or hand it to the KaamNow office and they will record it.';
 
   @override
+  String payOnBusinessBill(Object name) {
+    return 'Put on $name\'s monthly bill';
+  }
+
+  @override
   String payWith(Object method) {
     return 'Pay with $method';
   }
@@ -2086,6 +2251,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodThisYear => 'This year';
+
+  @override
+  String get personAdded => 'Added. They can now book jobs for the business.';
 
   @override
   String get phoneNumber => 'Phone number';
@@ -2374,6 +2542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removePartQ => 'Remove this part?';
 
   @override
+  String removePersonQ(Object name) {
+    return 'Remove $name?';
+  }
+
+  @override
   String get removePhotoBody => 'The customer will no longer see it.';
 
   @override
@@ -2615,6 +2788,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String rewardsEarned(Object amount) {
     return 'Rewards earned: $amount';
   }
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleStaff => 'Staff';
 
   @override
   String get rsPrefix => 'Rs ';

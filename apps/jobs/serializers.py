@@ -32,6 +32,12 @@ class ServiceRequestCreateSerializer(serializers.ModelSerializer):
     saved_address = serializers.IntegerField(
         required=False, write_only=True,
         help_text="One of your saved addresses. Fills latitude, longitude, address and area (they can be left out).")
+    for_business = serializers.BooleanField(
+        required=False, default=False, write_only=True,
+        help_text="Book for your business account (it must be active).")
+    business_address = serializers.IntegerField(
+        required=False, write_only=True,
+        help_text="One of your business's addresses (sets for_business). Fills the location like saved_address.")
     worker = serializers.PrimaryKeyRelatedField(
         source="invited_worker", required=False, allow_null=True, write_only=True,
         queryset=WorkerProfile.objects.select_related("user").filter(
@@ -45,6 +51,7 @@ class ServiceRequestCreateSerializer(serializers.ModelSerializer):
         fields = [
             "id", "category", "title", "description", "latitude", "longitude", "address", "area",
             "preferred_time", "duration_minutes", "budget", "is_emergency", "images", "worker", "saved_address",
+            "for_business", "business_address",
         ]
         read_only_fields = ["id"]
         extra_kwargs = {
@@ -73,6 +80,17 @@ class ServiceRequestCreateSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        business_address = attrs.pop("business_address", None)
+        if attrs.pop("for_business", False) or business_address is not None:
+            from apps.business.services import business_for_new_job
+
+            request = self.context.get("request")
+            business, place = business_for_new_job(getattr(request, "user", None), business_address)
+            attrs["business"] = business
+            if place is not None:
+                attrs.update(latitude=place.latitude, longitude=place.longitude, address=place.address)
+                if not attrs.get("area"):
+                    attrs["area"] = place.area
         saved_id = attrs.pop("saved_address", None)
         if saved_id is not None:
             from apps.addresses.models import SavedAddress
@@ -112,12 +130,13 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
     invited_worker = serializers.SerializerMethodField()
     voice_note = serializers.SerializerMethodField(help_text="The customer's voice note (seconds, url), or null.")
     city_name = serializers.SerializerMethodField()
+    business_name = serializers.SerializerMethodField(help_text="The business the job was booked for, or null.")
 
     class Meta:
         model = ServiceRequest
         fields = [
             "id", "category", "category_name", "title", "description", "latitude", "longitude", "address", "area",
-            "city", "city_name",
+            "city", "city_name", "business", "business_name",
             "preferred_time", "duration_minutes", "budget", "is_emergency", "emergency_fee", "status", "images",
             "voice_note", "offers_count",
             "booking_id", "matched_workers_count", "invited_worker", "package",
@@ -130,6 +149,9 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
 
     def get_city_name(self, obj) -> str | None:
         return obj.city.display_name if obj.city_id else None
+
+    def get_business_name(self, obj) -> str | None:
+        return obj.business.name if obj.business_id else None
 
     def get_booking_id(self, obj) -> int | None:
         booking = getattr(obj, "booking", None) if hasattr(obj, "booking") else None
@@ -288,6 +310,9 @@ class BookingSerializer(serializers.ModelSerializer):
     voice_note = serializers.SerializerMethodField(
         help_text="The customer's voice note describing the problem (seconds, url), or null. Only the booking's "
                   "customer and worker see bookings.")
+    business = serializers.SerializerMethodField(
+        help_text="The business the job was booked for (id, name, monthly_billing: whether it can go on the "
+                  "business's monthly bill), or null.")
 
     class Meta:
         model = Booking
@@ -298,9 +323,15 @@ class BookingSerializer(serializers.ModelSerializer):
             "worker", "customer_name", "contact", "on_the_way_at", "arrived_at", "started_at", "completed_at",
             "cancelled_at", "cancel_reason", "completed_via", "worker_finished_at", "auto_complete_at", "status_history", "commission", "has_review",
             "no_show", "safety", "cancellation_fee", "tip", "can_tip", "job_photos", "guarantee",
-            "parts", "voice_note", "created_at", "updated_at",
+            "parts", "voice_note", "business", "created_at", "updated_at",
         ]
         read_only_fields = fields
+
+    def get_business(self, obj) -> dict | None:
+        b = obj.request.business
+        if b is None:
+            return None
+        return {"id": b.pk, "name": b.name, "monthly_billing": b.is_active and b.monthly_billing}
 
     def get_auto_complete_at(self, obj) -> datetime | None:
         from .services import auto_complete_at

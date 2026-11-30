@@ -32,12 +32,14 @@ import 'ui/admin/payments_screen.dart';
 import 'ui/admin/promo_codes_screen.dart';
 import 'ui/admin/payouts_screen.dart';
 import 'ui/admin/plans_screen.dart';
+import 'ui/admin/businesses_screen.dart';
 import 'ui/admin/cities_screen.dart';
 import 'ui/admin/skill_questions_screen.dart';
 import 'ui/admin/revenue_screen.dart';
 import 'ui/admin/settings_screen.dart';
 import 'ui/admin/users_screen.dart';
 import 'ui/admin/workers_screen.dart';
+import 'ui/account/business_screen.dart';
 import 'ui/account/complaints_screen.dart';
 import 'ui/account/notifications_screen.dart';
 import 'ui/auth/login_screen.dart';
@@ -106,6 +108,7 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/payouts', builder: (_, _) => const AdminPayoutsScreen()),
           GoRoute(path: '/admin/plans', builder: (_, _) => const AdminPlansScreen()),
           GoRoute(path: '/admin/cities', builder: (_, _) => const AdminCitiesScreen()),
+          GoRoute(path: '/admin/businesses', builder: (_, _) => const AdminBusinessesScreen()),
           GoRoute(path: '/admin/skill-questions', builder: (_, _) => const AdminSkillQuestionsScreen()),
           GoRoute(path: '/admin/complaints', builder: (_, _) => const admin.AdminComplaintsScreen()),
           GoRoute(path: '/admin/no-shows', builder: (_, _) => const AdminNoShowsScreen()),
@@ -156,6 +159,7 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/my-workers', builder: (_, _) => const MyWorkersScreen()),
       GoRoute(path: '/recurring', builder: (_, _) => const RecurringJobsScreen()),
       GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
+      GoRoute(path: '/business', builder: (_, _) => const BusinessScreen()),
       GoRoute(path: '/safety/contacts', builder: (_, _) => const EmergencyContactsScreen()),
       GoRoute(path: '/share/:token', builder: (_, s) => SharedJobScreen(token: s.pathParameters['token']!)),
       GoRoute(

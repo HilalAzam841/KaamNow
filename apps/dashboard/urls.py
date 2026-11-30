@@ -15,6 +15,7 @@ from apps.parts.views import AdminBookingPartReceiptView, AdminBookingPartsView
 from apps.voicenotes.views import AdminRequestVoiceNoteView
 from apps.cities.views import AdminCityViewSet
 from apps.skills.views import AdminSkillQuestionViewSet, AdminSkillTestViewSet
+from apps.business.views import AdminBusinessInvoiceViewSet, AdminBusinessViewSet
 
 from . import views
 
@@ -37,6 +38,8 @@ router.register("reviews", AdminReviewViewSet, basename="admin-review")
 router.register("cities", AdminCityViewSet, basename="admin-city")
 router.register("skill-questions", AdminSkillQuestionViewSet, basename="admin-skill-question")
 router.register("skill-tests", AdminSkillTestViewSet, basename="admin-skill-test")
+router.register("businesses", AdminBusinessViewSet, basename="admin-business")
+router.register("business-invoices", AdminBusinessInvoiceViewSet, basename="admin-business-invoice")
 router.register("settlements", views.AdminSettlementViewSet, basename="admin-settlement")
 
 urlpatterns = [

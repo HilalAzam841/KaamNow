@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     "apps.voicenotes",
     "apps.cities",
     "apps.skills",
+    "apps.business",
     "apps.scheduling",
 ]
 
@@ -269,6 +270,8 @@ SPECTACULAR_SETTINGS = {
         "JobPhotoKindEnum": "apps.jobphotos.models.JobPhoto.Kind",
         "GuaranteeClaimStatusEnum": "apps.guarantee.models.GuaranteeClaim.Status",
         "JobPartStatusEnum": "apps.parts.models.JobPart.Status",
+        "BusinessStatusEnum": "apps.business.models.BusinessAccount.Status",
+        "BusinessInvoiceStatusEnum": "apps.business.models.BusinessInvoice.Status",
     },
 }
 

@@ -245,6 +245,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         CheckoutOutcome.returned => context.t.paymentWindowClosed,
         CheckoutOutcome.failed => context.t.onlinePaymentUnavailable,
       });
+    } else if (method == 'business') {
+      showInfo(context, context.t.paymentConfirmed);
     } else {
       showInfo(context, context.t.payCash);
     }
@@ -750,6 +752,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       widgets.add(const SizedBox(height: 8));
       widgets.add(PromoBox(bookingId: b.id, onChanged: (d) => setState(() => _discount = d)));
       widgets.add(Wrap(spacing: 8, runSpacing: 8, children: [
+        if (b.businessBilling)
+          FilledButton.icon(
+            key: const Key('pay-business'),
+            onPressed: () => _pay('business'),
+            icon: const Icon(Icons.business),
+            label: Text(context.t.payOnBusinessBill(b.businessName)),
+          ),
         for (final m in session.config.paymentMethods)
           OutlinedButton(
             key: Key('pay-${m.code}'),

@@ -206,7 +206,7 @@ class BookingViewSet(viewsets.ReadOnlyModelViewSet):
             return Booking.objects.none()
         user = self.request.user
         qs = Booking.objects.select_related(
-            "request__category", "customer", "worker__user", "commission", "review", "no_show",
+            "request__category", "request__business", "customer", "worker__user", "commission", "review", "no_show",
             "cancellation_fee", "tip",
         ).prefetch_related("status_logs", "worker__services__category", "worker__working_hours")
         if is_admin(self.request):
