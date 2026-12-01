@@ -24,6 +24,7 @@ const adminDestinations = [
   _Dest('/admin/guarantee', 'Guarantee', Icons.verified_user_rounded),
   _Dest('/admin/promo-codes', 'Promo codes', Icons.local_offer_rounded),
   _Dest('/admin/plans', 'Plans', Icons.workspace_premium_rounded),
+  _Dest('/admin/support', 'Support chat', Icons.forum_rounded),
   _Dest('/admin/complaints', 'Complaints', Icons.support_agent_rounded),
   _Dest('/admin/sos', 'SOS alerts', Icons.sos_rounded),
   _Dest('/admin/portfolio', 'Portfolio photos', Icons.photo_library_rounded),

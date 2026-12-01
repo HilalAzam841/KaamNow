@@ -89,6 +89,7 @@ api_v1 = [
     path("cities/", include("apps.cities.urls")),
     path("business/", include("apps.business.urls")),
     path("membership/", include("apps.membership.urls")),
+    path("support-chat/", include("apps.helpchat.urls")),
     path("referrals/", include(referral_urlpatterns)),
     path("admin/", include("apps.dashboard.urls")),
 ]

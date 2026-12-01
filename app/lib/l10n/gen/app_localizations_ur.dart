@@ -3859,4 +3859,28 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get yourVoiceNote => 'آپ کا وائس نوٹ';
+
+  @override
+  String get supportChat => 'مدد / سپورٹ چیٹ';
+
+  @override
+  String get supportChatHint => 'کام ناؤ ٹیم سے بات کریں';
+
+  @override
+  String get supportChatEmpty => 'ہم آپ کی کیا مدد کر سکتے ہیں؟';
+
+  @override
+  String get supportChatIntro =>
+      'کسی کام، ادائیگی یا ایپ کے بارے میں کام ناؤ ٹیم کو لکھیں۔ ہم یہیں جواب دیں گے۔';
+
+  @override
+  String get supportChatWaiting =>
+      'بھیج دیا گیا۔ کام ناؤ ٹیم جلد یہیں جواب دے گی۔';
+
+  @override
+  String get supportChatClosed =>
+      'یہ چیٹ بند کر دی گئی۔ اگر ابھی بھی مدد چاہیے تو دوبارہ لکھیں۔';
+
+  @override
+  String get supportTeam => 'کام ناؤ سپورٹ';
 }

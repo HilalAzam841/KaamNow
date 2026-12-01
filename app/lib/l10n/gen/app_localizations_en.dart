@@ -3853,4 +3853,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourVoiceNote => 'Your voice note';
+
+  @override
+  String get supportChat => 'Help / support chat';
+
+  @override
+  String get supportChatHint => 'Chat with the KaamNow team';
+
+  @override
+  String get supportChatEmpty => 'How can we help?';
+
+  @override
+  String get supportChatIntro =>
+      'Write to the KaamNow team about a job, a payment or the app. We reply here.';
+
+  @override
+  String get supportChatWaiting =>
+      'Sent. The KaamNow team will reply here soon.';
+
+  @override
+  String get supportChatClosed =>
+      'This chat was closed. Write again if you still need help.';
+
+  @override
+  String get supportTeam => 'KaamNow support';
 }

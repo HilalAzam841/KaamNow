@@ -14,7 +14,7 @@ later, and talks to the backend only through the REST API and the booking WebSoc
 
 **Stage 1 (Backend MVP), Stage 2 (Advanced features) and Stage 3 (Flutter web client) are done,
 and Stage 4 adds the admin dashboard to the web app.** Every backend feature below has its business logic, REST endpoint(s), validation and
-automated tests. All 789 backend tests pass against PostgreSQL 16, and the Flutter app has 244
+automated tests. All 800 backend tests pass against PostgreSQL 16, and the Flutter app has 248
 unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 
 ### Stage 1: Backend MVP
@@ -483,6 +483,16 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | When a member pays for a job (cash or online), their discount comes off first, then any promo code and credit, all within the overall discount cap. KaamNow pays it like a promo code, so the worker's share is unchanged: with cash the worker takes less and owes that much less commission. The pay box and the receipt show the member discount, and the membership screen shows what it has saved | `member_plan`, `member_discount` in `POST promos/check/`, `member_discount` on payments, receipts |
 | Jobs from members whose plan has priority are marked for workers and listed first after emergencies | `is_priority` on requests, app: job feed |
 | Admins see membership revenue and how many members there are | `membership_revenue`, `active_memberships` in `GET admin/revenue/other/` |
+
+### Stage 40: support chat with KaamNow
+
+| Feature | Where |
+|---|---|
+| Customers and workers chat with the KaamNow team from Account → **Help / support chat**: about a job, a payment or the app. Each person has one chat; messages are up to 2,000 characters | `apps/helpchat/`, `GET support-chat/`, `GET/POST support-chat/messages/`, app: Account → **Help / support chat** |
+| A message puts the chat in **Waiting**. Admins get a notification ("New support message from {name}") once per waiting chat, not for every message | `notify` in `apps/helpchat/services.py` |
+| Admins see every chat under Admin → **Support chat**, with Waiting, Open and Closed tabs. Waiting chats come first, the longest-waiting at the top, with the number of unread messages | `GET admin/support-chats/?status=`, `GET admin/support-chats/counts/`, app: Admin → **Support chat** |
+| Opening a chat shows the messages and the person's last 5 jobs (as customer or worker). The admin replies as "KaamNow support" (their own name is never shown); the person gets a notification "KaamNow support replied" and sees it in the app within about 10 seconds | `GET admin/support-chats/{id}/`, `GET admin/support-chats/{id}/messages/`, `POST admin/support-chats/{id}/reply/`, `POST support-chat/read/` |
+| An admin closes the chat once the problem is sorted (audited). If the person writes again, it opens again as Waiting | `POST admin/support-chats/{id}/close/` |
 ---
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).
@@ -709,6 +719,7 @@ be probed), `409` state conflict (already booked, wrong turn, and so on), `429` 
 | Subscriptions | `GET subscriptions/plans/` · `POST subscriptions/` · `GET subscriptions/my-subscription/` · `GET subscriptions/history/` |
 | Featured | `GET featured/plans/` · `GET/POST featured/` |
 | Complaints | `POST complaints/` · `GET complaints/` · `GET complaints/{id}/` |
+| Support chat | `GET support-chat/` · `GET/POST support-chat/messages/` · `POST support-chat/read/` · admin: `GET admin/support-chats/` · `GET admin/support-chats/counts/` · `GET admin/support-chats/{id}/` · `GET admin/support-chats/{id}/messages/` · `POST admin/support-chats/{id}/reply/` · `POST admin/support-chats/{id}/close/` |
 | Reviews | `POST reviews/` · `GET workers/{id}/reviews/` |
 | Notifications | `GET notifications/` · `POST notifications/{id}/read/` · `POST notifications/read-all/` · `GET notifications/unread-count/` · `POST/DELETE notifications/devices/` |
 | Admin | `GET admin/dashboard/` · `GET admin/workers/pending/` · `GET admin/workers/{id}/` · `POST admin/workers/{id}/verify/` · `POST admin/workers/{id}/reject/` · `GET admin/documents/{id}/file/` · `GET admin/users/` · `POST admin/users/{id}/suspend/` · `POST admin/users/{id}/reactivate/` · `GET admin/requests/` · `GET admin/bookings/` · `GET admin/revenue/` · `GET admin/commissions/` · `GET/PATCH admin/settings/commission/` · `GET admin/reports/` · `GET admin/audit-logs/` · `GET/PATCH admin/settings/` · `GET admin/revenue/other/` · `admin/subscription-plans/` (list, create, update) · `admin/featured-plans/` (list, create, update) · `GET admin/subscriptions/` · `POST admin/subscriptions/{id}/activate/` · `GET admin/featured-listings/` · `POST admin/featured-listings/{id}/cancel/` · `GET admin/complaints/` · `POST admin/complaints/{id}/status/` · `GET admin/settlements/` · `POST admin/settlements/{id}/mark-paid/` · `POST admin/settlements/{id}/reject/` · `GET admin/worker-balances/` · `POST admin/workers/{id}/record-commission/` · `GET admin/payments/` · `POST admin/payments/{id}/refund/` · `POST admin/payments/{id}/resolve/` · `admin/promo-codes/` (list, create, update) · `GET admin/no-shows/` · `POST admin/no-shows/{id}/review/` · `GET admin/sos-alerts/` · `POST admin/sos-alerts/{id}/handle/` · `GET admin/portfolio-photos/` · `POST admin/portfolio-photos/{id}/hide/` · `POST admin/portfolio-photos/{id}/unhide/` |

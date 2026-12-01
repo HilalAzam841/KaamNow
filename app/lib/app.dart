@@ -43,6 +43,8 @@ import 'ui/admin/workers_screen.dart';
 import 'ui/account/business_screen.dart';
 import 'ui/account/complaints_screen.dart';
 import 'ui/account/membership_screen.dart';
+import 'ui/account/support_chat_screen.dart';
+import 'ui/admin/support_chat_screen.dart';
 import 'ui/account/notifications_screen.dart';
 import 'ui/auth/login_screen.dart';
 import 'ui/auth/register_screen.dart';
@@ -113,6 +115,11 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/membership', builder: (_, _) => const AdminMembershipScreen()),
           GoRoute(path: '/admin/businesses', builder: (_, _) => const AdminBusinessesScreen()),
           GoRoute(path: '/admin/skill-questions', builder: (_, _) => const AdminSkillQuestionsScreen()),
+          GoRoute(path: '/admin/support', builder: (_, _) => const AdminSupportChatsScreen()),
+          GoRoute(
+            path: '/admin/support/:id',
+            builder: (_, s) => AdminSupportChatScreen(id: int.parse(s.pathParameters['id']!)),
+          ),
           GoRoute(path: '/admin/complaints', builder: (_, _) => const admin.AdminComplaintsScreen()),
           GoRoute(path: '/admin/no-shows', builder: (_, _) => const AdminNoShowsScreen()),
           GoRoute(path: '/admin/sos', builder: (_, _) => const AdminSosScreen()),
@@ -164,6 +171,7 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
       GoRoute(path: '/business', builder: (_, _) => const BusinessScreen()),
       GoRoute(path: '/membership', builder: (_, _) => const MembershipScreen()),
+      GoRoute(path: '/support', builder: (_, _) => const SupportChatScreen()),
       GoRoute(path: '/safety/contacts', builder: (_, _) => const EmergencyContactsScreen()),
       GoRoute(path: '/share/:token', builder: (_, s) => SharedJobScreen(token: s.pathParameters['token']!)),
       GoRoute(

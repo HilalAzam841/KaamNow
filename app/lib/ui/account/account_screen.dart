@@ -207,6 +207,14 @@ class AccountScreen extends StatelessWidget {
             ),
           const PushTile(),
           const InstallTile(),
+          if (!u.isAdmin)
+            ListTile(
+              key: const Key('account-support-chat'),
+              leading: const Icon(Icons.chat_outlined),
+              title: Text(context.t.supportChat),
+              subtitle: Text(context.t.supportChatHint),
+              onTap: () => context.push('/support'),
+            ),
           ListTile(leading: const Icon(Icons.support_agent), title: Text(context.t.helpAndComplaints), onTap: () => context.push('/complaints')),
           ListTile(leading: const Icon(Icons.lock), title: Text(context.t.changePassword), onTap: () => _changePassword(context)),
           ListTile(

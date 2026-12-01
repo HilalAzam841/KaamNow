@@ -6577,6 +6577,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your voice note'**
   String get yourVoiceNote;
+
+  /// No description provided for @supportChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Help / support chat'**
+  String get supportChat;
+
+  /// No description provided for @supportChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with the KaamNow team'**
+  String get supportChatHint;
+
+  /// No description provided for @supportChatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supportChatEmpty;
+
+  /// No description provided for @supportChatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the KaamNow team about a job, a payment or the app. We reply here.'**
+  String get supportChatIntro;
+
+  /// No description provided for @supportChatWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. The KaamNow team will reply here soon.'**
+  String get supportChatWaiting;
+
+  /// No description provided for @supportChatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat was closed. Write again if you still need help.'**
+  String get supportChatClosed;
+
+  /// No description provided for @supportTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow support'**
+  String get supportTeam;
 }
 
 class _AppLocalizationsDelegate

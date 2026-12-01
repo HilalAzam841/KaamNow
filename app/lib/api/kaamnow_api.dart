@@ -508,6 +508,24 @@ class KaamNowApi {
   // ---- Worker ------------------------------------------------------------
   Future<WorkerProfile> myWorkerProfile() async => WorkerProfile.fromJson(asMap(await client.get('/workers/me/')));
 
+  // ---- support chat with KaamNow ----------------------------------------------------
+  /// The user's support chat, or null before their first message.
+  Future<SupportChat?> supportChat() async {
+    final c = asMap(await client.get('/support-chat/'))['conversation'];
+    return c == null ? null : SupportChat.fromJson(asMap(c));
+  }
+
+  /// Newest 100 support messages, returned oldest first.
+  Future<List<SupportMessage>> supportMessages() async {
+    final page = Paged.parse(await client.get('/support-chat/messages/', query: {'page_size': 100}),
+        SupportMessage.fromJson);
+    return page.results.reversed.toList();
+  }
+
+  Future<SupportMessage> sendSupportMessage(String body) async =>
+      SupportMessage.fromJson(asMap(await client.post('/support-chat/messages/', body: {'body': body})));
+  Future<void> markSupportRead() => client.post('/support-chat/read/');
+
   // ---- membership -----------------------------------------------------------------
   Future<List<MembershipPlan>> membershipPlans() async =>
       parseList(await client.get('/membership/plans/'), MembershipPlan.fromJson);

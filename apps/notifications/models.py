@@ -26,6 +26,7 @@ class Notification(models.Model):
         RECURRING = "recurring", "Repeating job"
         SAFETY = "safety", "Safety alert"
         LEVEL = "level", "Worker level"
+        SUPPORT = "support", "Support chat"
         SYSTEM = "system", "System"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")

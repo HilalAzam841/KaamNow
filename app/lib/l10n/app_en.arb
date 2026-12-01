@@ -2316,5 +2316,12 @@
   "yourPhoneNumber": "Your phone number",
   "yourPlan": "Your plan",
   "yourPrice": "Your price",
-  "yourVoiceNote": "Your voice note"
+  "yourVoiceNote": "Your voice note",
+  "supportChat": "Help / support chat",
+  "supportChatHint": "Chat with the KaamNow team",
+  "supportChatEmpty": "How can we help?",
+  "supportChatIntro": "Write to the KaamNow team about a job, a payment or the app. We reply here.",
+  "supportChatWaiting": "Sent. The KaamNow team will reply here soon.",
+  "supportChatClosed": "This chat was closed. Write again if you still need help.",
+  "supportTeam": "KaamNow support"
 }

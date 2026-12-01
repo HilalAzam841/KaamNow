@@ -176,6 +176,7 @@ paths:
           - skill_question_changed
           - sos_handled
           - subscription_activated
+          - support_chat_closed
           - user_reactivated
           - user_suspended
           - voice_note_played
@@ -214,6 +215,7 @@ paths:
           * `skill_question_changed` - Skills test question added or changed
           * `business_changed` - Business account or bill changed
           * `membership_changed` - Membership plan changed or membership activated
+          * `support_chat_closed` - Support chat closed
       - in: query
         name: actor
         schema:
@@ -3624,6 +3626,252 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkerSubscription'
           description: ''
+  /api/v1/admin/support-chats/:
+    get:
+      operationId: admin_support_chats_list
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSupportConversationList'
+          description: ''
+  /api/v1/admin/support-chats/{id}/:
+    get:
+      operationId: admin_support_chats_retrieve
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this support conversation.
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSupportConversationDetail'
+          description: ''
+  /api/v1/admin/support-chats/{id}/close/:
+    post:
+      operationId: admin_support_chats_close_create
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      summary: Close the chat. It opens again if the user writes. Audited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this support conversation.
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSupportConversation'
+          description: ''
+  /api/v1/admin/support-chats/{id}/messages/:
+    get:
+      operationId: admin_support_chats_messages_list
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      summary: The chat's messages (newest first). Opening them marks the user's messages
+        read.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this support conversation.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupportMessageList'
+          description: ''
+  /api/v1/admin/support-chats/{id}/reply/:
+    post:
+      operationId: admin_support_chats_reply_create
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      summary: Reply as KaamNow support. The user is told.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this support conversation.
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportMessage'
+          description: ''
+  /api/v1/admin/support-chats/counts/:
+    get:
+      operationId: admin_support_chats_counts_retrieve
+      description: Support chats. Waiting chats come first, the longest-waiting at
+        the top.
+      summary: How many chats are waiting for an answer.
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - closed
+          - open
+          - waiting
+        description: Filter by status
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/admin/tips/:
     get:
       operationId: admin_tips_list
@@ -6319,6 +6567,7 @@ paths:
           - review
           - safety
           - subscription
+          - support
           - system
           - verification
         description: |-
@@ -6344,6 +6593,7 @@ paths:
           * `recurring` - Repeating job
           * `safety` - Safety alert
           * `level` - Worker level
+          * `support` - Support chat
           * `system` - System
       tags:
       - notifications
@@ -8659,6 +8909,106 @@ paths:
                 items:
                   $ref: '#/components/schemas/SubscriptionPlan'
           description: ''
+  /api/v1/support-chat/:
+    get:
+      operationId: support_chat_retrieve
+      summary: The user's chat with KaamNow support (null until they first write).
+      tags:
+      - support chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySupportChat'
+          description: ''
+  /api/v1/support-chat/messages/:
+    get:
+      operationId: support_chat_messages_list
+      description: 'GET: the user''s support messages (newest first). POST: write
+        to KaamNow support.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - support chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupportMessageList'
+          description: ''
+    post:
+      operationId: support_chat_messages_create
+      description: 'GET: the user''s support messages (newest first). POST: write
+        to KaamNow support.'
+      summary: Send a message to KaamNow support. Opens the chat again if it was closed.
+      tags:
+      - support chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportMessageCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportMessage'
+          description: ''
+  /api/v1/support-chat/read/:
+    post:
+      operationId: support_chat_read_create
+      summary: Mark KaamNow's replies as read.
+      tags:
+      - support chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/tips/:
     get:
       operationId: tips_list
@@ -10958,6 +11308,139 @@ components:
       - raised_by_phone
       - role
       - status
+    AdminSupportConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        user_phone:
+          type: string
+          readOnly: true
+        user_role:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SupportChatStatusEnum'
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_message_preview:
+          type: string
+          readOnly: true
+        admin_unread:
+          type: integer
+          readOnly: true
+        user_unread:
+          type: integer
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - admin_unread
+      - closed_at
+      - closed_by
+      - created_at
+      - id
+      - last_message_at
+      - last_message_preview
+      - status
+      - user
+      - user_name
+      - user_phone
+      - user_role
+      - user_unread
+    AdminSupportConversationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        user_phone:
+          type: string
+          readOnly: true
+        user_role:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SupportChatStatusEnum'
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_message_preview:
+          type: string
+          readOnly: true
+        admin_unread:
+          type: integer
+          readOnly: true
+        user_unread:
+          type: integer
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        recent_jobs:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - admin_unread
+      - closed_at
+      - closed_by
+      - created_at
+      - id
+      - last_message_at
+      - last_message_preview
+      - recent_jobs
+      - status
+      - user
+      - user_name
+      - user_phone
+      - user_role
+      - user_unread
     AdminTip:
       type: object
       properties:
@@ -11547,6 +12030,7 @@ components:
       - skill_question_changed
       - business_changed
       - membership_changed
+      - support_chat_closed
       type: string
       description: |-
         * `worker_verified` - Worker verified
@@ -11581,6 +12065,7 @@ components:
         * `skill_question_changed` - Skills test question added or changed
         * `business_changed` - Business account or bill changed
         * `membership_changed` - Membership plan changed or membership activated
+        * `support_chat_closed` - Support chat closed
     AuthResponse:
       type: object
       properties:
@@ -14083,6 +14568,15 @@ components:
       - offers_today
       - plan
       - subscription
+    MySupportChat:
+      type: object
+      properties:
+        conversation:
+          allOf:
+          - $ref: '#/components/schemas/SupportConversation'
+          nullable: true
+      required:
+      - conversation
     NearbyWorker:
       type: object
       description: 'Public worker card: no phone, CNIC, documents or exact home location.'
@@ -14696,6 +15190,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminSosAlert'
+    PaginatedAdminSupportConversationList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSupportConversation'
     PaginatedAdminTipList:
       type: object
       properties:
@@ -15076,6 +15589,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Settlement'
+    PaginatedSupportMessageList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportMessage'
     PaginatedTipList:
       type: object
       properties:
@@ -18555,6 +19087,84 @@ components:
       - name
       - price
       - slug
+    SupportChatStatusEnum:
+      enum:
+      - waiting
+      - open
+      - closed
+      type: string
+      description: |-
+        * `waiting` - Waiting for KaamNow
+        * `open` - Answered
+        * `closed` - Closed
+    SupportConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SupportChatStatusEnum'
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        user_unread:
+          type: integer
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - closed_at
+      - created_at
+      - id
+      - last_message_at
+      - status
+      - user_unread
+    SupportMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        from_staff:
+          type: boolean
+          readOnly: true
+        sender_name:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - from_staff
+      - id
+      - sender_name
+    SupportMessageCreateRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - body
     SuspendUserRequest:
       type: object
       properties:
@@ -18749,6 +19359,7 @@ components:
       - recurring
       - safety
       - level
+      - support
       - system
       type: string
       description: |-
@@ -18774,6 +19385,7 @@ components:
         * `recurring` - Repeating job
         * `safety` - Safety alert
         * `level` - Worker level
+        * `support` - Support chat
         * `system` - System
     User:
       type: object

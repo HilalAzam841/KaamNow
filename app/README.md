@@ -64,8 +64,10 @@ daphne -b 127.0.0.1 -p 8000 config.asgi:application
 # app
 cd app
 flutter pub get
-flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+flutter run -d chrome --release --dart-define=API_BASE_URL=http://localhost:8000
 ```
+
+`--release` uses much less memory than debug mode. Leave it out only when you need hot reload or the debugger.
 
 Build options (`--dart-define`):
 

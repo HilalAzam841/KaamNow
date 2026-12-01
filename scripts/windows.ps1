@@ -5,7 +5,7 @@ From the KaamNow folder:
   powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 setup    # first time: venv, packages, tables, demo accounts
   powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 update   # after every git pull
   powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 server   # start the API on http://localhost:8000
-  powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 web      # open the app in Chrome (second window)
+  powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 web      # open the app in Chrome, release mode (second window)
   powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 test     # run the server and app tests
 
 Create the database and the .env file first (see the "Run KaamNow on your laptop" guide).
@@ -71,7 +71,8 @@ switch ($Command) {
     }
     'web' {
         Push-Location (Join-Path $root 'app')
-        try { Run 'flutter' @('run', '-d', 'chrome', '--dart-define=API_BASE_URL=http://localhost:8000') }
+        # Release mode: debug mode needs far more memory and made smaller laptops run out of it.
+        try { Run 'flutter' @('run', '-d', 'chrome', '--release', '--dart-define=API_BASE_URL=http://localhost:8000') }
         finally { Pop-Location }
     }
     'test' {

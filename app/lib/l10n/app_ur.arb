@@ -1079,5 +1079,12 @@
   "yourPhoneNumber": "آپ کا فون نمبر",
   "yourPlan": "آپ کا پلان",
   "yourPrice": "آپ کی قیمت",
-  "yourVoiceNote": "آپ کا وائس نوٹ"
+  "yourVoiceNote": "آپ کا وائس نوٹ",
+  "supportChat": "مدد / سپورٹ چیٹ",
+  "supportChatHint": "کام ناؤ ٹیم سے بات کریں",
+  "supportChatEmpty": "ہم آپ کی کیا مدد کر سکتے ہیں؟",
+  "supportChatIntro": "کسی کام، ادائیگی یا ایپ کے بارے میں کام ناؤ ٹیم کو لکھیں۔ ہم یہیں جواب دیں گے۔",
+  "supportChatWaiting": "بھیج دیا گیا۔ کام ناؤ ٹیم جلد یہیں جواب دے گی۔",
+  "supportChatClosed": "یہ چیٹ بند کر دی گئی۔ اگر ابھی بھی مدد چاہیے تو دوبارہ لکھیں۔",
+  "supportTeam": "کام ناؤ سپورٹ"
 }

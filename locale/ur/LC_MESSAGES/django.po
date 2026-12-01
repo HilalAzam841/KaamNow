@@ -2412,3 +2412,15 @@ msgstr "ممبر رعایت"
 
 msgid "{plan} membership"
 msgstr "{plan} ممبرشپ"
+
+msgid "Admins answer support chats from the admin pages."
+msgstr "ایڈمن سپورٹ چیٹ کا جواب ایڈمن صفحات سے دیتے ہیں۔"
+
+msgid "New support message from {name}"
+msgstr "{name} کی طرف سے نیا سپورٹ پیغام"
+
+msgid "KaamNow support replied"
+msgstr "کام ناؤ سپورٹ نے جواب دیا"
+
+msgid "This chat is already closed."
+msgstr "یہ چیٹ پہلے ہی بند ہے۔"
