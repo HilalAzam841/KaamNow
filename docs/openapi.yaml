@@ -4713,6 +4713,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChatMessage'
           description: ''
+  /api/v1/bookings/{booking_id}/messages/{message_id}/voice/:
+    get:
+      operationId: bookings_messages_voice_retrieve
+      description: 'GET: play a voice message. Only the booking''s customer and worker.'
+      summary: Play a voice message
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            audio/mp4:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/bookings/{booking_id}/messages/read/:
     post:
       operationId: bookings_messages_read_create
@@ -4734,6 +4762,35 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/bookings/{booking_id}/messages/voice/:
+    post:
+      operationId: bookings_messages_voice_create
+      description: 'POST: send a recorded voice message in the booking chat. Participants
+        only.'
+      summary: Send a voice message
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatVoiceUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
           description: ''
   /api/v1/bookings/{booking_id}/parts/:
     get:
@@ -12729,6 +12786,11 @@ components:
         body:
           type: string
           readOnly: true
+        voice:
+          allOf:
+          - $ref: '#/components/schemas/VoiceNote'
+          nullable: true
+          readOnly: true
         is_read:
           type: boolean
           readOnly: true
@@ -12753,6 +12815,7 @@ components:
       - is_read
       - read_at
       - sender
+      - voice
     ChatMessageCreateRequest:
       type: object
       properties:
@@ -12762,6 +12825,21 @@ components:
           maxLength: 2000
       required:
       - body
+    ChatVoiceUploadRequest:
+      type: object
+      properties:
+        audio:
+          type: string
+          format: binary
+          description: m4a (AAC), ogg or webm (Opus), wav or mp3; up to 2 MB.
+        seconds:
+          type: integer
+          maximum: 120
+          minimum: 1
+          description: Length of the recording.
+      required:
+      - audio
+      - seconds
     Checkout:
       type: object
       properties:

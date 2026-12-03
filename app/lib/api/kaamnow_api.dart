@@ -343,6 +343,14 @@ class KaamNowApi {
 
   Future<ChatMessage> sendMessage(int bookingId, String body) async =>
       ChatMessage.fromJson(asMap(await client.post('/bookings/$bookingId/messages/', body: {'body': body})));
+  /// A recorded voice message in the booking chat.
+  Future<ChatMessage> sendVoiceMessage(int bookingId, VoiceClip clip) async => ChatMessage.fromJson(asMap(
+      await client.multipart('POST', '/bookings/$bookingId/messages/voice/', fields: {'seconds': '${clip.seconds}'},
+          files: [UploadFile(field: 'audio', filename: clip.filename, bytes: clip.bytes)])));
+
+  /// Changes the account photo shown at the top of the app.
+  Future<User> uploadAvatar(UploadFile file) async =>
+      User.fromJson(asMap(await client.multipart('PATCH', '/auth/me/', files: [file])));
   Future<void> markMessagesRead(int bookingId) => client.post('/bookings/$bookingId/messages/read/');
 
   Future<LiveLocation> location(int bookingId) async =>

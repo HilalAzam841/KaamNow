@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/session.dart';
+import '../shell/profile_menu.dart';
 
 class _Dest {
   const _Dest(this.path, this.label, this.icon);
@@ -92,12 +93,6 @@ class AdminShell extends StatelessWidget {
                           ],
                         ),
                       ),
-                      trailing: Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Padding(padding: const EdgeInsets.all(12), child: logout),
-                        ),
-                      ),
                       destinations: [
                         for (final d in adminDestinations)
                           NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
@@ -109,13 +104,34 @@ class AdminShell extends StatelessWidget {
               ),
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: child),
+            Expanded(
+              child: Column(children: [
+                SizedBox(
+                  height: 60,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(children: [
+                      Text(adminDestinations[_index].label, style: theme.textTheme.titleMedium),
+                      const Spacer(),
+                      const ProfileMenuButton(showAccount: false),
+                      const SizedBox(width: 4),
+                      logout,
+                    ]),
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(child: child),
+              ]),
+            ),
           ],
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(adminDestinations[_index].label), actions: [logout]),
+      appBar: AppBar(title: Text(adminDestinations[_index].label), actions: [
+        const ProfileMenuButton(showName: false, showAccount: false),
+        logout,
+      ]),
       drawer: NavigationDrawer(
         selectedIndex: _index,
         onDestinationSelected: (i) {

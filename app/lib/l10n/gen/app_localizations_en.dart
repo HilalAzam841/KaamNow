@@ -3877,4 +3877,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportTeam => 'KaamNow support';
+
+  @override
+  String get tabAbout => 'About';
+
+  @override
+  String get aboutTitle => 'About KaamNow';
+
+  @override
+  String get aboutTagline => 'Trusted local workers, booked in minutes.';
+
+  @override
+  String get aboutHowItWorks => 'How it works';
+
+  @override
+  String get aboutCustomerStep1 =>
+      'Post the job you need done. Add photos or a voice note.';
+
+  @override
+  String get aboutCustomerStep2 =>
+      'Workers near you send offers. Compare price, rating and arrival time.';
+
+  @override
+  String get aboutCustomerStep3 =>
+      'Accept an offer, chat or call your worker, and pay when the job is done.';
+
+  @override
+  String get aboutWorkerStep1 =>
+      'Switch on as available and see jobs near you.';
+
+  @override
+  String get aboutWorkerStep2 =>
+      'Send an offer with your price and when you can arrive.';
+
+  @override
+  String get aboutWorkerStep3 =>
+      'Do the job well, get paid and grow your rating.';
+
+  @override
+  String get aboutSafetyTitle => 'Safe and private';
+
+  @override
+  String get aboutSafetyBody =>
+      'Workers are checked with their CNIC. Your exact address and phone number are only shared with the worker you book.';
+
+  @override
+  String get aboutHelpTitle => 'Need help?';
+
+  @override
+  String get aboutHelpBody =>
+      'Something went wrong with a booking? Tell us and the KaamNow team will look into it.';
+
+  @override
+  String get aboutReportProblem => 'Report a problem';
+
+  @override
+  String signedInAs(Object role) {
+    return 'Signed in as $role';
+  }
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleWorker => 'Worker';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get myAccount => 'My account';
+
+  @override
+  String get shortcuts => 'Shortcuts';
+
+  @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get recordVoiceMessage => 'Record a voice message';
+
+  @override
+  String get sendVoiceMessage => 'Send voice message';
+
+  @override
+  String get cancelRecording => 'Cancel recording';
 }

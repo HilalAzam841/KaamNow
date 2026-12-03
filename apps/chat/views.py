@@ -1,5 +1,7 @@
+from django.http import FileResponse, Http404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -7,7 +9,7 @@ from apps.jobs.access import booking_for_participant
 
 from . import services
 from .models import ChatMessage
-from .serializers import ChatMessageCreateSerializer, ChatMessageSerializer
+from .serializers import ChatMessageCreateSerializer, ChatMessageSerializer, ChatVoiceUploadSerializer
 
 
 class BookingMessagesView(generics.ListAPIView):
@@ -46,3 +48,36 @@ class BookingMessagesReadView(APIView):
     def post(self, request, booking_id):
         booking = booking_for_participant(request.user, booking_id)
         return Response({"marked_read": services.mark_read(booking, request.user)})
+
+
+class BookingVoiceMessageView(APIView):
+    """POST: send a recorded voice message in the booking chat. Participants only."""
+
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_scope = "voice_notes"
+
+    @extend_schema(tags=["chat"], request={"multipart/form-data": ChatVoiceUploadSerializer},
+                   responses={201: ChatMessageSerializer}, summary="Send a voice message")
+    def post(self, request, booking_id):
+        booking = booking_for_participant(request.user, booking_id)
+        s = ChatVoiceUploadSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        message = services.send_voice_message(booking, request.user, s.validated_data["audio"],
+                                              s.validated_data["seconds"])
+        return Response(ChatMessageSerializer(message, context={"request": request}).data,
+                        status=status.HTTP_201_CREATED)
+
+
+class ChatVoiceFileView(APIView):
+    """GET: play a voice message. Only the booking's customer and worker."""
+
+    @extend_schema(tags=["chat"], responses={(200, "audio/mp4"): bytes}, summary="Play a voice message")
+    def get(self, request, booking_id, message_id):
+        booking = booking_for_participant(request.user, booking_id)
+        message = ChatMessage.objects.filter(booking=booking, pk=message_id).first()
+        if message is None or not message.audio:
+            raise Http404
+        response = FileResponse(message.audio.open("rb"), content_type=message.audio_content_type)
+        response["Content-Disposition"] = f'inline; filename="voice-message-{message.pk}"'
+        response["Cache-Control"] = "private, no-store"
+        return response

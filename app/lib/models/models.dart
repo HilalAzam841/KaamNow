@@ -506,13 +506,15 @@ class Booking {
 }
 
 class ChatMessage {
-  ChatMessage({required this.id, required this.body, required this.isMine, this.isRead = false, this.createdAt});
+  ChatMessage(
+      {required this.id, required this.body, required this.isMine, this.isRead = false, this.createdAt, this.voice});
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
       id: parseInt(j['id']),
       body: str(j['body']),
       isMine: j['is_mine'] == true,
       isRead: j['is_read'] == true,
-      createdAt: parseDate(j['created_at']));
+      createdAt: parseDate(j['created_at']),
+      voice: j['voice'] is Map ? VoiceNoteInfo.fromJson(asMap(j['voice'])) : null);
 
   /// WebSocket events do not know the viewer, so they carry `sender`; work out is_mine ourselves.
   factory ChatMessage.fromEvent(Map<String, dynamic> j, int myUserId) =>
@@ -523,6 +525,9 @@ class ChatMessage {
   final bool isMine;
   final bool isRead;
   final DateTime? createdAt;
+
+  /// Set for a voice message (then [body] is empty).
+  final VoiceNoteInfo? voice;
 }
 
 class LocationPoint {

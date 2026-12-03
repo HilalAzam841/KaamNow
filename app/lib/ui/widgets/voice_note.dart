@@ -168,11 +168,15 @@ class _VoiceNoteRecorderState extends State<VoiceNoteRecorder> {
 
 /// Plays a saved voice note. The file is private, so [load] downloads it with the viewer's login.
 class VoiceNotePlayer extends StatefulWidget {
-  const VoiceNotePlayer({super.key, required this.seconds, required this.contentType, required this.load, this.title});
+  const VoiceNotePlayer(
+      {super.key, required this.seconds, required this.contentType, required this.load, this.title, this.compact = false});
   final int seconds;
   final String contentType;
   final Future<Uint8List> Function() load;
   final String? title;
+
+  /// A small play button and length, for a chat bubble.
+  final bool compact;
 
   @override
   State<VoiceNotePlayer> createState() => _VoiceNotePlayerState();
@@ -226,8 +230,30 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
     }
   }
 
+  Widget _compact(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(key: const Key('chat-voice-player'), mainAxisSize: MainAxisSize.min, children: [
+      _loading
+          ? const SizedBox(width: 40, height: 40, child: Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2)))
+          : IconButton(
+              key: const Key('chat-voice-toggle'),
+              tooltip: _playing ? context.t.stop : context.t.play,
+              icon: Icon(_playing ? Icons.stop_circle : Icons.play_circle_fill, size: 34, color: theme.colorScheme.primary),
+              onPressed: _toggle,
+            ),
+      const SizedBox(width: 4),
+      Icon(Icons.graphic_eq, color: theme.colorScheme.primary),
+      const SizedBox(width: 8),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(widget.title ?? context.t.voiceMessage, style: theme.textTheme.labelLarge),
+        Text(voiceLength(widget.seconds), style: theme.textTheme.labelSmall),
+      ]),
+      const SizedBox(width: 8),
+    ]);
+  }
+
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => widget.compact ? _compact(context) : Card(
     key: const Key('voice-note-player'),
     child: ListTile(
       leading: _loading

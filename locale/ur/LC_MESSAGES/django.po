@@ -754,6 +754,9 @@ msgstr "اس بکنگ کی چیٹ بند ہو چکی ہے۔"
 msgid "Message from {name}"
 msgstr "{name} کا پیغام"
 
+msgid "Voice message ({seconds}s)"
+msgstr "آواز کا پیغام ({seconds} سیکنڈ)"
+
 #: apps/common/exceptions.py
 msgid "This action is not allowed."
 msgstr "یہ عمل کرنے کی اجازت نہیں۔"

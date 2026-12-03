@@ -2323,5 +2323,35 @@
   "supportChatIntro": "Write to the KaamNow team about a job, a payment or the app. We reply here.",
   "supportChatWaiting": "Sent. The KaamNow team will reply here soon.",
   "supportChatClosed": "This chat was closed. Write again if you still need help.",
-  "supportTeam": "KaamNow support"
+  "supportTeam": "KaamNow support",
+  "tabAbout": "About",
+  "aboutTitle": "About KaamNow",
+  "aboutTagline": "Trusted local workers, booked in minutes.",
+  "aboutHowItWorks": "How it works",
+  "aboutCustomerStep1": "Post the job you need done. Add photos or a voice note.",
+  "aboutCustomerStep2": "Workers near you send offers. Compare price, rating and arrival time.",
+  "aboutCustomerStep3": "Accept an offer, chat or call your worker, and pay when the job is done.",
+  "aboutWorkerStep1": "Switch on as available and see jobs near you.",
+  "aboutWorkerStep2": "Send an offer with your price and when you can arrive.",
+  "aboutWorkerStep3": "Do the job well, get paid and grow your rating.",
+  "aboutSafetyTitle": "Safe and private",
+  "aboutSafetyBody": "Workers are checked with their CNIC. Your exact address and phone number are only shared with the worker you book.",
+  "aboutHelpTitle": "Need help?",
+  "aboutHelpBody": "Something went wrong with a booking? Tell us and the KaamNow team will look into it.",
+  "aboutReportProblem": "Report a problem",
+  "signedInAs": "Signed in as {role}",
+  "@signedInAs": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "roleCustomer": "Customer",
+  "roleWorker": "Worker",
+  "roleAdmin": "Admin",
+  "myAccount": "My account",
+  "shortcuts": "Shortcuts",
+  "voiceMessage": "Voice message",
+  "recordVoiceMessage": "Record a voice message",
+  "sendVoiceMessage": "Send voice message",
+  "cancelRecording": "Cancel recording"
 }
