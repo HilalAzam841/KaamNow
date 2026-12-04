@@ -326,7 +326,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
 
   Future<void> _review() async {
     final r = await showDialog<(int, String, List<UploadFile>)>(
-        context: context, builder: (_) => ReviewDialog(picker: widget.photoPicker));
+        context: context,
+        builder: (_) => ReviewDialog(picker: widget.photoPicker, workerName: _booking?.worker.fullName.split(' ').first));
     if (r == null || !mounted) return;
     final t = context.t;
     final review = await runAction(context, () => api.createReview(widget.id, r.$1, r.$2));
@@ -396,6 +397,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   if (b.isActive) ..._contact(b),
                   if (b.isActive) ..._tracking(b),
                   ..._actions(b),
+                  if (b.isCompleted && !_isWorker) _reviewCard(b),
                   if (b.jobPhotos.total > 0 || b.jobPhotos.canAddBefore || b.jobPhotos.canAddAfter)
                     JobPhotosSection(
                       key: ValueKey('photos-${b.status}-${b.jobPhotos.total}'),
@@ -423,15 +425,6 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   if (b.isCompleted) ..._payment(b),
                   if (b.isCompleted) TipPanel(booking: b, isWorker: _isWorker, onChanged: _load),
                   if (b.isCompleted) GuaranteePanel(booking: b, isWorker: _isWorker, onChanged: _load),
-                  if (b.isCompleted && !_isWorker && !b.hasReview) ...[
-                    const SizedBox(height: 12),
-                    FilledButton.tonalIcon(
-                      key: const Key('leave-review'),
-                      onPressed: _review,
-                      icon: const Icon(Icons.star),
-                      label: Text(context.t.rateWorker(b.worker.fullName.split(' ').first)),
-                    ),
-                  ],
                   SectionTitle(context.t.timeline),
                   for (final log in b.statusHistory.reversed)
                     ListTile(
@@ -591,6 +584,47 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         ),
       ],
     ];
+  }
+
+  /// The customer's review, near the top of a finished booking so it is easy to find.
+  Widget _reviewCard(Booking b) {
+    final first = b.worker.fullName.split(' ').first;
+    final theme = Theme.of(context);
+    if (b.hasReview) {
+      return Padding(
+        key: const Key('reviewed'),
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(children: [
+          const Icon(Icons.check_circle, color: Colors.green),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.t.youReviewedThis)),
+        ]),
+      );
+    }
+    return Card(
+      key: const Key('review-card'),
+      margin: const EdgeInsets.only(top: 12),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.t.howWasService(first), style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(context.t.rateServiceHint, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Row(children: [
+            for (var i = 0; i < 5; i++) const Icon(Icons.star_outline_rounded, color: Colors.amber, size: 30),
+          ]),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            key: const Key('leave-review'),
+            onPressed: _review,
+            icon: const Icon(Icons.star),
+            label: Text(context.t.rateWorker(first)),
+          ),
+        ]),
+      ),
+    );
   }
 
   List<Widget> _actions(Booking b) {
@@ -789,8 +823,11 @@ const maxReviewPhotos = 3;
 
 /// Stars, an optional comment and up to three photos. Returns (rating, comment, photos).
 class ReviewDialog extends StatefulWidget {
-  const ReviewDialog({super.key, required this.picker});
+  const ReviewDialog({super.key, required this.picker, this.workerName});
   final PhotoPicker picker;
+
+  /// First name of the worker, for "How was Bilal's service?".
+  final String? workerName;
   @override
   State<ReviewDialog> createState() => _ReviewDialogState();
 }
@@ -815,7 +852,9 @@ class _ReviewDialogState extends State<ReviewDialog> {
   Widget build(BuildContext context) {
     final t = context.t;
     return AlertDialog(
-      title: Text(t.rateThisJob),
+      title: Text(widget.workerName == null || widget.workerName!.isEmpty
+          ? t.rateThisJob
+          : t.howWasService(widget.workerName!)),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -826,7 +865,30 @@ class _ReviewDialogState extends State<ReviewDialog> {
                 icon: Icon(i <= _rating ? Icons.star_rounded : Icons.star_outline_rounded, color: Colors.amber, size: 34),
               ),
           ]),
-          TextField(controller: _comment, maxLines: 3, decoration: InputDecoration(labelText: t.commentOptional)),
+          Center(
+            child: Text(
+              switch (_rating) {
+                1 => t.ratingWord1,
+                2 => t.ratingWord2,
+                3 => t.ratingWord3,
+                4 => t.ratingWord4,
+                _ => t.ratingWord5,
+              },
+              key: const Key('rating-word'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('review-comment'),
+            controller: _comment,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: t.reviewCommentLabel,
+              hintText: t.reviewCommentHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             for (var i = 0; i < _photos.length; i++)

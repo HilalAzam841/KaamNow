@@ -102,6 +102,20 @@ class _BookingsScreenState extends State<BookingsScreen> {
                                 label: Text(context.t.jobCompletedButton),
                               ),
                             ),
+                          // Finished but not rated yet: one tap to the review.
+                          if (!isWorker && b.isCompleted && !b.hasReview)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: FilledButton.tonalIcon(
+                                key: Key('list-review-${b.id}'),
+                                onPressed: () async {
+                                  await context.push('/bookings/${b.id}?rate=1');
+                                  reload();
+                                },
+                                icon: const Icon(Icons.star),
+                                label: Text(context.t.rateWorker(b.worker.fullName.split(' ').first)),
+                              ),
+                            ),
                         ]),
                       ),
                   ]),

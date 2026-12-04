@@ -3962,4 +3962,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelRecording => 'Cancel recording';
+
+  @override
+  String howWasService(Object name) {
+    return 'How was $name\'s service?';
+  }
+
+  @override
+  String get rateServiceHint =>
+      'Your stars and review help other customers choose a good worker.';
+
+  @override
+  String get reviewCommentLabel => 'Write a review (optional)';
+
+  @override
+  String get reviewCommentHint => 'Was the work good? On time? Polite?';
+
+  @override
+  String get ratingWord1 => 'Very bad';
+
+  @override
+  String get ratingWord2 => 'Bad';
+
+  @override
+  String get ratingWord3 => 'OK';
+
+  @override
+  String get ratingWord4 => 'Good';
+
+  @override
+  String get ratingWord5 => 'Excellent';
+
+  @override
+  String get youReviewedThis => 'You reviewed this job. Thank you!';
 }

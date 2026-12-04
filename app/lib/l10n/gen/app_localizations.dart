@@ -6769,6 +6769,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel recording'**
   String get cancelRecording;
+
+  /// No description provided for @howWasService.
+  ///
+  /// In en, this message translates to:
+  /// **'How was {name}\'s service?'**
+  String howWasService(Object name);
+
+  /// No description provided for @rateServiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stars and review help other customers choose a good worker.'**
+  String get rateServiceHint;
+
+  /// No description provided for @reviewCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a review (optional)'**
+  String get reviewCommentLabel;
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Was the work good? On time? Polite?'**
+  String get reviewCommentHint;
+
+  /// No description provided for @ratingWord1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very bad'**
+  String get ratingWord1;
+
+  /// No description provided for @ratingWord2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get ratingWord2;
+
+  /// No description provided for @ratingWord3.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ratingWord3;
+
+  /// No description provided for @ratingWord4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get ratingWord4;
+
+  /// No description provided for @ratingWord5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get ratingWord5;
+
+  /// No description provided for @youReviewedThis.
+  ///
+  /// In en, this message translates to:
+  /// **'You reviewed this job. Thank you!'**
+  String get youReviewedThis;
 }
 
 class _AppLocalizationsDelegate
