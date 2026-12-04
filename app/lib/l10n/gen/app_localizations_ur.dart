@@ -3859,4 +3859,113 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get yourVoiceNote => 'آپ کا وائس نوٹ';
+
+  @override
+  String get supportChat => 'مدد / سپورٹ چیٹ';
+
+  @override
+  String get supportChatHint => 'کام ناؤ ٹیم سے بات کریں';
+
+  @override
+  String get supportChatEmpty => 'ہم آپ کی کیا مدد کر سکتے ہیں؟';
+
+  @override
+  String get supportChatIntro =>
+      'کسی کام، ادائیگی یا ایپ کے بارے میں کام ناؤ ٹیم کو لکھیں۔ ہم یہیں جواب دیں گے۔';
+
+  @override
+  String get supportChatWaiting =>
+      'بھیج دیا گیا۔ کام ناؤ ٹیم جلد یہیں جواب دے گی۔';
+
+  @override
+  String get supportChatClosed =>
+      'یہ چیٹ بند کر دی گئی۔ اگر ابھی بھی مدد چاہیے تو دوبارہ لکھیں۔';
+
+  @override
+  String get supportTeam => 'کام ناؤ سپورٹ';
+
+  @override
+  String get tabAbout => 'تعارف';
+
+  @override
+  String get aboutTitle => 'کام ناؤ کا تعارف';
+
+  @override
+  String get aboutTagline => 'قابلِ بھروسہ مقامی کاریگر، منٹوں میں بُک کریں۔';
+
+  @override
+  String get aboutHowItWorks => 'یہ کیسے کام کرتا ہے';
+
+  @override
+  String get aboutCustomerStep1 =>
+      'جو کام کروانا ہے وہ پوسٹ کریں۔ تصویریں یا آواز کا پیغام شامل کریں۔';
+
+  @override
+  String get aboutCustomerStep2 =>
+      'قریبی کاریگر آفرز بھیجتے ہیں۔ قیمت، ریٹنگ اور پہنچنے کا وقت دیکھیں۔';
+
+  @override
+  String get aboutCustomerStep3 =>
+      'آفر قبول کریں، کاریگر سے چیٹ یا کال کریں، اور کام مکمل ہونے پر ادائیگی کریں۔';
+
+  @override
+  String get aboutWorkerStep1 =>
+      'خود کو دستیاب کریں اور اپنے قریب کے کام دیکھیں۔';
+
+  @override
+  String get aboutWorkerStep2 =>
+      'اپنی قیمت اور پہنچنے کے وقت کے ساتھ آفر بھیجیں۔';
+
+  @override
+  String get aboutWorkerStep3 =>
+      'اچھا کام کریں، ادائیگی لیں اور اپنی ریٹنگ بڑھائیں۔';
+
+  @override
+  String get aboutSafetyTitle => 'محفوظ اور نجی';
+
+  @override
+  String get aboutSafetyBody =>
+      'کاریگروں کی شناخت شناختی کارڈ سے جانچی جاتی ہے۔ آپ کا پورا پتہ اور فون نمبر صرف اسی کاریگر کو دکھایا جاتا ہے جسے آپ بُک کریں۔';
+
+  @override
+  String get aboutHelpTitle => 'مدد چاہیے؟';
+
+  @override
+  String get aboutHelpBody =>
+      'کسی بکنگ میں مسئلہ ہوا؟ ہمیں بتائیں، کام ناؤ کی ٹیم اسے دیکھے گی۔';
+
+  @override
+  String get aboutReportProblem => 'مسئلہ بتائیں';
+
+  @override
+  String signedInAs(Object role) {
+    return 'بطور $role لاگ اِن';
+  }
+
+  @override
+  String get roleCustomer => 'گاہک';
+
+  @override
+  String get roleWorker => 'کاریگر';
+
+  @override
+  String get roleAdmin => 'ایڈمن';
+
+  @override
+  String get myAccount => 'میرا اکاؤنٹ';
+
+  @override
+  String get shortcuts => 'شارٹ کٹس';
+
+  @override
+  String get voiceMessage => 'آواز کا پیغام';
+
+  @override
+  String get recordVoiceMessage => 'آواز کا پیغام ریکارڈ کریں';
+
+  @override
+  String get sendVoiceMessage => 'آواز کا پیغام بھیجیں';
+
+  @override
+  String get cancelRecording => 'ریکارڈنگ منسوخ کریں';
 }

@@ -72,7 +72,14 @@ void main() {
     // Customer: signs in, sees the services from the server.
     await logIn(tester, '03000000002');
     await waitFor(tester, find.text('Salam, Ayesha'));
-    await waitFor(tester, find.text('Electrician'));
+    // The services grid can start below the fold on a small phone screen (under the top bar).
+    // Scroll down while waiting for the services from the server.
+    final end = DateTime.now().add(const Duration(seconds: 30));
+    while (find.text('Electrician').evaluate().isEmpty) {
+      if (DateTime.now().isAfter(end)) throw TestFailure('Timed out waiting for the services');
+      await tester.drag(find.byKey(const Key('home-list')), const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
     // Browser-only cards are not shown in the phone app.
     expect(find.byKey(const Key('push-banner')), findsNothing);
     expect(find.byKey(const Key('install-banner')), findsNothing);

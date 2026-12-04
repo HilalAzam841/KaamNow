@@ -8,7 +8,12 @@ from apps.levels.views import MyLevelView
 from apps.packages.views import MyPackageDetailView, MyPackagesView, WorkerPackagesView
 from apps.accounts.urls import auth_urlpatterns, worker_urlpatterns
 from apps.billing.urls import featured_urlpatterns, payment_urlpatterns, subscription_urlpatterns
-from apps.chat.views import BookingMessagesReadView, BookingMessagesView
+from apps.chat.views import (
+    BookingMessagesReadView,
+    BookingMessagesView,
+    BookingVoiceMessageView,
+    ChatVoiceFileView,
+)
 from apps.common.views import app_config, health
 from apps.tracking.views import BookingLocationView
 from apps.safety.views import BookingShareView, BookingSosView
@@ -56,6 +61,9 @@ api_v1 = [
     path("offers/", include(offer_urlpatterns)),
     path("bookings/<int:booking_id>/messages/", BookingMessagesView.as_view(), name="booking-messages"),
     path("bookings/<int:booking_id>/messages/read/", BookingMessagesReadView.as_view(), name="booking-messages-read"),
+    path("bookings/<int:booking_id>/messages/voice/", BookingVoiceMessageView.as_view(), name="booking-messages-voice"),
+    path("bookings/<int:booking_id>/messages/<int:message_id>/voice/", ChatVoiceFileView.as_view(),
+         name="booking-message-voice-file"),
     path("bookings/<int:booking_id>/location/", BookingLocationView.as_view(), name="booking-location"),
     path("bookings/<int:booking_id>/sos/", BookingSosView.as_view(), name="booking-sos"),
     path("bookings/<int:booking_id>/share/", BookingShareView.as_view(), name="booking-share"),
@@ -89,6 +97,7 @@ api_v1 = [
     path("cities/", include("apps.cities.urls")),
     path("business/", include("apps.business.urls")),
     path("membership/", include("apps.membership.urls")),
+    path("support-chat/", include("apps.helpchat.urls")),
     path("referrals/", include(referral_urlpatterns)),
     path("admin/", include("apps.dashboard.urls")),
 ]

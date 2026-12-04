@@ -49,7 +49,7 @@ class CustomerHomeScreen extends StatelessWidget {
           onRefresh: reload,
           child: PageBody(
             maxWidth: 960,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(key: const Key('home-list'), padding: const EdgeInsets.all(16), children: [
               const PushBanner(),
               const InstallBanner(),
               const OwedFeeBanner(),

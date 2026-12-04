@@ -682,3 +682,58 @@ class AdminMembership {
   final int? activatedBy;
   final DateTime? createdAt;
 }
+
+/// A support chat in the admin inbox.
+class AdminSupportChat {
+  AdminSupportChat({required this.id, required this.userName, this.userPhone = '', this.userRole = '',
+      required this.status, this.lastMessageAt, this.lastMessagePreview = '', this.unread = 0,
+      this.recentJobs = const []});
+  factory AdminSupportChat.fromJson(Map<String, dynamic> j) => AdminSupportChat(
+        id: parseInt(j['id']),
+        userName: str(j['user_name']),
+        userPhone: str(j['user_phone']),
+        userRole: str(j['user_role']),
+        status: str(j['status']),
+        lastMessageAt: parseDate(j['last_message_at']),
+        lastMessagePreview: str(j['last_message_preview']),
+        unread: parseInt(j['admin_unread']),
+        recentJobs: parseList(j['recent_jobs'], SupportJob.fromJson),
+      );
+  final int id;
+  final String userName;
+  final String userPhone;
+  final String userRole;
+  final String status;
+  final DateTime? lastMessageAt;
+  final String lastMessagePreview;
+
+  /// Messages from the user no admin has opened yet.
+  final int unread;
+
+  /// The user's last bookings (only in the chat's detail).
+  final List<SupportJob> recentJobs;
+}
+
+/// One of the user's recent bookings, shown next to their support chat.
+class SupportJob {
+  SupportJob({required this.id, required this.title, this.category = '', required this.status, this.price = '0.00',
+      this.customerName = '', this.workerName = '', this.createdAt});
+  factory SupportJob.fromJson(Map<String, dynamic> j) => SupportJob(
+        id: parseInt(j['id']),
+        title: str(j['title']),
+        category: str(j['category']),
+        status: str(j['status']),
+        price: str(j['agreed_price']),
+        customerName: str(j['customer_name']),
+        workerName: str(j['worker_name']),
+        createdAt: parseDate(j['created_at']),
+      );
+  final int id;
+  final String title;
+  final String category;
+  final String status;
+  final String price;
+  final String customerName;
+  final String workerName;
+  final DateTime? createdAt;
+}

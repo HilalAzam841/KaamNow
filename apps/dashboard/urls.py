@@ -17,6 +17,7 @@ from apps.cities.views import AdminCityViewSet
 from apps.skills.views import AdminSkillQuestionViewSet, AdminSkillTestViewSet
 from apps.business.views import AdminBusinessInvoiceViewSet, AdminBusinessViewSet
 from apps.membership.views import AdminMembershipPlanViewSet, AdminMembershipViewSet
+from apps.helpchat.views import AdminSupportChatViewSet
 
 from . import views
 
@@ -43,6 +44,7 @@ router.register("businesses", AdminBusinessViewSet, basename="admin-business")
 router.register("business-invoices", AdminBusinessInvoiceViewSet, basename="admin-business-invoice")
 router.register("membership-plans", AdminMembershipPlanViewSet, basename="admin-membership-plan")
 router.register("memberships", AdminMembershipViewSet, basename="admin-membership")
+router.register("support-chats", AdminSupportChatViewSet, basename="admin-support-chat")
 router.register("settlements", views.AdminSettlementViewSet, basename="admin-settlement")
 
 urlpatterns = [

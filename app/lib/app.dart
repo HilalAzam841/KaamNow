@@ -43,6 +43,8 @@ import 'ui/admin/workers_screen.dart';
 import 'ui/account/business_screen.dart';
 import 'ui/account/complaints_screen.dart';
 import 'ui/account/membership_screen.dart';
+import 'ui/account/support_chat_screen.dart';
+import 'ui/admin/support_chat_screen.dart';
 import 'ui/account/notifications_screen.dart';
 import 'ui/auth/login_screen.dart';
 import 'ui/auth/register_screen.dart';
@@ -66,6 +68,7 @@ import 'ui/safety/safety.dart';
 import 'ui/admin/sos_screen.dart';
 import 'ui/admin/portfolio_screen.dart';
 import 'ui/worker/portfolio_screen.dart';
+import 'ui/shell/about_screen.dart';
 import 'ui/shell/home_shell.dart';
 import 'ui/worker/earnings_report_screen.dart';
 import 'ui/worker/earnings_screen.dart';
@@ -98,10 +101,14 @@ GoRouter buildRouter(Session session) {
             uid: s.uri.queryParameters['uid'] ?? '', token: s.uri.queryParameters['token'] ?? ''),
       ),
       ShellRoute(
-        builder: (context, state, child) => AdminShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => AdminShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(path: '/admin', builder: (_, _) => const AdminOverviewScreen()),
           GoRoute(path: '/admin/workers', builder: (_, _) => const AdminWorkersScreen()),
+          GoRoute(
+            path: '/admin/workers/:id',
+            builder: (_, s) => AdminWorkerReviewScreen(id: int.parse(s.pathParameters['id']!)),
+          ),
           GoRoute(path: '/admin/users', builder: (_, _) => const AdminUsersScreen()),
           GoRoute(path: '/admin/bookings', builder: (_, _) => const AdminJobsScreen()),
           GoRoute(path: '/admin/revenue', builder: (_, _) => const AdminRevenueScreen()),
@@ -113,6 +120,11 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/membership', builder: (_, _) => const AdminMembershipScreen()),
           GoRoute(path: '/admin/businesses', builder: (_, _) => const AdminBusinessesScreen()),
           GoRoute(path: '/admin/skill-questions', builder: (_, _) => const AdminSkillQuestionsScreen()),
+          GoRoute(path: '/admin/support', builder: (_, _) => const AdminSupportChatsScreen()),
+          GoRoute(
+            path: '/admin/support/:id',
+            builder: (_, s) => AdminSupportChatScreen(id: int.parse(s.pathParameters['id']!)),
+          ),
           GoRoute(path: '/admin/complaints', builder: (_, _) => const admin.AdminComplaintsScreen()),
           GoRoute(path: '/admin/no-shows', builder: (_, _) => const AdminNoShowsScreen()),
           GoRoute(path: '/admin/sos', builder: (_, _) => const AdminSosScreen()),
@@ -126,12 +138,8 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/admin/audit', builder: (_, _) => const AdminAuditScreen()),
         ],
       ),
-      GoRoute(
-        path: '/admin/workers/:id',
-        builder: (_, s) => AdminWorkerReviewScreen(id: int.parse(s.pathParameters['id']!)),
-      ),
       ShellRoute(
-        builder: (context, state, child) => HomeShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => HomeShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(path: '/', builder: (_, _) => const CustomerHomeScreen()),
           GoRoute(path: '/requests', builder: (_, _) => const MyRequestsScreen()),
@@ -140,54 +148,57 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen()),
           GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
           GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+          GoRoute(path: '/about', builder: (_, _) => const AboutScreen()),
+          // Every other page keeps the tabs and the top bar too.
+          GoRoute(
+            path: '/requests/new',
+            builder: (_, s) => NewRequestScreen(
+              categoryId: int.tryParse(s.uri.queryParameters['category'] ?? ''),
+              workerId: int.tryParse(s.uri.queryParameters['worker'] ?? ''),
+            ),
+          ),
+          GoRoute(path: '/requests/:id', builder: (_, s) => RequestDetailScreen(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/workers/:id', builder: (_, s) => WorkerPublicScreen(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/jobs/:id', builder: (_, s) => JobDetailScreen(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/bookings/:id', builder: (_, s) => BookingDetailScreen(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/bookings/:id/chat', builder: (_, s) => ChatScreen(bookingId: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/worker/profile', builder: (_, _) => const WorkerProfileScreen()),
+          GoRoute(path: '/worker/skill-tests', builder: (_, _) => const SkillTestsScreen()),
+          GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+          GoRoute(path: '/worker/schedule', builder: (_, _) => const ScheduleScreen()),
+          GoRoute(path: '/worker/portfolio', builder: (_, _) => const PortfolioScreen()),
+          GoRoute(path: '/my-workers', builder: (_, _) => const MyWorkersScreen()),
+          GoRoute(path: '/recurring', builder: (_, _) => const RecurringJobsScreen()),
+          GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
+          GoRoute(path: '/business', builder: (_, _) => const BusinessScreen()),
+          GoRoute(path: '/membership', builder: (_, _) => const MembershipScreen()),
+          GoRoute(path: '/support', builder: (_, _) => const SupportChatScreen()),
+          GoRoute(path: '/safety/contacts', builder: (_, _) => const EmergencyContactsScreen()),
+          GoRoute(
+              path: '/payments/:id/receipt',
+              builder: (_, s) => ReceiptScreen(paymentId: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/worker/level', builder: (_, _) => const LevelScreen()),
+          GoRoute(path: '/worker/packages', builder: (_, _) => const MyPackagesScreen()),
+          GoRoute(path: '/worker/tips', builder: (_, _) => const TipsScreen()),
+          GoRoute(path: '/worker/reviews', builder: (_, _) => const MyReviewsScreen()),
+          GoRoute(
+            path: '/packages',
+            builder: (_, s) => PackagesScreen(categoryId: int.tryParse(s.uri.queryParameters['category'] ?? '')),
+          ),
+          GoRoute(
+              path: '/packages/:id/book',
+              builder: (_, s) => BookPackageScreen(packageId: int.parse(s.pathParameters['id']!))),
+          GoRoute(path: '/worker/earnings', builder: (_, _) => const EarningsScreen()),
+          GoRoute(path: '/worker/earnings/report', builder: (_, _) => const EarningsReportScreen()),
+          GoRoute(path: '/worker/plans', builder: (_, _) => const PlansScreen()),
+          GoRoute(path: '/complaints', builder: (_, _) => const ComplaintsScreen()),
+          GoRoute(
+            path: '/complaints/new',
+            builder: (_, s) => NewComplaintScreen(bookingId: int.tryParse(s.uri.queryParameters['booking'] ?? '')),
+          ),
         ],
       ),
-      GoRoute(
-        path: '/requests/new',
-        builder: (_, s) => NewRequestScreen(
-          categoryId: int.tryParse(s.uri.queryParameters['category'] ?? ''),
-          workerId: int.tryParse(s.uri.queryParameters['worker'] ?? ''),
-        ),
-      ),
-      GoRoute(path: '/requests/:id', builder: (_, s) => RequestDetailScreen(id: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/workers/:id', builder: (_, s) => WorkerPublicScreen(id: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/jobs/:id', builder: (_, s) => JobDetailScreen(id: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/bookings/:id', builder: (_, s) => BookingDetailScreen(id: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/bookings/:id/chat', builder: (_, s) => ChatScreen(bookingId: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/worker/profile', builder: (_, _) => const WorkerProfileScreen()),
-      GoRoute(path: '/worker/skill-tests', builder: (_, _) => const SkillTestsScreen()),
-      GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
-      GoRoute(path: '/worker/schedule', builder: (_, _) => const ScheduleScreen()),
-      GoRoute(path: '/worker/portfolio', builder: (_, _) => const PortfolioScreen()),
-      GoRoute(path: '/my-workers', builder: (_, _) => const MyWorkersScreen()),
-      GoRoute(path: '/recurring', builder: (_, _) => const RecurringJobsScreen()),
-      GoRoute(path: '/addresses', builder: (_, _) => const AddressesScreen()),
-      GoRoute(path: '/business', builder: (_, _) => const BusinessScreen()),
-      GoRoute(path: '/membership', builder: (_, _) => const MembershipScreen()),
-      GoRoute(path: '/safety/contacts', builder: (_, _) => const EmergencyContactsScreen()),
       GoRoute(path: '/share/:token', builder: (_, s) => SharedJobScreen(token: s.pathParameters['token']!)),
-      GoRoute(
-          path: '/payments/:id/receipt',
-          builder: (_, s) => ReceiptScreen(paymentId: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/worker/level', builder: (_, _) => const LevelScreen()),
-      GoRoute(path: '/worker/packages', builder: (_, _) => const MyPackagesScreen()),
-      GoRoute(path: '/worker/tips', builder: (_, _) => const TipsScreen()),
-      GoRoute(path: '/worker/reviews', builder: (_, _) => const MyReviewsScreen()),
-      GoRoute(
-        path: '/packages',
-        builder: (_, s) => PackagesScreen(categoryId: int.tryParse(s.uri.queryParameters['category'] ?? '')),
-      ),
-      GoRoute(
-          path: '/packages/:id/book',
-          builder: (_, s) => BookPackageScreen(packageId: int.parse(s.pathParameters['id']!))),
-      GoRoute(path: '/worker/earnings', builder: (_, _) => const EarningsScreen()),
-      GoRoute(path: '/worker/earnings/report', builder: (_, _) => const EarningsReportScreen()),
-      GoRoute(path: '/worker/plans', builder: (_, _) => const PlansScreen()),
-      GoRoute(path: '/complaints', builder: (_, _) => const ComplaintsScreen()),
-      GoRoute(
-        path: '/complaints/new',
-        builder: (_, s) => NewComplaintScreen(bookingId: int.tryParse(s.uri.queryParameters['booking'] ?? '')),
-      ),
     ],
   );
 }

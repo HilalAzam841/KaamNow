@@ -109,7 +109,7 @@ class EmptyView extends StatelessWidget {
 
 /// Centers content and caps its width so pages read well on wide browser windows.
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.child, this.maxWidth = 760});
+  const PageBody({super.key, required this.child, this.maxWidth = 900});
   final Widget child;
   final double maxWidth;
   @override

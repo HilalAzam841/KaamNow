@@ -10,7 +10,7 @@ class ChatMessageAdmin(admin.ModelAdmin):
     list_display = ["booking", "sender", "created_at", "is_read"]
     list_filter = ["is_read"]
     search_fields = ["booking__id"]
-    readonly_fields = ["booking", "sender", "body", "is_read", "read_at", "created_at"]
+    readonly_fields = ["booking", "sender", "body", "audio", "audio_seconds", "is_read", "read_at", "created_at"]
 
     def has_add_permission(self, request):
         return False

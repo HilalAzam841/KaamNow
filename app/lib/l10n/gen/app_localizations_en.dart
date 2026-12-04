@@ -3853,4 +3853,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourVoiceNote => 'Your voice note';
+
+  @override
+  String get supportChat => 'Help / support chat';
+
+  @override
+  String get supportChatHint => 'Chat with the KaamNow team';
+
+  @override
+  String get supportChatEmpty => 'How can we help?';
+
+  @override
+  String get supportChatIntro =>
+      'Write to the KaamNow team about a job, a payment or the app. We reply here.';
+
+  @override
+  String get supportChatWaiting =>
+      'Sent. The KaamNow team will reply here soon.';
+
+  @override
+  String get supportChatClosed =>
+      'This chat was closed. Write again if you still need help.';
+
+  @override
+  String get supportTeam => 'KaamNow support';
+
+  @override
+  String get tabAbout => 'About';
+
+  @override
+  String get aboutTitle => 'About KaamNow';
+
+  @override
+  String get aboutTagline => 'Trusted local workers, booked in minutes.';
+
+  @override
+  String get aboutHowItWorks => 'How it works';
+
+  @override
+  String get aboutCustomerStep1 =>
+      'Post the job you need done. Add photos or a voice note.';
+
+  @override
+  String get aboutCustomerStep2 =>
+      'Workers near you send offers. Compare price, rating and arrival time.';
+
+  @override
+  String get aboutCustomerStep3 =>
+      'Accept an offer, chat or call your worker, and pay when the job is done.';
+
+  @override
+  String get aboutWorkerStep1 =>
+      'Switch on as available and see jobs near you.';
+
+  @override
+  String get aboutWorkerStep2 =>
+      'Send an offer with your price and when you can arrive.';
+
+  @override
+  String get aboutWorkerStep3 =>
+      'Do the job well, get paid and grow your rating.';
+
+  @override
+  String get aboutSafetyTitle => 'Safe and private';
+
+  @override
+  String get aboutSafetyBody =>
+      'Workers are checked with their CNIC. Your exact address and phone number are only shared with the worker you book.';
+
+  @override
+  String get aboutHelpTitle => 'Need help?';
+
+  @override
+  String get aboutHelpBody =>
+      'Something went wrong with a booking? Tell us and the KaamNow team will look into it.';
+
+  @override
+  String get aboutReportProblem => 'Report a problem';
+
+  @override
+  String signedInAs(Object role) {
+    return 'Signed in as $role';
+  }
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleWorker => 'Worker';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get myAccount => 'My account';
+
+  @override
+  String get shortcuts => 'Shortcuts';
+
+  @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get recordVoiceMessage => 'Record a voice message';
+
+  @override
+  String get sendVoiceMessage => 'Send voice message';
+
+  @override
+  String get cancelRecording => 'Cancel recording';
 }

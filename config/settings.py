@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "apps.skills",
     "apps.business",
     "apps.membership",
+    "apps.helpchat",
     "apps.scheduling",
 ]
 
@@ -273,6 +274,7 @@ SPECTACULAR_SETTINGS = {
         "JobPartStatusEnum": "apps.parts.models.JobPart.Status",
         "BusinessStatusEnum": "apps.business.models.BusinessAccount.Status",
         "BusinessInvoiceStatusEnum": "apps.business.models.BusinessInvoice.Status",
+        "SupportChatStatusEnum": "apps.helpchat.models.SupportConversation.Status",
     },
 }
 

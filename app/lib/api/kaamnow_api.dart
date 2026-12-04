@@ -343,6 +343,14 @@ class KaamNowApi {
 
   Future<ChatMessage> sendMessage(int bookingId, String body) async =>
       ChatMessage.fromJson(asMap(await client.post('/bookings/$bookingId/messages/', body: {'body': body})));
+  /// A recorded voice message in the booking chat.
+  Future<ChatMessage> sendVoiceMessage(int bookingId, VoiceClip clip) async => ChatMessage.fromJson(asMap(
+      await client.multipart('POST', '/bookings/$bookingId/messages/voice/', fields: {'seconds': '${clip.seconds}'},
+          files: [UploadFile(field: 'audio', filename: clip.filename, bytes: clip.bytes)])));
+
+  /// Changes the account photo shown at the top of the app.
+  Future<User> uploadAvatar(UploadFile file) async =>
+      User.fromJson(asMap(await client.multipart('PATCH', '/auth/me/', files: [file])));
   Future<void> markMessagesRead(int bookingId) => client.post('/bookings/$bookingId/messages/read/');
 
   Future<LiveLocation> location(int bookingId) async =>
@@ -507,6 +515,24 @@ class KaamNowApi {
 
   // ---- Worker ------------------------------------------------------------
   Future<WorkerProfile> myWorkerProfile() async => WorkerProfile.fromJson(asMap(await client.get('/workers/me/')));
+
+  // ---- support chat with KaamNow ----------------------------------------------------
+  /// The user's support chat, or null before their first message.
+  Future<SupportChat?> supportChat() async {
+    final c = asMap(await client.get('/support-chat/'))['conversation'];
+    return c == null ? null : SupportChat.fromJson(asMap(c));
+  }
+
+  /// Newest 100 support messages, returned oldest first.
+  Future<List<SupportMessage>> supportMessages() async {
+    final page = Paged.parse(await client.get('/support-chat/messages/', query: {'page_size': 100}),
+        SupportMessage.fromJson);
+    return page.results.reversed.toList();
+  }
+
+  Future<SupportMessage> sendSupportMessage(String body) async =>
+      SupportMessage.fromJson(asMap(await client.post('/support-chat/messages/', body: {'body': body})));
+  Future<void> markSupportRead() => client.post('/support-chat/read/');
 
   // ---- membership -----------------------------------------------------------------
   Future<List<MembershipPlan>> membershipPlans() async =>

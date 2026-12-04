@@ -7,9 +7,11 @@ import '../../core/booking_socket.dart';
 import '../../core/dialer.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
+import '../../core/voice.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
+import '../widgets/voice_note.dart';
 import '../../l10n/l10n.dart';
 
 /// Booking chat. Live over WebSocket, with REST for history and as a fallback for sending.
@@ -34,9 +36,21 @@ class _ChatScreenState extends State<ChatScreen> {
   /// The other side's number, while the booking is active (null otherwise).
   String? _phone;
 
+  // Voice messages. The recorder is created on first use, so opening the chat never touches the microphone.
+  VoiceRecorder? _rec;
+  VoiceRecorder get _recorder => _rec ??= makeVoiceRecorder();
+  Timer? _voiceTimer;
+  bool _recording = false;
+  int _elapsed = 0;
+  bool _hasText = false;
+
   @override
   void initState() {
     super.initState();
+    _input.addListener(() {
+      final has = _input.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
+    });
     _sub = socket.events.listen(_onEvent);
     socket.connect();
     _loadHistory();
@@ -60,6 +74,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _voiceTimer?.cancel();
+    if (_recording) _rec?.cancel();
+    _rec?.dispose();
     _sub?.cancel();
     socket.close();
     super.dispose();
@@ -124,6 +141,123 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  Future<void> _startVoice() async {
+    bool ok;
+    try {
+      ok = await _recorder.start();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    if (!ok) return showInfo(context, context.t.microphoneNeeded);
+    setState(() {
+      _recording = true;
+      _elapsed = 0;
+    });
+    _voiceTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _elapsed++);
+      if (_elapsed >= maxVoiceSeconds) _sendVoice();
+    });
+  }
+
+  Future<void> _cancelVoice() async {
+    _voiceTimer?.cancel();
+    setState(() => _recording = false);
+    try {
+      await _recorder.cancel();
+    } catch (_) {}
+  }
+
+  Future<void> _sendVoice() async {
+    _voiceTimer?.cancel();
+    if (!_recording) return;
+    setState(() {
+      _recording = false;
+      _sending = true;
+    });
+    VoiceClip? clip;
+    try {
+      clip = await _recorder.stop(_elapsed);
+    } catch (_) {
+      clip = null;
+    }
+    if (!mounted) return;
+    if (clip == null) {
+      setState(() => _sending = false);
+      return showInfo(context, context.t.recordingFailed);
+    }
+    final recorded = clip;
+    final m = await runAction(context, () => session.api.sendVoiceMessage(widget.bookingId, recorded));
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      if (m != null && !_messages.any((x) => x.id == m.id)) _messages.add(m);
+    });
+    _toBottom();
+  }
+
+  Widget _composer(ThemeData theme) {
+    if (_recording) {
+      return Row(key: const Key('chat-recording'), children: [
+        IconButton(
+          key: const Key('chat-voice-cancel'),
+          tooltip: context.t.cancelRecording,
+          icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+          onPressed: _cancelVoice,
+        ),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(children: [
+              Icon(Icons.fiber_manual_record, color: theme.colorScheme.error, size: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text(context.t.recordingVoice(voiceLength(_elapsed)))),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton.filled(
+          key: const Key('chat-voice-send'),
+          tooltip: context.t.sendVoiceMessage,
+          onPressed: _sendVoice,
+          icon: const Icon(Icons.send),
+        ),
+      ]);
+    }
+    return Row(children: [
+      Expanded(
+        child: TextField(
+          key: const Key('chat-input'),
+          controller: _input,
+          minLines: 1,
+          maxLines: 4,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _send(),
+          decoration: InputDecoration(hintText: context.t.typeMessage, isDense: true),
+        ),
+      ),
+      const SizedBox(width: 8),
+      if (_hasText)
+        IconButton.filled(
+          key: const Key('chat-send'),
+          onPressed: _sending ? null : _send,
+          icon: const Icon(Icons.send),
+        )
+      else
+        IconButton.filled(
+          key: const Key('chat-mic'),
+          tooltip: context.t.recordVoiceMessage,
+          onPressed: _sending ? null : _startVoice,
+          icon: const Icon(Icons.mic),
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -167,7 +301,15 @@ class _ChatScreenState extends State<ChatScreen> {
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                    Text(m.body),
+                                    if (m.voice != null)
+                                      VoiceNotePlayer(
+                                        compact: true,
+                                        seconds: m.voice!.seconds,
+                                        contentType: m.voice!.contentType,
+                                        load: () => session.api.voiceNoteBytes(m.voice!),
+                                      )
+                                    else
+                                      Text(m.body),
                                     Text(when(m.createdAt), style: theme.textTheme.labelSmall),
                                   ]),
                                 ),
@@ -178,25 +320,7 @@ class _ChatScreenState extends State<ChatScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Row(children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('chat-input'),
-                    controller: _input,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: context.t.typeMessage, isDense: true),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  key: const Key('chat-send'),
-                  onPressed: _sending ? null : _send,
-                  icon: const Icon(Icons.send),
-                ),
-              ]),
+              child: _composer(theme),
             ),
           ),
         ]),

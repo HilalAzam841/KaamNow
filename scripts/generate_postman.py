@@ -388,6 +388,11 @@ folders = [
         req("Send chat message", "POST", "/bookings/{{booking_id}}/messages/", {"body": "Please bring a ladder"}),
         req("Chat history", "GET", "/bookings/{{booking_id}}/messages/"),
         req("Mark messages read", "POST", "/bookings/{{booking_id}}/messages/read/", token="worker_access"),
+        req("Send a voice message (up to 2 minutes)", "POST", "/bookings/{{booking_id}}/messages/voice/",
+            form=[{"key": "audio", "type": "file", "src": ""}, {"key": "seconds", "value": "8", "type": "text"}],
+            tests=[save("chat_message_id", ".id")]),
+        req("Play a voice message", "GET", "/bookings/{{booking_id}}/messages/{{chat_message_id}}/voice/",
+            token="worker_access"),
         req("Worker shares location", "POST", "/bookings/{{booking_id}}/location/",
             {"latitude": "31.520000", "longitude": "74.344000", "speed_kmh": "25"}, token="worker_access"),
         req("Customer gets live location + ETA", "GET", "/bookings/{{booking_id}}/location/"),
@@ -488,6 +493,21 @@ folders = [
         req("Admin: activate a membership paid at the office", "POST",
             "/admin/memberships/{{membership_id}}/activate/", token="admin_access"),
     ]),
+    ("15. Support chat with KaamNow", [
+        req("Write to KaamNow support", "POST", "/support-chat/messages/", {"body": "My worker did not come"}),
+        req("My support chat", "GET", "/support-chat/"),
+        req("My support messages", "GET", "/support-chat/messages/"),
+        req("Admin: chats waiting for an answer", "GET", "/admin/support-chats/?status=waiting", token="admin_access",
+            tests=["pm.collectionVariables.set('support_chat_id', pm.response.json().data.results[0].id);"]),
+        req("Admin: how many are waiting", "GET", "/admin/support-chats/counts/", token="admin_access"),
+        req("Admin: open a chat (with recent jobs)", "GET", "/admin/support-chats/{{support_chat_id}}/",
+            token="admin_access"),
+        req("Admin: chat messages", "GET", "/admin/support-chats/{{support_chat_id}}/messages/", token="admin_access"),
+        req("Admin: reply", "POST", "/admin/support-chats/{{support_chat_id}}/reply/",
+            {"body": "Sorry about that. We are calling the worker now."}, token="admin_access"),
+        req("Mark replies read", "POST", "/support-chat/read/"),
+        req("Admin: close the chat", "POST", "/admin/support-chats/{{support_chat_id}}/close/", token="admin_access"),
+    ]),
 ]
 
 collection = {
@@ -502,7 +522,8 @@ collection = {
             "customer_access", "customer_refresh", "worker_access", "admin_access", "worker_id", "request_id",
             "offer_id", "booking_id", "recurring_id", "share_url", "photo_id", "otp", "payment_id", "time_off_id", "direct_request_id",
             "package_id", "package_booking_id", "cancellation_fee_id", "tip_id", "review_id", "review_photo_id",
-            "business_id", "business_address_id", "business_invoice_id", "membership_id",
+            "business_id", "business_address_id", "business_invoice_id", "membership_id", "support_chat_id",
+            "chat_message_id",
         )
     ],
     "item": [{"name": name, "item": items} for name, items in folders],

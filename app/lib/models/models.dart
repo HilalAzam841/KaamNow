@@ -506,13 +506,15 @@ class Booking {
 }
 
 class ChatMessage {
-  ChatMessage({required this.id, required this.body, required this.isMine, this.isRead = false, this.createdAt});
+  ChatMessage(
+      {required this.id, required this.body, required this.isMine, this.isRead = false, this.createdAt, this.voice});
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
       id: parseInt(j['id']),
       body: str(j['body']),
       isMine: j['is_mine'] == true,
       isRead: j['is_read'] == true,
-      createdAt: parseDate(j['created_at']));
+      createdAt: parseDate(j['created_at']),
+      voice: j['voice'] is Map ? VoiceNoteInfo.fromJson(asMap(j['voice'])) : null);
 
   /// WebSocket events do not know the viewer, so they carry `sender`; work out is_mine ourselves.
   factory ChatMessage.fromEvent(Map<String, dynamic> j, int myUserId) =>
@@ -523,6 +525,9 @@ class ChatMessage {
   final bool isMine;
   final bool isRead;
   final DateTime? createdAt;
+
+  /// Set for a voice message (then [body] is empty).
+  final VoiceNoteInfo? voice;
 }
 
 class LocationPoint {
@@ -2145,4 +2150,43 @@ class MyMembership {
   /// What it has saved on paid jobs so far.
   final String saved;
   final List<Membership> history;
+}
+
+// ---- support chat (Stage 40) ------------------------------------------------------
+/// One message in a support chat with the KaamNow team.
+class SupportMessage {
+  SupportMessage({required this.id, required this.body, this.fromStaff = false, this.senderName = '', this.createdAt});
+  factory SupportMessage.fromJson(Map<String, dynamic> j) => SupportMessage(
+        id: parseInt(j['id']),
+        body: str(j['body']),
+        fromStaff: j['from_staff'] == true,
+        senderName: str(j['sender_name']),
+        createdAt: parseDate(j['created_at']),
+      );
+  final int id;
+  final String body;
+
+  /// Written by the KaamNow team (not by the customer or worker).
+  final bool fromStaff;
+  final String senderName;
+  final DateTime? createdAt;
+}
+
+/// The user's support chat: `waiting` (for KaamNow), `open` (answered) or `closed`.
+class SupportChat {
+  SupportChat({required this.id, required this.status, this.unread = 0, this.lastMessageAt});
+  factory SupportChat.fromJson(Map<String, dynamic> j) => SupportChat(
+        id: parseInt(j['id']),
+        status: str(j['status']),
+        unread: parseInt(j['user_unread']),
+        lastMessageAt: parseDate(j['last_message_at']),
+      );
+  final int id;
+  final String status;
+
+  /// Replies from KaamNow the user has not read yet.
+  final int unread;
+  final DateTime? lastMessageAt;
+  bool get isClosed => status == 'closed';
+  bool get isWaiting => status == 'waiting';
 }

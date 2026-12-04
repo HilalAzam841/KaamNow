@@ -274,6 +274,26 @@ class AdminApi {
   Future<AdminComplaint> updateComplaint(int id, String status, String resolution) async => AdminComplaint.fromJson(
       asMap(await client.post('/admin/complaints/$id/status/', body: {'status': status, 'resolution': resolution})));
 
+  // ---- support chat ------------------------------------------------------
+  Future<Paged<AdminSupportChat>> supportChats({String? status, int page = 1}) async => Paged.parse(
+      await client.get('/admin/support-chats/', query: {'status': status, 'page': page}), AdminSupportChat.fromJson);
+  Future<int> supportWaitingCount() async =>
+      parseInt(asMap(await client.get('/admin/support-chats/counts/'))['waiting']);
+  Future<AdminSupportChat> supportChat(int id) async =>
+      AdminSupportChat.fromJson(asMap(await client.get('/admin/support-chats/$id/')));
+
+  /// Newest 100 messages, returned oldest first. Opening them marks the user's messages read.
+  Future<List<SupportMessage>> supportChatMessages(int id) async {
+    final page = Paged.parse(await client.get('/admin/support-chats/$id/messages/', query: {'page_size': 100}),
+        SupportMessage.fromJson);
+    return page.results.reversed.toList();
+  }
+
+  Future<SupportMessage> replySupportChat(int id, String body) async =>
+      SupportMessage.fromJson(asMap(await client.post('/admin/support-chats/$id/reply/', body: {'body': body})));
+  Future<AdminSupportChat> closeSupportChat(int id) async =>
+      AdminSupportChat.fromJson(asMap(await client.post('/admin/support-chats/$id/close/')));
+
   Future<Paged<AuditEntry>> auditLog({String? action, int page = 1}) async =>
       Paged.parse(await client.get('/admin/audit-logs/', query: {'action': action, 'page': page}), AuditEntry.fromJson);
 }

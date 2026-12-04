@@ -6577,6 +6577,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your voice note'**
   String get yourVoiceNote;
+
+  /// No description provided for @supportChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Help / support chat'**
+  String get supportChat;
+
+  /// No description provided for @supportChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with the KaamNow team'**
+  String get supportChatHint;
+
+  /// No description provided for @supportChatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supportChatEmpty;
+
+  /// No description provided for @supportChatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the KaamNow team about a job, a payment or the app. We reply here.'**
+  String get supportChatIntro;
+
+  /// No description provided for @supportChatWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. The KaamNow team will reply here soon.'**
+  String get supportChatWaiting;
+
+  /// No description provided for @supportChatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat was closed. Write again if you still need help.'**
+  String get supportChatClosed;
+
+  /// No description provided for @supportTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow support'**
+  String get supportTeam;
+
+  /// No description provided for @tabAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get tabAbout;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About KaamNow'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted local workers, booked in minutes.'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get aboutHowItWorks;
+
+  /// No description provided for @aboutCustomerStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Post the job you need done. Add photos or a voice note.'**
+  String get aboutCustomerStep1;
+
+  /// No description provided for @aboutCustomerStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers near you send offers. Compare price, rating and arrival time.'**
+  String get aboutCustomerStep2;
+
+  /// No description provided for @aboutCustomerStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept an offer, chat or call your worker, and pay when the job is done.'**
+  String get aboutCustomerStep3;
+
+  /// No description provided for @aboutWorkerStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch on as available and see jobs near you.'**
+  String get aboutWorkerStep1;
+
+  /// No description provided for @aboutWorkerStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an offer with your price and when you can arrive.'**
+  String get aboutWorkerStep2;
+
+  /// No description provided for @aboutWorkerStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the job well, get paid and grow your rating.'**
+  String get aboutWorkerStep3;
+
+  /// No description provided for @aboutSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe and private'**
+  String get aboutSafetyTitle;
+
+  /// No description provided for @aboutSafetyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers are checked with their CNIC. Your exact address and phone number are only shared with the worker you book.'**
+  String get aboutSafetyBody;
+
+  /// No description provided for @aboutHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get aboutHelpTitle;
+
+  /// No description provided for @aboutHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with a booking? Tell us and the KaamNow team will look into it.'**
+  String get aboutHelpBody;
+
+  /// No description provided for @aboutReportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get aboutReportProblem;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {role}'**
+  String signedInAs(Object role);
+
+  /// No description provided for @roleCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get roleCustomer;
+
+  /// No description provided for @roleWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker'**
+  String get roleWorker;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get myAccount;
+
+  /// No description provided for @shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get shortcuts;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessage;
+
+  /// No description provided for @recordVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get recordVoiceMessage;
+
+  /// No description provided for @sendVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice message'**
+  String get sendVoiceMessage;
+
+  /// No description provided for @cancelRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel recording'**
+  String get cancelRecording;
 }
 
 class _AppLocalizationsDelegate

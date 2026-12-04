@@ -34,6 +34,17 @@ class UserSerializer(serializers.ModelSerializer):
         profile = getattr(obj, "worker_profile", None)
         return profile.pk if profile else None
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # A worker without an account photo shows their worker profile picture in the app's header.
+        if not data.get("avatar"):
+            profile = getattr(instance, "worker_profile", None)
+            picture = getattr(profile, "profile_picture", None) if profile else None
+            if picture:
+                request = self.context.get("request")
+                data["avatar"] = request.build_absolute_uri(picture.url) if request else picture.url
+        return data
+
     def validate_email(self, value):
         if not value:
             return None
