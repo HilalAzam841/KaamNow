@@ -160,7 +160,10 @@ GoRouter buildRouter(Session session) {
           GoRoute(path: '/requests/:id', builder: (_, s) => RequestDetailScreen(id: int.parse(s.pathParameters['id']!))),
           GoRoute(path: '/workers/:id', builder: (_, s) => WorkerPublicScreen(id: int.parse(s.pathParameters['id']!))),
           GoRoute(path: '/jobs/:id', builder: (_, s) => JobDetailScreen(id: int.parse(s.pathParameters['id']!))),
-          GoRoute(path: '/bookings/:id', builder: (_, s) => BookingDetailScreen(id: int.parse(s.pathParameters['id']!))),
+          GoRoute(
+              path: '/bookings/:id',
+              builder: (_, s) => BookingDetailScreen(
+                  id: int.parse(s.pathParameters['id']!), askRating: s.uri.queryParameters['rate'] == '1')),
           GoRoute(path: '/bookings/:id/chat', builder: (_, s) => ChatScreen(bookingId: int.parse(s.pathParameters['id']!))),
           GoRoute(path: '/worker/profile', builder: (_, _) => const WorkerProfileScreen()),
           GoRoute(path: '/worker/skill-tests', builder: (_, _) => const SkillTestsScreen()),

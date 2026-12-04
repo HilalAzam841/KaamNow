@@ -510,12 +510,22 @@ def complete_booking_with_otp(booking, worker_user, otp):
 
 @transaction.atomic
 def confirm_completion_by_customer(booking, customer_user):
-    """Customer confirms completion in-app (they are the party the OTP protects)."""
+    """Customer confirms completion in-app (they are the party the OTP protects).
+
+    Allowed from any active status, not only "Work started": workers often skip the "On my way" /
+    "Arrived" / "Start work" taps, and the customer must still be able to close a job that is done.
+    Missing step times are filled in so reports and the timeline stay consistent."""
     booking = Booking.objects.select_for_update().select_related("worker__user", "customer").get(pk=booking.pk)
     if booking.customer_id != customer_user.pk:
         raise BusinessRuleError(_("Only the customer can confirm completion."), status_code=403)
-    if booking.status != Booking.Status.IN_PROGRESS:
-        raise BusinessRuleError(_("Booking is not in progress."), status_code=http_status.HTTP_409_CONFLICT)
+    if booking.status not in Booking.ACTIVE_STATUSES:
+        raise BusinessRuleError(_("This booking is already closed."), status_code=http_status.HTTP_409_CONFLICT)
+    now = timezone.now()
+    filled = [field for field in ("on_the_way_at", "arrived_at", "started_at") if getattr(booking, field) is None]
+    for field in filled:
+        setattr(booking, field, now)
+    if filled:
+        booking.save(update_fields=[*filled, "updated_at"])
     return _finalize_completion(booking, customer_user, "customer_confirmation")
 
 

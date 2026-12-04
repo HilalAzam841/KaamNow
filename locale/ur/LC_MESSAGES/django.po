@@ -1188,6 +1188,9 @@ msgstr "تکمیل کوڈ صرف متعلقہ کاریگر درج کر سکتا 
 msgid "Booking is not in progress."
 msgstr "بکنگ پر کام جاری نہیں۔"
 
+msgid "This booking is already closed."
+msgstr "یہ بکنگ پہلے ہی بند ہو چکی ہے۔"
+
 #: apps/jobs/services.py
 msgid "No completion code has been issued. Ask the customer to generate one."
 msgstr "ابھی کوئی تکمیل کوڈ جاری نہیں ہوا۔ گاہک سے کوڈ بنانے کو کہیں۔"

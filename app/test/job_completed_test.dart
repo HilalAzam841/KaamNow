@@ -1,10 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:kaamnow/core/locale_controller.dart';
+import 'package:kaamnow/l10n/l10n.dart';
 import 'package:kaamnow/models/models.dart';
 import 'package:kaamnow/ui/bookings/booking_detail_screen.dart';
+import 'package:kaamnow/ui/bookings/bookings_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'admin_test.dart' show paged;
 import 'favourites_test.dart' show tall;
@@ -117,5 +122,75 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.backend.callsTo('POST /bookings/21/finished/'), hasLength(2));
     expect(find.text('Reminder sent.'), findsOneWidget);
+  });
+
+  for (final step in ['confirmed', 'on_the_way', 'arrived']) {
+    testWidgets('the customer can tap Job completed before the worker starts work ($step)', (tester) async {
+      tall(tester);
+      await pumpScreen(tester, const BookingDetailScreen(id: 21), setup: (h) {
+        common(h, () => bookingJson(status: step));
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('confirm-complete')), findsOneWidget);
+      expect(find.byKey(const Key('not-finished')), findsNothing);
+    });
+  }
+
+  testWidgets('opened after completing from the list, the booking asks for the rating', (tester) async {
+    tall(tester);
+    await pumpScreen(tester, const BookingDetailScreen(id: 21, askRating: true), setup: (h) {
+      common(h, () => bookingJson(status: 'completed'));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('submit-review')), findsOneWidget, reason: 'rating dialog opened by itself');
+  });
+
+  Future<(Harness, List<String>)> pumpBookings(WidgetTester tester, {String role = 'customer'}) async {
+    final h = Harness(access: 'A', refresh: 'R');
+    var status = 'on_the_way';
+    h.backend.on('GET /bookings/', (_) => ok(paged([bookingJson(status: status)])));
+    h.backend.on('POST /bookings/21/complete/', (_) {
+      status = 'completed';
+      return ok(bookingJson(status: 'completed'));
+    });
+    h.backend.on('GET /app/config/', (_) => ok(configJson()));
+    h.backend.on('GET /auth/me/', (_) => ok(userJson(role: role)));
+    await h.session.restore();
+    final opened = <String>[];
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => const BookingsScreen()),
+      GoRoute(path: '/bookings/:id', builder: (_, s) {
+        opened.add(s.uri.toString());
+        return const Scaffold(body: Text('detail'));
+      }),
+    ]);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: h.session),
+        ChangeNotifierProvider(create: (_) => LocaleController()),
+      ],
+      child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, routerConfig: router),
+    ));
+    await tester.pumpAndSettle();
+    return (h, opened);
+  }
+
+  testWidgets('Bookings tab: the customer taps Job completed on the card and is asked to rate', (tester) async {
+    tall(tester);
+    final (h, opened) = await pumpBookings(tester);
+    expect(find.byKey(const Key('list-complete-21')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('list-complete-21')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete').last);
+    await tester.pumpAndSettle();
+    expect(jsonDecode(h.backend.callsTo('POST /bookings/21/complete/').single.body), {'confirm': true});
+    expect(opened, ['/bookings/21?rate=1']);
+  });
+
+  testWidgets('Bookings tab: no Job completed button for the worker', (tester) async {
+    tall(tester);
+    await pumpBookings(tester, role: 'worker');
+    expect(find.byKey(const Key('booking-21')), findsOneWidget);
+    expect(find.byKey(const Key('list-complete-21')), findsNothing);
   });
 }
