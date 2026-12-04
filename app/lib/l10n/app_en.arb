@@ -2353,5 +2353,16 @@
   "voiceMessage": "Voice message",
   "recordVoiceMessage": "Record a voice message",
   "sendVoiceMessage": "Send voice message",
-  "cancelRecording": "Cancel recording"
+  "cancelRecording": "Cancel recording",
+  "howWasService": "How was {name}'s service?",
+  "@howWasService": {"placeholders": {"name": {}}},
+  "rateServiceHint": "Your stars and review help other customers choose a good worker.",
+  "reviewCommentLabel": "Write a review (optional)",
+  "reviewCommentHint": "Was the work good? On time? Polite?",
+  "ratingWord1": "Very bad",
+  "ratingWord2": "Bad",
+  "ratingWord3": "OK",
+  "ratingWord4": "Good",
+  "ratingWord5": "Excellent",
+  "youReviewedThis": "You reviewed this job. Thank you!"
 }

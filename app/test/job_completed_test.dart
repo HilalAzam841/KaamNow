@@ -193,4 +193,54 @@ void main() {
     expect(find.byKey(const Key('booking-21')), findsOneWidget);
     expect(find.byKey(const Key('list-complete-21')), findsNothing);
   });
+
+  testWidgets('a finished booking asks how the service was, with a word for each star', (tester) async {
+    tall(tester);
+    var reviewed = false;
+    final h = await pumpScreen(tester, const BookingDetailScreen(id: 21), setup: (h) {
+      common(h, () => {...bookingJson(status: 'completed'), 'has_review': reviewed});
+      h.backend.on('POST /reviews/', (_) {
+        reviewed = true;
+        return ok({'id': 5, 'rating': 4, 'comment': 'On time and neat'});
+      });
+    });
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('review-card')), findsOneWidget);
+    expect(find.textContaining('service?'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('leave-review')));
+    await tester.tap(find.byKey(const Key('leave-review')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('service?')), findsOneWidget);
+    expect(find.text('Excellent'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('star-4')));
+    await tester.pump();
+    expect(find.text('Good'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('review-comment')), 'On time and neat');
+    await tester.tap(find.byKey(const Key('submit-review')));
+    await tester.pumpAndSettle();
+    final body = jsonDecode(h.backend.callsTo('POST /reviews/').single.body) as Map;
+    expect(body['rating'], 4);
+    expect(body['comment'], 'On time and neat');
+    expect(find.byKey(const Key('review-card')), findsNothing);
+    expect(find.byKey(const Key('reviewed')), findsOneWidget);
+  });
+
+  testWidgets('Completed list: a Rate button on bookings without a review', (tester) async {
+    tall(tester);
+    final (h, opened) = await pumpBookings(tester);
+    h.backend.on('GET /bookings/', (req) => ok(paged([
+          if (req.url.queryParameters['status'] == 'completed') ...[
+            {...bookingJson(id: 21, status: 'completed'), 'has_review': false},
+            {...bookingJson(id: 22, status: 'completed'), 'has_review': true},
+          ],
+        ])));
+    await tester.tap(find.text('Completed'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('list-review-21')), findsOneWidget);
+    expect(find.byKey(const Key('list-review-22')), findsNothing);
+    await tester.tap(find.byKey(const Key('list-review-21')));
+    await tester.pumpAndSettle();
+    expect(opened, ['/bookings/21?rate=1']);
+  });
 }

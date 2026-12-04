@@ -1111,5 +1111,15 @@
   "voiceMessage": "آواز کا پیغام",
   "recordVoiceMessage": "آواز کا پیغام ریکارڈ کریں",
   "sendVoiceMessage": "آواز کا پیغام بھیجیں",
-  "cancelRecording": "ریکارڈنگ منسوخ کریں"
+  "cancelRecording": "ریکارڈنگ منسوخ کریں",
+  "howWasService": "{name} کی سروس کیسی رہی؟",
+  "rateServiceHint": "آپ کے ستارے اور ریویو دوسرے صارفین کو اچھا کاریگر چننے میں مدد دیتے ہیں۔",
+  "reviewCommentLabel": "ریویو لکھیں (اختیاری)",
+  "reviewCommentHint": "کام اچھا تھا؟ وقت پر آئے؟ رویہ اچھا تھا؟",
+  "ratingWord1": "بہت برا",
+  "ratingWord2": "برا",
+  "ratingWord3": "ٹھیک",
+  "ratingWord4": "اچھا",
+  "ratingWord5": "بہترین",
+  "youReviewedThis": "آپ نے اس کام کا ریویو دے دیا۔ شکریہ!"
 }
