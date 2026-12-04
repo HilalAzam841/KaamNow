@@ -2359,5 +2359,16 @@
   "approvalStepTest": "Pass the skills test",
   "approvalStepAdmin": "Approval by a KaamNow admin",
   "jobsAfterApproval": "You can see and accept jobs once an admin approves your account.",
-  "checkAgain": "Check again"
+  "checkAgain": "Check again",
+  "howWasService": "How was {name}'s service?",
+  "@howWasService": {"placeholders": {"name": {}}},
+  "rateServiceHint": "Your stars and review help other customers choose a good worker.",
+  "reviewCommentLabel": "Write a review (optional)",
+  "reviewCommentHint": "Was the work good? On time? Polite?",
+  "ratingWord1": "Very bad",
+  "ratingWord2": "Bad",
+  "ratingWord3": "OK",
+  "ratingWord4": "Good",
+  "ratingWord5": "Excellent",
+  "youReviewedThis": "You reviewed this job. Thank you!"
 }

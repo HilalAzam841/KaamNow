@@ -3987,4 +3987,37 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get checkAgain => 'دوبارہ دیکھیں';
+
+  @override
+  String howWasService(Object name) {
+    return '$name کی سروس کیسی رہی؟';
+  }
+
+  @override
+  String get rateServiceHint =>
+      'آپ کے ستارے اور ریویو دوسرے صارفین کو اچھا کاریگر چننے میں مدد دیتے ہیں۔';
+
+  @override
+  String get reviewCommentLabel => 'ریویو لکھیں (اختیاری)';
+
+  @override
+  String get reviewCommentHint => 'کام اچھا تھا؟ وقت پر آئے؟ رویہ اچھا تھا؟';
+
+  @override
+  String get ratingWord1 => 'بہت برا';
+
+  @override
+  String get ratingWord2 => 'برا';
+
+  @override
+  String get ratingWord3 => 'ٹھیک';
+
+  @override
+  String get ratingWord4 => 'اچھا';
+
+  @override
+  String get ratingWord5 => 'بہترین';
+
+  @override
+  String get youReviewedThis => 'آپ نے اس کام کا ریویو دے دیا۔ شکریہ!';
 }
