@@ -63,6 +63,33 @@ class TestCustomer:
         body = data(client_for(customer).post(f"{URL}{working.pk}/complete/", {"confirm": True}))
         assert body["status"] == "completed"
 
+    @pytest.mark.parametrize("step", [Booking.Status.CONFIRMED, Booking.Status.ON_THE_WAY, Booking.Status.ARRIVED])
+    def test_customer_can_complete_before_the_worker_taps_start(self, customer, worker, make_booking, step):
+        """Workers often skip the in-app steps; the customer must still be able to close a done job."""
+        booking = make_booking(customer, worker)
+        if step != Booking.Status.CONFIRMED:
+            booking = advance_to(booking, step)
+        assert booking.status == step
+        body = data(client_for(customer).post(f"{URL}{booking.pk}/complete/", {"confirm": True}))
+        assert body["status"] == "completed" and body["completed_via"] == "customer_confirmation"
+        booking.refresh_from_db()
+        assert booking.on_the_way_at and booking.arrived_at and booking.started_at and booking.completed_at
+        assert hasattr(booking, "commission")
+        worker.refresh_from_db()
+        assert worker.completed_jobs_count == 1
+
+    def test_customer_cannot_complete_a_cancelled_booking(self, customer, worker, make_booking):
+        booking = make_booking(customer, worker)
+        Booking.objects.filter(pk=booking.pk).update(status=Booking.Status.CANCELLED)
+        assert client_for(customer).post(f"{URL}{booking.pk}/complete/", {"confirm": True}).status_code == 409
+
+    def test_completed_job_can_be_rated(self, customer, worker, make_booking):
+        booking = make_booking(customer, worker)
+        c = client_for(customer)
+        c.post(f"{URL}{booking.pk}/complete/", {"confirm": True})
+        resp = c.post("/api/v1/reviews/", {"booking": booking.pk, "rating": 5, "comment": "Great work"})
+        assert resp.status_code == 201, resp.content
+
     def test_not_finished_yet_tells_the_worker(self, customer, worker, working):
         client_for(worker.user).post(f"{URL}{working.pk}/finished/")
         c = client_for(customer)

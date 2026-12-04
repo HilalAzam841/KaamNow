@@ -31,8 +31,12 @@ import '../../l10n/l10n.dart';
 
 /// One booking, for either side: status, contact, live tracking, completion, payment, review.
 class BookingDetailScreen extends StatefulWidget {
-  const BookingDetailScreen({super.key, required this.id, this.photoPicker = pickPortfolioPhoto});
+  const BookingDetailScreen({super.key, required this.id, this.photoPicker = pickPortfolioPhoto, this.askRating = false});
   final int id;
+
+  /// Opened right after the customer tapped "Job completed" in the bookings list: ask for the
+  /// rating once the booking has loaded.
+  final bool askRating;
 
   /// Picks a photo for a review. Replaced in tests.
   final PhotoPicker photoPicker;
@@ -58,6 +62,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   String? _shareError;
 
   bool get _isWorker => session.user?.isWorker == true;
+  bool _ratingAsked = false;
 
   @override
   void initState() {
@@ -100,6 +105,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         _error = null;
       });
       if (!b.isActive) _stopSharing();
+      if (widget.askRating && !_ratingAsked && !_isWorker && b.isCompleted && !b.hasReview) {
+        _ratingAsked = true;
+        await _review();
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -178,7 +187,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     if (b == null || !mounted) return;
     await _load();
     // Ask for the rating straight away, while the job is fresh. Skipping keeps the "Rate" button.
-    if (mounted && !b.hasReview) await _review();
+    if (mounted && !b.hasReview && !_ratingAsked) {
+      _ratingAsked = true;
+      await _review();
+    }
   }
 
   Future<void> _markFinished(Booking b) async {
@@ -624,7 +636,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           ));
         }
       }
-    } else if (b.status == 'in_progress') {
+    } else if (b.isActive) {
+      // The customer can close the job at any active step: workers often skip the
+      // "On my way" / "Arrived" / "Start work" taps.
       buttons.add(Column(
         key: const Key('customer-done-hint'),
         crossAxisAlignment: CrossAxisAlignment.start,
