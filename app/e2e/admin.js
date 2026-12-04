@@ -19,10 +19,10 @@ async function seeAnywhere(page, t, timeout = 15000) {
     await L.type(page, 'Phone number', ADMIN_PHONE);
     await L.type(page, 'Password', ADMIN_PASS);
     await L.tap(page, 'button', 'Log in', { exact: true, wait: 3000 });
-    await L.see(page, 'Workers waiting for verification');
+    await L.see(page, 'Workers waiting for approval');
     await L.shot(page, 'admin-01-overview');
 
-    await L.tap(page, 'tab', 'Verification', { exact: true, wait: 2000 });
+    await L.tap(page, 'tab', 'Worker approvals', { exact: true, wait: 2000 });
     await L.shot(page, 'admin-02-queue');
     const pending = page.getByRole('button', { name: /CNIC/ }).first();
     if (await pending.count()) {

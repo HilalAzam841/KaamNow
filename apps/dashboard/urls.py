@@ -49,6 +49,7 @@ router.register("settlements", views.AdminSettlementViewSet, basename="admin-set
 
 urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="admin-dashboard"),
+    path("workers/", views.AdminWorkersView.as_view(), name="admin-workers"),
     path("workers/pending/", views.PendingWorkersView.as_view(), name="admin-workers-pending"),
     path("workers/<int:pk>/", views.AdminWorkerDetailView.as_view(), name="admin-worker-detail"),
     path("workers/<int:pk>/verify/", views.VerifyWorkerView.as_view(), name="admin-worker-verify"),

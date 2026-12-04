@@ -11,6 +11,7 @@ from django.utils import timezone as _tz
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -117,14 +118,35 @@ class DashboardView(AdminAPIView):
 
 @extend_schema(tags=["admin"])
 class PendingWorkersView(generics.ListAPIView):
+    """Workers waiting for an admin to approve them, oldest first."""
+
     permission_classes = [IsPlatformAdmin]
     serializer_class = AdminWorkerSerializer
+    search_fields = ["user__full_name", "user__phone", "cnic_number"]
 
     def get_queryset(self):
         return (
             WorkerProfile.objects.filter(verification_status=WorkerProfile.VerificationStatus.PENDING)
             .select_related("user").prefetch_related("documents", "services__category").order_by("created_at")
         )
+
+
+@extend_schema(tags=["admin"], parameters=[
+    OpenApiParameter("status", str, enum=["pending", "verified", "rejected"],
+                     description="Waiting for approval (default), approved or rejected."),
+])
+class AdminWorkersView(PendingWorkersView):
+    """Every worker by approval status, so an admin can also undo a decision."""
+
+    def get_queryset(self):
+        wanted = self.request.query_params.get("status") or WorkerProfile.VerificationStatus.PENDING
+        if wanted not in WorkerProfile.VerificationStatus.values:
+            raise ValidationError({"status": "Use pending, verified or rejected."})
+        qs = WorkerProfile.objects.filter(verification_status=wanted).select_related("user").prefetch_related(
+            "documents", "services__category")
+        # Waiting: oldest first, so nobody is forgotten. Decided: the latest decision first.
+        return qs.order_by("created_at") if wanted == WorkerProfile.VerificationStatus.PENDING else qs.order_by(
+            "-updated_at")
 
 
 @extend_schema(tags=["admin"])

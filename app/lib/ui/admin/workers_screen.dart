@@ -15,23 +15,36 @@ import 'admin_shell.dart';
 
 const docLabels = {'cnic_front': 'CNIC front', 'cnic_back': 'CNIC back', 'certificate': 'Certificate', 'other': 'Other'};
 
-/// Workers waiting for verification, oldest first.
+/// Worker approvals. New workers cannot go online, see jobs or send offers until an admin approves
+/// them here. Waiting workers come first (oldest first); approved and rejected ones can be changed too.
 class AdminWorkersScreen extends StatefulWidget {
   const AdminWorkersScreen({super.key});
   @override
   State<AdminWorkersScreen> createState() => _AdminWorkersScreenState();
 }
 
+const _statusTabs = [('pending', 'Waiting'), ('verified', 'Approved'), ('rejected', 'Rejected')];
+
 class _AdminWorkersScreenState extends State<AdminWorkersScreen> {
   final _list = GlobalKey<PagedListState<AdminWorker>>();
   String _search = '';
+  String _status = 'pending';
 
   @override
   Widget build(BuildContext context) {
     final api = adminApi(context);
     return AdminPage(
-      title: 'Worker verification',
+      title: 'Worker approvals',
       body: Column(children: [
+        FilterChips(
+          key: const Key('worker-status'),
+          options: _statusTabs,
+          selected: _status,
+          onSelected: (v) {
+            setState(() => _status = v ?? 'pending');
+            _list.currentState?.reload();
+          },
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: TextField(
@@ -45,21 +58,29 @@ class _AdminWorkersScreenState extends State<AdminWorkersScreen> {
         Expanded(
           child: PagedList<AdminWorker>(
             key: _list,
-            empty: 'No workers waiting for verification',
-            load: (page) => api.pendingWorkers(search: _search, page: page),
+            empty: switch (_status) {
+              'verified' => 'No approved workers',
+              'rejected' => 'No rejected workers',
+              _ => 'No workers waiting for approval',
+            },
+            load: (page) => api.workers(status: _status, search: _search, page: page),
             itemBuilder: (context, w, reload) => Card(
               child: ListTile(
-                key: Key('pending-${w.profile.id}'),
+                key: Key('${w.profile.verificationStatus}-${w.profile.id}'),
                 leading: Avatar(name: w.profile.fullName, url: w.profile.profilePicture),
                 title: Text(w.profile.fullName),
                 subtitle: Text('${w.profile.phone} · CNIC ${w.profile.cnicNumber}\n'
                     '${w.profile.services.map((s) => s.categoryName).join(', ').ifEmpty('No services yet')} · signed up ${ago(w.createdAt)}'),
                 isThreeLine: true,
-                trailing: !w.hasBothCnicSides
-                    ? const Chip(label: Text('CNIC incomplete'))
-                    : !w.skillTestsPassed
-                        ? const Chip(label: Text('Skills test pending'))
-                        : const Chip(label: Text('Ready to review')),
+                trailing: switch (w.profile.verificationStatus) {
+                  'verified' => const Chip(label: Text('Approved')),
+                  'rejected' => const Chip(label: Text('Rejected')),
+                  _ => !w.hasBothCnicSides
+                      ? const Chip(label: Text('CNIC incomplete'))
+                      : !w.skillTestsPassed
+                          ? const Chip(label: Text('Skills test pending'))
+                          : const Chip(label: Text('Ready to review')),
+                },
                 onTap: () async {
                   await context.push('/admin/workers/${w.profile.id}');
                   reload();
@@ -93,19 +114,24 @@ class _AdminWorkerReviewScreenState extends State<AdminWorkerReviewScreen> {
 
   Future<void> _verify(AdminWorker w) async {
     if (!w.hasBothCnicSides &&
-        !await confirm(context, 'CNIC is incomplete', 'Both CNIC sides are not uploaded. Verify anyway?', ok: 'Verify')) {
+        !await confirm(context, 'CNIC is incomplete', 'Both CNIC sides are not uploaded. Approve anyway?', ok: 'Approve')) {
       return;
     }
     if (!mounted) return;
-    final r = await runAction(context, () => api.verifyWorker(w.profile.id), success: '${w.profile.fullName} is verified.');
+    final r = await runAction(context, () => api.verifyWorker(w.profile.id),
+        success: '${w.profile.fullName} is approved and can now receive jobs.');
     if (r != null && mounted) _back();
   }
 
+  /// Rejects a waiting worker, or takes back an approval: either way they go offline and get no jobs.
   Future<void> _reject(AdminWorker w) async {
-    final reason = await promptText(context, 'Reject ${w.profile.fullName}?',
-        label: 'Reason (the worker sees this)', ok: 'Reject', required: true);
+    final approved = w.profile.verificationStatus == 'verified';
+    final reason = await promptText(
+        context, approved ? 'Remove approval for ${w.profile.fullName}?' : 'Reject ${w.profile.fullName}?',
+        label: 'Reason (the worker sees this)', ok: approved ? 'Remove approval' : 'Reject', required: true);
     if (reason == null || !mounted) return;
-    final r = await runAction(context, () => api.rejectWorker(w.profile.id, reason), success: 'Application rejected.');
+    final r = await runAction(context, () => api.rejectWorker(w.profile.id, reason),
+        success: approved ? 'Approval removed. The worker can no longer receive jobs.' : 'Application rejected.');
     if (r != null && mounted) _back();
   }
 
@@ -159,7 +185,7 @@ class _AdminWorkerReviewScreenState extends State<AdminWorkerReviewScreen> {
                     }),
                   ),
                 if (!w.skillTestsPassed)
-                  Text('The worker can be verified once every test is passed.', style: theme.textTheme.bodySmall),
+                  Text('The worker can be approved once every test is passed.', style: theme.textTheme.bodySmall),
               ],
               const SectionTitle('Services'),
               if (p.services.isEmpty) const Text('No services added.'),
@@ -185,21 +211,32 @@ class _AdminWorkerReviewScreenState extends State<AdminWorkerReviewScreen> {
               ] else
                 const Text('Base location not set yet.'),
               const SizedBox(height: 24),
-              if (p.verificationStatus != 'verified')
-                Wrap(spacing: 12, runSpacing: 8, children: [
+              Text(
+                switch (p.verificationStatus) {
+                  'verified' => 'Approved: this worker can go online and receive jobs.',
+                  'rejected' => 'Rejected: this worker cannot receive jobs. You can approve them if they fixed the problem.',
+                  _ => 'Waiting for approval: this worker cannot go online, see jobs or send offers until you approve them.',
+                },
+                key: const Key('approval-state'),
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 12),
+              Wrap(spacing: 12, runSpacing: 8, children: [
+                if (p.verificationStatus != 'verified')
                   FilledButton.icon(
                     key: const Key('verify-worker'),
                     onPressed: () => _verify(w),
                     icon: const Icon(Icons.verified),
-                    label: const Text('Verify worker'),
+                    label: const Text('Approve worker'),
                   ),
+                if (p.verificationStatus != 'rejected')
                   OutlinedButton.icon(
                     key: const Key('reject-worker'),
                     onPressed: () => _reject(w),
                     icon: const Icon(Icons.block),
-                    label: const Text('Reject'),
+                    label: Text(p.verificationStatus == 'verified' ? 'Remove approval' : 'Reject'),
                   ),
-                ]),
+              ]),
               const SizedBox(height: 32),
             ]),
           );

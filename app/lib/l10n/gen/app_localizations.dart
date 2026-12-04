@@ -6769,6 +6769,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel recording'**
   String get cancelRecording;
+
+  /// No description provided for @accountNotActiveYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not active yet'**
+  String get accountNotActiveYet;
+
+  /// No description provided for @approvalStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your CNIC, services and location'**
+  String get approvalStepDetails;
+
+  /// No description provided for @approvalStepTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass the skills test'**
+  String get approvalStepTest;
+
+  /// No description provided for @approvalStepAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval by a KaamNow admin'**
+  String get approvalStepAdmin;
+
+  /// No description provided for @jobsAfterApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see and accept jobs once an admin approves your account.'**
+  String get jobsAfterApproval;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
 }
 
 class _AppLocalizationsDelegate

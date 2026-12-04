@@ -1111,5 +1111,11 @@
   "voiceMessage": "آواز کا پیغام",
   "recordVoiceMessage": "آواز کا پیغام ریکارڈ کریں",
   "sendVoiceMessage": "آواز کا پیغام بھیجیں",
-  "cancelRecording": "ریکارڈنگ منسوخ کریں"
+  "cancelRecording": "ریکارڈنگ منسوخ کریں",
+  "accountNotActiveYet": "آپ کا اکاؤنٹ ابھی فعال نہیں ہے",
+  "approvalStepDetails": "اپنا شناختی کارڈ، خدمات اور مقام بھیجیں",
+  "approvalStepTest": "مہارت کا ٹیسٹ پاس کریں",
+  "approvalStepAdmin": "کام ناؤ ایڈمن کی منظوری",
+  "jobsAfterApproval": "ایڈمن کی منظوری کے بعد آپ کام دیکھ اور قبول کر سکیں گے۔",
+  "checkAgain": "دوبارہ دیکھیں"
 }

@@ -9,7 +9,7 @@ from conftest import PASSWORD, add_cnic_documents, advance_to, client_for, data
 pytestmark = pytest.mark.django_db
 A = "/api/v1/admin/"
 
-ADMIN_GET_ENDPOINTS = ["dashboard/", "workers/pending/", "bookings/", "revenue/", "commissions/", "reports/",
+ADMIN_GET_ENDPOINTS = ["dashboard/", "workers/", "workers/pending/", "bookings/", "revenue/", "commissions/", "reports/",
                        "users/", "requests/", "audit-logs/", "settings/commission/"]
 
 
@@ -144,3 +144,59 @@ class TestStage2AdminEndpoints:
         body = data(client_for(admin_user).get(A + "revenue/other/"))
         assert body["subscription_revenue"] == "3000.00"
         assert body["active_subscriptions"] == {"premium": 1}
+
+
+class TestWorkerApprovals:
+    """A new worker stays inactive until an admin approves them; the admin can also undo it."""
+
+    OFFER = {"price": "1000", "estimated_arrival_minutes": 30}
+
+    def test_lists_by_status_and_search(self, admin_user, make_worker):
+        waiting = make_worker(verified=False, available=False, name="Waiting Worker")
+        approved = make_worker(verified=True, name="Approved Worker")
+        rejected = make_worker(verified=False, available=False, name="Rejected Worker")
+        rejected.verification_status = "rejected"
+        rejected.save()
+        client = client_for(admin_user)
+
+        def ids(query=""):
+            return [w["id"] for w in data(client.get(A + "workers/" + query))["results"]]
+
+        assert ids() == [waiting.pk]
+        assert ids("?status=pending") == [waiting.pk]
+        assert ids("?status=verified") == [approved.pk]
+        assert ids("?status=rejected") == [rejected.pk]
+        assert ids("?status=verified&search=nobody") == []
+        assert ids(f"?status=verified&search={approved.user.phone[-6:]}") == [approved.pk]
+        assert ids(f"?search={waiting.cnic_number}") == [waiting.pk]
+        assert client.get(A + "workers/?status=bogus").status_code == 400
+        # The old waiting-list address searches too now.
+        assert [w["id"] for w in data(client.get(A + "workers/pending/?search=Waiting"))["results"]] == [waiting.pk]
+        assert data(client.get(A + "workers/pending/?search=Approved"))["results"] == []
+
+    def test_inactive_until_approved_then_revoked(self, admin_user, customer, make_worker, make_request):
+        w = make_worker(verified=False, available=False)
+        add_cnic_documents(w)
+        req = make_request(customer)
+        me, admin = client_for(w.user), client_for(admin_user)
+        offers = f"/api/v1/requests/{req.pk}/offers/"
+
+        # Waiting: cannot go online, sees no jobs, cannot send offers.
+        assert me.post("/api/v1/workers/availability/", {"is_available": True}).status_code == 400
+        assert data(me.get("/api/v1/requests/?scope=feed"))["results"] == []
+        assert me.post(offers, self.OFFER).status_code == 403
+
+        assert admin.post(f"{A}workers/{w.pk}/verify/").status_code == 200
+        w.refresh_from_db()
+        me = client_for(w.user)
+        assert me.post("/api/v1/workers/availability/", {"is_available": True}).status_code == 200
+        assert [r["id"] for r in data(me.get("/api/v1/requests/?scope=feed"))["results"]] == [req.pk]
+
+        # The admin takes the approval back: offline again and no jobs.
+        assert admin.post(f"{A}workers/{w.pk}/reject/", {"reason": "CNIC photo is not clear"}).status_code == 200
+        w.refresh_from_db()
+        assert w.verification_status == "rejected" and not w.is_available
+        me = client_for(w.user)
+        assert data(me.get("/api/v1/requests/?scope=feed"))["results"] == []
+        assert me.post(offers, self.OFFER).status_code == 403
+        assert [x["id"] for x in data(admin.get(A + "workers/?status=rejected"))["results"]] == [w.pk]

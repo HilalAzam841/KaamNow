@@ -22,6 +22,10 @@ class AdminApi {
   Future<Paged<AdminWorker>> pendingWorkers({String? search, int page = 1}) async =>
       Paged.parse(await client.get('/admin/workers/pending/', query: {'search': search, 'page': page}),
           AdminWorker.fromJson);
+  /// Workers by approval status: 'pending' (waiting), 'verified' (approved) or 'rejected'.
+  Future<Paged<AdminWorker>> workers({String status = 'pending', String? search, int page = 1}) async =>
+      Paged.parse(await client.get('/admin/workers/', query: {'status': status, 'search': search, 'page': page}),
+          AdminWorker.fromJson);
   Future<AdminWorker> worker(int id) async => AdminWorker.fromJson(asMap(await client.get('/admin/workers/$id/')));
   Future<AdminWorker> verifyWorker(int id) async =>
       AdminWorker.fromJson(asMap(await client.post('/admin/workers/$id/verify/')));
