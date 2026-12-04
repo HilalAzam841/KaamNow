@@ -174,7 +174,7 @@ void main() {
       ),
       role: 'worker',
       setup: (h) {
-        h.backend.on('GET /workers/me/', (_) => ok(workerProfileJson()));
+        h.backend.on('GET /workers/me/', (_) => ok({...workerProfileJson(), 'verification_status': 'verified'}));
         h.backend.on(
           'GET /requests/',
           (_) => ok(

@@ -11,7 +11,7 @@ import 'helpers.dart';
 Map<String, dynamic> paged(List<Object> results) =>
     {'count': results.length, 'page': 1, 'total_pages': 1, 'next': null, 'previous': null, 'results': results};
 
-Map<String, dynamic> adminWorkerJson({List<String> docs = const ['cnic_front', 'cnic_back']}) => {
+Map<String, dynamic> adminWorkerJson({List<String> docs = const ['cnic_front', 'cnic_back'], String status = 'pending'}) => {
       'id': 5,
       'full_name': 'Bilal Ahmed',
       'phone': '+923210599243',
@@ -22,7 +22,7 @@ Map<String, dynamic> adminWorkerJson({List<String> docs = const ['cnic_front', '
       'service_area': 'Gulberg',
       'service_radius_km': '10.00',
       'is_available': false,
-      'verification_status': 'pending',
+      'verification_status': status,
       'rejection_reason': '',
       'average_rating': '0.00',
       'rating_count': 0,
@@ -163,7 +163,7 @@ void main() {
     testWidgets('reviews a pending worker, rejects without a reason is blocked, then verifies', (tester) async {
       final h = await adminHarness();
       var pending = [adminWorkerJson()];
-      h.backend.on('GET /admin/workers/pending/', (_) => ok(paged(pending)));
+      h.backend.on('GET /admin/workers/', (_) => ok(paged(pending)));
       h.backend.on('GET /admin/workers/5/', (_) => ok(adminWorkerJson()));
       h.backend.on('POST /admin/workers/5/verify/', (_) {
         pending = [];
@@ -171,7 +171,7 @@ void main() {
       });
       await pumpAdmin(tester, h);
 
-      await tester.tap(find.text('Verification').first);
+      await tester.tap(find.text('Worker approvals').first);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pending-5')));
       await tester.pumpAndSettle();
@@ -192,11 +192,11 @@ void main() {
 
     testWidgets('verifying a worker with only one CNIC side asks first', (tester) async {
       final h = await adminHarness();
-      h.backend.on('GET /admin/workers/pending/', (_) => ok(paged([adminWorkerJson(docs: ['cnic_front'])])));
+      h.backend.on('GET /admin/workers/', (_) => ok(paged([adminWorkerJson(docs: ['cnic_front'])])));
       h.backend.on('GET /admin/workers/5/', (_) => ok(adminWorkerJson(docs: ['cnic_front'])));
       h.backend.on('POST /admin/workers/5/verify/', (_) => ok(adminWorkerJson()));
       await pumpAdmin(tester, h);
-      await tester.tap(find.text('Verification').first);
+      await tester.tap(find.text('Worker approvals').first);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pending-5')));
       await tester.pumpAndSettle();
@@ -206,6 +206,39 @@ void main() {
       await tester.tap(find.text('No'));
       await tester.pumpAndSettle();
       expect(h.backend.callsTo('POST /admin/workers/5/verify/'), isEmpty);
+    });
+
+    testWidgets('lists approved workers and can take an approval back', (tester) async {
+      final h = await adminHarness();
+      h.backend.on('GET /admin/workers/', (r) => ok(paged(
+          r.url.queryParameters['status'] == 'verified' ? [adminWorkerJson(status: 'verified')] : <Object>[])));
+      h.backend.on('GET /admin/workers/5/', (_) => ok(adminWorkerJson(status: 'verified')));
+      h.backend.on('POST /admin/workers/5/reject/', (_) => ok(adminWorkerJson(status: 'rejected')));
+      await pumpAdmin(tester, h);
+
+      await tester.tap(find.text('Worker approvals').first);
+      await tester.pumpAndSettle();
+      expect(find.text('No workers waiting for approval'), findsOneWidget);
+      expect(h.backend.callsTo('GET /admin/workers/').last.url.queryParameters['status'], 'pending');
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Approved'));
+      await tester.pumpAndSettle();
+      expect(h.backend.callsTo('GET /admin/workers/').last.url.queryParameters['status'], 'verified');
+      await tester.tap(find.byKey(const Key('verified-5')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('verify-worker')), findsNothing, reason: 'already approved');
+      expect(find.textContaining('can go online and receive jobs'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('reject-worker')));
+      await tester.tap(find.byKey(const Key('reject-worker')));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove approval for Bilal Ahmed?'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'CNIC photo is not clear');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove approval'));
+      await tester.pumpAndSettle();
+      final call = h.backend.callsTo('POST /admin/workers/5/reject/');
+      expect(call, hasLength(1));
     });
 
     testWidgets('suspends a user with a reason', (tester) async {

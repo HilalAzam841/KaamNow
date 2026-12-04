@@ -3964,6 +3964,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelRecording => 'Cancel recording';
 
   @override
+  String get accountNotActiveYet => 'Your account is not active yet';
+
+  @override
+  String get approvalStepDetails => 'Send your CNIC, services and location';
+
+  @override
+  String get approvalStepTest => 'Pass the skills test';
+
+  @override
+  String get approvalStepAdmin => 'Approval by a KaamNow admin';
+
+  @override
+  String get jobsAfterApproval =>
+      'You can see and accept jobs once an admin approves your account.';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
   String howWasService(Object name) {
     return 'How was $name\'s service?';
   }

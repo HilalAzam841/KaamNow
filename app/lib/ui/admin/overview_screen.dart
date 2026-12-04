@@ -31,7 +31,7 @@ class AdminOverviewScreen extends StatelessWidget {
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.all(16), children: [
               Wrap(spacing: 8, runSpacing: 8, children: [
-                StatCard(label: 'Workers waiting for verification', value: '$pending', icon: Icons.verified_user,
+                StatCard(label: 'Workers waiting for approval', value: '$pending', icon: Icons.verified_user,
                     color: pending > 0 ? Colors.orange.shade800 : null, onTap: () => context.go('/admin/workers')),
                 StatCard(label: 'Open complaints', value: '$openComplaints', icon: Icons.support_agent,
                     color: openComplaints > 0 ? Colors.red.shade700 : null, onTap: () => context.go('/admin/complaints')),

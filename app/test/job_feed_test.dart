@@ -13,7 +13,8 @@ import 'promos_test.dart' show pumpScreen;
 void main() {
   group('worker job feed', () {
     late List<Object> jobs;
-    Map<String, dynamic> profile = workerProfileJson();
+    Map<String, dynamic> approved() => {...workerProfileJson(), 'verification_status': 'verified'};
+    Map<String, dynamic> profile = approved();
 
     Future<Harness> pumpFeed(WidgetTester tester) => pumpScreen(tester,
         MultiProvider(providers: [
@@ -26,7 +27,7 @@ void main() {
 
     setUp(() {
       jobs = [];
-      profile = workerProfileJson();
+      profile = approved();
     });
 
     testWidgets('a new worker sees what is missing, then that the registration is pending', (tester) async {
@@ -43,6 +44,38 @@ void main() {
       expect(find.byKey(const Key('registration-pending')), findsOneWidget);
       expect(find.text('Registration pending'), findsOneWidget);
       expect(find.textContaining('an SMS when you are approved'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('until an admin approves the account, the worker sees no jobs and cannot go online', (tester) async {
+      profile = {...workerProfileJson(), 'verification_status': 'pending', 'documents_uploaded': ['cnic_back', 'cnic_front']};
+      jobs = [requestJson()];
+      await pumpFeed(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('account-not-active')), findsOneWidget);
+      expect(find.text('Your account is not active yet'), findsOneWidget);
+      expect(find.text('Approval by a KaamNow admin'), findsOneWidget);
+      expect(find.byKey(const Key('job-11')), findsNothing);
+      expect(find.byKey(const Key('availability')), findsNothing);
+
+      // The admin approves: "Check again" shows the jobs and the online switch.
+      profile = approved();
+      await tester.tap(find.byKey(const Key('approval-check-again')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('account-not-active')), findsNothing);
+      expect(find.byKey(const Key('job-11')), findsOneWidget);
+      expect(find.byKey(const Key('availability')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a rejected worker sees the reason', (tester) async {
+      profile = {...workerProfileJson(), 'verification_status': 'rejected', 'rejection_reason': 'CNIC photo is blurry',
+          'documents_uploaded': ['cnic_back', 'cnic_front']};
+      await pumpFeed(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('registration-rejected')), findsOneWidget);
+      expect(find.text('CNIC photo is blurry'), findsOneWidget);
+      expect(find.byKey(const Key('approval-open-profile')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 

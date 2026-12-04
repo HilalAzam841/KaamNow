@@ -3970,6 +3970,25 @@ class AppLocalizationsUr extends AppLocalizations {
   String get cancelRecording => 'ریکارڈنگ منسوخ کریں';
 
   @override
+  String get accountNotActiveYet => 'آپ کا اکاؤنٹ ابھی فعال نہیں ہے';
+
+  @override
+  String get approvalStepDetails => 'اپنا شناختی کارڈ، خدمات اور مقام بھیجیں';
+
+  @override
+  String get approvalStepTest => 'مہارت کا ٹیسٹ پاس کریں';
+
+  @override
+  String get approvalStepAdmin => 'کام ناؤ ایڈمن کی منظوری';
+
+  @override
+  String get jobsAfterApproval =>
+      'ایڈمن کی منظوری کے بعد آپ کام دیکھ اور قبول کر سکیں گے۔';
+
+  @override
+  String get checkAgain => 'دوبارہ دیکھیں';
+
+  @override
   String howWasService(Object name) {
     return '$name کی سروس کیسی رہی؟';
   }

@@ -14,7 +14,7 @@ class _Dest {
 
 const adminDestinations = [
   _Dest('/admin', 'Overview', Icons.dashboard_rounded),
-  _Dest('/admin/workers', 'Verification', Icons.verified_user_rounded),
+  _Dest('/admin/workers', 'Worker approvals', Icons.how_to_reg_rounded),
   _Dest('/admin/users', 'Users', Icons.people_rounded),
   _Dest('/admin/bookings', 'Jobs', Icons.event_note_rounded),
   _Dest('/admin/revenue', 'Revenue', Icons.payments_rounded),
