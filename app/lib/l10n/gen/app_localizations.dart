@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6865,6 +6862,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You reviewed this job. Thank you!'**
   String get youReviewedThis;
+
+  /// No description provided for @brandTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant service'**
+  String get brandTagline;
+
+  /// No description provided for @homeHeroHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'help'**
+  String get homeHeroHighlight;
+
+  /// No description provided for @categoryCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hire verified {category} workers near you.'**
+  String categoryCardSubtitle(Object category);
+
+  /// No description provided for @findCategoryWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Find {category} workers'**
+  String findCategoryWorkers(Object category);
+
+  /// No description provided for @categoryCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get offers from nearby workers in minutes'**
+  String get categoryCardHint;
+
+  /// No description provided for @aboutHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How KaamNow works'**
+  String get aboutHeroTitle;
+
+  /// No description provided for @aboutHeroHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow'**
+  String get aboutHeroHighlight;
+
+  /// No description provided for @aboutForCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'For customers'**
+  String get aboutForCustomers;
+
+  /// No description provided for @aboutForWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'For workers'**
+  String get aboutForWorkers;
+
+  /// No description provided for @aboutStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3 simple steps'**
+  String get aboutStepsTitle;
+
+  /// No description provided for @aboutStepsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From posting a job to getting it done, all in one place.'**
+  String get aboutStepsSubtitle;
+
+  /// No description provided for @aboutCustomerTag1.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a job'**
+  String get aboutCustomerTag1;
+
+  /// No description provided for @aboutCustomerTag2.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare offers'**
+  String get aboutCustomerTag2;
+
+  /// No description provided for @aboutCustomerTag3.
+  ///
+  /// In en, this message translates to:
+  /// **'Book and pay'**
+  String get aboutCustomerTag3;
+
+  /// No description provided for @aboutWorkerTag1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get aboutWorkerTag1;
+
+  /// No description provided for @aboutWorkerTag2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send offers'**
+  String get aboutWorkerTag2;
+
+  /// No description provided for @aboutWorkerTag3.
+  ///
+  /// In en, this message translates to:
+  /// **'Get paid'**
+  String get aboutWorkerTag3;
+
+  /// No description provided for @trustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built for trust, speed and fair prices'**
+  String get trustTitle;
+
+  /// No description provided for @trustSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why customers and workers in Lahore use KaamNow.'**
+  String get trustSubtitle;
+
+  /// No description provided for @trustVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC-checked workers'**
+  String get trustVerifiedTitle;
+
+  /// No description provided for @trustVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers are checked with their CNIC and approved by the KaamNow team before they can send offers.'**
+  String get trustVerifiedBody;
+
+  /// No description provided for @trustPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose the price'**
+  String get trustPriceTitle;
+
+  /// No description provided for @trustPriceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby workers send offers. Compare price, rating and arrival time, then pick the one that suits you.'**
+  String get trustPriceBody;
+
+  /// No description provided for @trustTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live tracking and chat'**
+  String get trustTrackTitle;
+
+  /// No description provided for @trustTrackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your worker on the map, and chat or send voice messages until the job is done.'**
+  String get trustTrackBody;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get faqTitle;
+
+  /// No description provided for @faqSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick answers about booking, payment and help.'**
+  String get faqSubtitle;
+
+  /// No description provided for @faqPayQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I pay?'**
+  String get faqPayQ;
+
+  /// No description provided for @faqPayA.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay your worker in cash when the job is done, or pay online with JazzCash or Easypaisa.'**
+  String get faqPayA;
+
+  /// No description provided for @faqJoinQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it free to join as a worker?'**
+  String get faqJoinQ;
+
+  /// No description provided for @faqJoinA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.'**
+  String get faqJoinA;
+
+  /// No description provided for @faqCancelQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I cancel a booking?'**
+  String get faqCancelQ;
+
+  /// No description provided for @faqCancelA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, from the booking page. A late cancellation may carry a small fee.'**
+  String get faqCancelA;
+
+  /// No description provided for @faqHelpQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What if something goes wrong?'**
+  String get faqHelpQ;
+
+  /// No description provided for @faqHelpA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Support chat or Report a problem from this page, and the KaamNow team will look into it.'**
+  String get faqHelpA;
+
+  /// No description provided for @ctaReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to get the job done?'**
+  String get ctaReadyTitle;
+
+  /// No description provided for @ctaReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your job now and get offers from verified workers near you.'**
+  String get ctaReadyBody;
+
+  /// No description provided for @ctaWorkerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for your next job?'**
+  String get ctaWorkerTitle;
+
+  /// No description provided for @ctaWorkerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online and send offers to customers near you.'**
+  String get ctaWorkerBody;
+
+  /// No description provided for @onlineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'KaamNow team online'**
+  String get onlineNow;
 }
 
 class _AppLocalizationsDelegate

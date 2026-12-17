@@ -4020,4 +4020,138 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get youReviewedThis => 'آپ نے اس کام کا ریویو دے دیا۔ شکریہ!';
+
+  @override
+  String get brandTagline => 'فوری سروس';
+
+  @override
+  String get homeHeroHighlight => 'مدد';
+
+  @override
+  String categoryCardSubtitle(Object category) {
+    return 'اپنے قریب تصدیق شدہ $category کاریگر بلائیں۔';
+  }
+
+  @override
+  String findCategoryWorkers(Object category) {
+    return '$category کاریگر تلاش کریں';
+  }
+
+  @override
+  String get categoryCardHint => 'چند منٹ میں قریبی کاریگروں سے آفرز لیں';
+
+  @override
+  String get aboutHeroTitle => 'کام ناؤ کیسے کام کرتا ہے';
+
+  @override
+  String get aboutHeroHighlight => 'کام ناؤ';
+
+  @override
+  String get aboutForCustomers => 'گاہکوں کے لیے';
+
+  @override
+  String get aboutForWorkers => 'کاریگروں کے لیے';
+
+  @override
+  String get aboutStepsTitle => '3 آسان قدم';
+
+  @override
+  String get aboutStepsSubtitle =>
+      'کام پوسٹ کرنے سے لے کر مکمل ہونے تک، سب ایک جگہ۔';
+
+  @override
+  String get aboutCustomerTag1 => 'کام پوسٹ کریں';
+
+  @override
+  String get aboutCustomerTag2 => 'آفرز کا موازنہ کریں';
+
+  @override
+  String get aboutCustomerTag3 => 'بک کریں اور ادائیگی کریں';
+
+  @override
+  String get aboutWorkerTag1 => 'آن لائن ہوں';
+
+  @override
+  String get aboutWorkerTag2 => 'آفر بھیجیں';
+
+  @override
+  String get aboutWorkerTag3 => 'ادائیگی پائیں';
+
+  @override
+  String get trustTitle => 'اعتماد، رفتار اور مناسب قیمت کے لیے بنایا گیا';
+
+  @override
+  String get trustSubtitle =>
+      'لاہور کے گاہک اور کاریگر کام ناؤ کیوں استعمال کرتے ہیں۔';
+
+  @override
+  String get trustVerifiedTitle => 'شناختی کارڈ سے تصدیق شدہ کاریگر';
+
+  @override
+  String get trustVerifiedBody =>
+      'آفر بھیجنے سے پہلے کاریگروں کی شناختی کارڈ سے جانچ ہوتی ہے اور کام ناؤ ٹیم انہیں منظور کرتی ہے۔';
+
+  @override
+  String get trustPriceTitle => 'قیمت آپ چنیں';
+
+  @override
+  String get trustPriceBody =>
+      'قریبی کاریگر آفرز بھیجتے ہیں۔ قیمت، ریٹنگ اور پہنچنے کا وقت دیکھیں اور جو مناسب لگے اسے چنیں۔';
+
+  @override
+  String get trustTrackTitle => 'لائیو ٹریکنگ اور چیٹ';
+
+  @override
+  String get trustTrackBody =>
+      'نقشے پر اپنے کاریگر کو دیکھیں، اور کام مکمل ہونے تک چیٹ کریں یا وائس میسج بھیجیں۔';
+
+  @override
+  String get faqTitle => 'اکثر پوچھے جانے والے سوالات';
+
+  @override
+  String get faqSubtitle => 'بکنگ، ادائیگی اور مدد کے بارے میں فوری جوابات۔';
+
+  @override
+  String get faqPayQ => 'ادائیگی کیسے کروں؟';
+
+  @override
+  String get faqPayA =>
+      'کام مکمل ہونے پر کاریگر کو نقد ادائیگی کریں، یا جاز کیش یا ایزی پیسہ سے آن لائن ادائیگی کریں۔';
+
+  @override
+  String get faqJoinQ => 'کیا کاریگر کے طور پر شامل ہونا مفت ہے؟';
+
+  @override
+  String get faqJoinA =>
+      'جی ہاں، سائن اپ مفت ہے۔ کام ناؤ مکمل کاموں پر تھوڑا سا کمیشن لیتا ہے، اور پیڈ پلانز میں اضافی فائدے ملتے ہیں۔';
+
+  @override
+  String get faqCancelQ => 'کیا میں بکنگ منسوخ کر سکتا ہوں؟';
+
+  @override
+  String get faqCancelA =>
+      'جی ہاں، بکنگ کے صفحے سے۔ دیر سے منسوخی پر تھوڑی سی فیس لگ سکتی ہے۔';
+
+  @override
+  String get faqHelpQ => 'اگر کچھ غلط ہو جائے تو؟';
+
+  @override
+  String get faqHelpA =>
+      'اسی صفحے سے سپورٹ چیٹ کھولیں یا مسئلہ رپورٹ کریں، کام ناؤ ٹیم اسے دیکھے گی۔';
+
+  @override
+  String get ctaReadyTitle => 'کام کروانے کے لیے تیار ہیں؟';
+
+  @override
+  String get ctaReadyBody =>
+      'ابھی اپنا کام پوسٹ کریں اور قریبی تصدیق شدہ کاریگروں سے آفرز لیں۔';
+
+  @override
+  String get ctaWorkerTitle => 'اگلے کام کے لیے تیار ہیں؟';
+
+  @override
+  String get ctaWorkerBody => 'آن لائن ہوں اور قریبی گاہکوں کو آفرز بھیجیں۔';
+
+  @override
+  String get onlineNow => 'کام ناؤ ٹیم آن لائن ہے';
 }

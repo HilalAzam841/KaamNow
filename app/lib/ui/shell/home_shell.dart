@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/session.dart';
 import '../../l10n/l10n.dart';
+import '../theme.dart';
 import 'profile_menu.dart';
 
 class NavItem {
@@ -148,7 +149,6 @@ class _HomeShellState extends State<HomeShell> {
             child: NavigationDrawer(
               key: const Key('shell-side-menu'),
               elevation: 0,
-              backgroundColor: theme.colorScheme.surfaceContainerLow,
               selectedIndex: selected < 0 ? null : selected,
               onDestinationSelected: (i) => context.go(items[i].path),
               children: [
@@ -165,7 +165,9 @@ class _HomeShellState extends State<HomeShell> {
                 const Padding(padding: EdgeInsets.symmetric(horizontal: 28, vertical: 8), child: Divider()),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(28, 0, 16, 8),
-                  child: Text(t.shortcuts, style: theme.textTheme.labelLarge),
+                  child: Text(t.shortcuts.toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                          letterSpacing: 1.4, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurfaceVariant)),
                 ),
                 for (final item in shortcuts)
                   NavigationDrawerDestination(
@@ -182,15 +184,17 @@ class _HomeShellState extends State<HomeShell> {
           Expanded(
             child: Column(children: [
               Material(
-                color: theme.colorScheme.surface,
+                color: theme.colorScheme.surfaceContainerLow,
                 child: SafeArea(
                   bottom: false,
                   child: SizedBox(
-                    height: 60,
+                    height: 68,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(children: [
                         const Spacer(),
+                        const ThemeToggleButton(),
+                        const SizedBox(width: 4),
                         NotificationsBell(unread: _unread),
                         const SizedBox(width: 8),
                         const ProfileMenuButton(),
@@ -213,11 +217,12 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       key: const Key('shell-narrow'),
       appBar: AppBar(
-        toolbarHeight: 56,
         titleSpacing: 16,
         automaticallyImplyLeading: false,
         title: const BrandMark(),
+        toolbarHeight: 64,
         actions: [
+          const ThemeToggleButton(),
           NotificationsBell(unread: _unread),
           const ProfileMenuButton(showName: false),
           const SizedBox(width: 8),

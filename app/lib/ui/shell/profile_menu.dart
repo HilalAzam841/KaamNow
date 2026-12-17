@@ -7,12 +7,14 @@ import '../../core/api_client.dart';
 import '../../core/session.dart';
 import '../../l10n/l10n.dart';
 import '../../models/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 
 String roleName(AppLocalizations t, User u) =>
     u.isAdmin ? t.roleAdmin : (u.isWorker ? t.roleWorker : t.roleCustomer);
 
-/// The KaamNow logo and name, shown at the top of the side menu and the phone top bar.
+/// The KaamNow logo and name ("Kaam" and a gold "Now"), with a small line under it:
+/// the role in the side menu, otherwise "Instant service".
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.subtitle});
   final String? subtitle;
@@ -21,19 +23,17 @@ class BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(10)),
-        child: Icon(Icons.handyman_rounded, color: theme.colorScheme.onPrimary, size: 20),
-      ),
+      const KaamLogo(),
       const SizedBox(width: 10),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(context.t.appName,
+          KaamWordmark(
+              name: context.t.appName,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
+          Text((subtitle ?? context.t.brandTagline).toUpperCase(),
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          if (subtitle != null) Text(subtitle!, style: theme.textTheme.labelSmall, overflow: TextOverflow.ellipsis),
+              style: theme.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.2, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurfaceVariant)),
         ]),
       ),
     ]);
