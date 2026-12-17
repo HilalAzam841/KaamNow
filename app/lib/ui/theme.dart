@@ -236,11 +236,13 @@ ThemeData kaamTheme(Brightness brightness, {bool urdu = false}) {
 
 /// Dark or light, remembered on this device. Dark is the default.
 class ThemeController extends ChangeNotifier {
-  ThemeController({bool dark = true, this.prefs}) : _dark = dark;
+  ThemeController({bool dark = true, this.prefs}) {
+    _dark = dark;
+  }
 
   static const _key = 'kaamnow.theme';
   final SharedPreferences? prefs;
-  bool _dark;
+  late bool _dark;
 
   bool get isDark => _dark;
   ThemeMode get mode => _dark ? ThemeMode.dark : ThemeMode.light;
