@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/install_widgets.dart';
 import '../widgets/push_widgets.dart';
@@ -53,21 +54,39 @@ class CustomerHomeScreen extends StatelessWidget {
               const PushBanner(),
               const InstallBanner(),
               const OwedFeeBanner(),
-              Text(context.t.whatHelp, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(context.t.homeIntro),
+              HeroHeading(
+                title: context.t.whatHelp,
+                highlight: context.t.homeHeroHighlight,
+                subtitle: context.t.homeIntro,
+              ),
               if (session.config.emergencyEnabled) ...[
                 const SizedBox(height: 12),
                 Card(
-                  color: theme.colorScheme.errorContainer,
+                  color: theme.colorScheme.primaryContainer,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.45))),
                   child: ListTile(
                     leading: const Icon(Icons.bolt),
+                    textColor: theme.colorScheme.onPrimaryContainer,
                     title: Text(context.t.urgentTitle),
                     subtitle: Text(context.t.urgentSubtitle(rs(session.config.emergencyFee))),
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
+              if (cats.isEmpty)
+                EmptyView(icon: Icons.category, title: context.t.noServicesYet)
+              else
+                LayoutBuilder(builder: (context, box) {
+                  const gap = 14.0;
+                  final columns = ((box.maxWidth + gap) / (340 + gap)).floor().clamp(1, 3);
+                  final width = (box.maxWidth - gap * (columns - 1)) / columns;
+                  return Wrap(spacing: gap, runSpacing: gap, children: [
+                    for (final c in cats) SizedBox(width: width, child: CategoryCard(category: c)),
+                  ]);
+                }),
+              const SizedBox(height: 4),
               Card(
                 key: const Key('home-my-workers'),
                 child: ListTile(
@@ -88,35 +107,6 @@ class CustomerHomeScreen extends StatelessWidget {
                   onTap: () => context.push('/packages'),
                 ),
               ),
-              const SizedBox(height: 16),
-              if (cats.isEmpty)
-                EmptyView(icon: Icons.category, title: context.t.noServicesYet)
-              else
-                GridView.extent(
-                  maxCrossAxisExtent: 180,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  children: [
-                    for (final c in cats)
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () => context.push('/requests/new?category=${c.id}'),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              Icon(categoryIcon(c.name), size: 36, color: theme.colorScheme.primary),
-                              const SizedBox(height: 8),
-                              Text(c.name, textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
-                            ]),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
               const SizedBox(height: 80),
             ]),
           ),
@@ -125,6 +115,51 @@ class CustomerHomeScreen extends StatelessWidget {
     );
   }
 
+}
+
+/// A service on the home page: icon, name, one line, and a gold "Find ... workers" button.
+class CategoryCard extends StatelessWidget {
+  const CategoryCard({super.key, required this.category});
+  final ServiceCategory category;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final t = context.t;
+    void open() => context.push('/requests/new?category=${category.id}');
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IconTile(categoryIcon(category.name)),
+            const SizedBox(height: 18),
+            Text(category.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(t.categoryCardSubtitle(category.name),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 13)),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: open,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+              label: Text(t.findCategoryWorkers(category.name), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// Tells a customer they owe a late cancellation fee, with a link to the booking to pay it.

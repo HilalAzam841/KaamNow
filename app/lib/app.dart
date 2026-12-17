@@ -70,6 +70,7 @@ import 'ui/admin/portfolio_screen.dart';
 import 'ui/worker/portfolio_screen.dart';
 import 'ui/shell/about_screen.dart';
 import 'ui/shell/home_shell.dart';
+import 'ui/theme.dart';
 import 'ui/worker/earnings_report_screen.dart';
 import 'ui/worker/earnings_screen.dart';
 import 'ui/worker/skill_tests_screen.dart';
@@ -256,14 +257,21 @@ String? redirectFor(Session session, String location) {
 
 class KaamNowApp extends StatefulWidget {
   KaamNowApp(
-      {super.key, required this.session, LocaleController? locale, InstallController? install, PushController? push})
+      {super.key,
+      required this.session,
+      LocaleController? locale,
+      InstallController? install,
+      PushController? push,
+      ThemeController? theme})
       : locale = locale ?? LocaleController(),
+        theme = theme ?? ThemeController(),
         install = install ?? InstallController(),
         push = push ?? PushController();
   final Session session;
   final LocaleController locale;
   final InstallController install;
   final PushController push;
+  final ThemeController theme;
   @override
   State<KaamNowApp> createState() => _KaamNowAppState();
 }
@@ -330,19 +338,6 @@ class _KaamNowAppState extends State<KaamNowApp> {
     widget.session.api.updateMe({'language': code}).then((_) {}, onError: (_) => _syncedLanguage = null);
   }
 
-  ThemeData _theme(Brightness brightness, bool urdu) {
-    const seed = Color(0xFF0E7C66);
-    final base = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
-      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-      cardTheme: const CardThemeData(margin: EdgeInsets.symmetric(vertical: 6)),
-      // Nastaliq script needs room above and below the line.
-      fontFamily: urdu ? 'NotoNastaliqUrdu' : null,
-    );
-    if (!urdu) return base;
-    return base.copyWith(textTheme: base.textTheme.apply(heightFactor: 1.0, heightDelta: 0.35));
-  }
-
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -351,9 +346,10 @@ class _KaamNowAppState extends State<KaamNowApp> {
         ChangeNotifierProvider.value(value: widget.locale),
         ChangeNotifierProvider.value(value: widget.install),
         ChangeNotifierProvider.value(value: widget.push),
+        ChangeNotifierProvider.value(value: widget.theme),
       ],
       child: ListenableBuilder(
-        listenable: Listenable.merge([widget.locale, widget.session]),
+        listenable: Listenable.merge([widget.locale, widget.session, widget.theme]),
         builder: (context, _) {
           final code = _effectiveLanguage;
           final urdu = code == 'ur';
@@ -369,8 +365,9 @@ class _KaamNowAppState extends State<KaamNowApp> {
               useStrings(context.t);
               return child!;
             },
-            theme: _theme(Brightness.light, urdu),
-            darkTheme: _theme(Brightness.dark, urdu),
+            theme: kaamTheme(Brightness.light, urdu: urdu),
+            darkTheme: kaamTheme(Brightness.dark, urdu: urdu),
+            themeMode: widget.theme.mode,
           );
         },
       ),

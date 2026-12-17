@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_exception.dart';
 import '../../core/session.dart';
 import '../../l10n/l10n.dart';
+import '../theme.dart';
 import '../widgets/language_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -41,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     final t = context.t;
     return Scaffold(
-      appBar: AppBar(actions: const [LanguageButton()], backgroundColor: Colors.transparent),
+      appBar: AppBar(actions: const [ThemeToggleButton(), LanguageButton()], backgroundColor: Colors.transparent),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -51,11 +52,11 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _form,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Icon(Icons.handyman_rounded, size: 56, color: theme.colorScheme.primary),
+                  const Center(child: KaamLogo(size: 56)),
                   const SizedBox(height: 8),
-                  Text(t.appName, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
+                  Center(child: KaamWordmark(name: t.appName, style: theme.textTheme.headlineMedium)),
                   Text(t.tagline, textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium),
+                      style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 32),
                   TextFormField(
                     key: const Key('login-phone'),

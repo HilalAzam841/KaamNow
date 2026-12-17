@@ -4014,4 +4014,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youReviewedThis => 'You reviewed this job. Thank you!';
+
+  @override
+  String get brandTagline => 'Instant service';
+
+  @override
+  String get homeHeroHighlight => 'help';
+
+  @override
+  String categoryCardSubtitle(Object category) {
+    return 'Hire verified $category workers near you.';
+  }
+
+  @override
+  String findCategoryWorkers(Object category) {
+    return 'Find $category workers';
+  }
+
+  @override
+  String get categoryCardHint => 'Get offers from nearby workers in minutes';
+
+  @override
+  String get aboutHeroTitle => 'How KaamNow works';
+
+  @override
+  String get aboutHeroHighlight => 'KaamNow';
+
+  @override
+  String get aboutForCustomers => 'For customers';
+
+  @override
+  String get aboutForWorkers => 'For workers';
+
+  @override
+  String get aboutStepsTitle => '3 simple steps';
+
+  @override
+  String get aboutStepsSubtitle =>
+      'From posting a job to getting it done, all in one place.';
+
+  @override
+  String get aboutCustomerTag1 => 'Post a job';
+
+  @override
+  String get aboutCustomerTag2 => 'Compare offers';
+
+  @override
+  String get aboutCustomerTag3 => 'Book and pay';
+
+  @override
+  String get aboutWorkerTag1 => 'Go online';
+
+  @override
+  String get aboutWorkerTag2 => 'Send offers';
+
+  @override
+  String get aboutWorkerTag3 => 'Get paid';
+
+  @override
+  String get trustTitle => 'Built for trust, speed and fair prices';
+
+  @override
+  String get trustSubtitle =>
+      'Why customers and workers in Lahore use KaamNow.';
+
+  @override
+  String get trustVerifiedTitle => 'CNIC-checked workers';
+
+  @override
+  String get trustVerifiedBody =>
+      'Workers are checked with their CNIC and approved by the KaamNow team before they can send offers.';
+
+  @override
+  String get trustPriceTitle => 'You choose the price';
+
+  @override
+  String get trustPriceBody =>
+      'Nearby workers send offers. Compare price, rating and arrival time, then pick the one that suits you.';
+
+  @override
+  String get trustTrackTitle => 'Live tracking and chat';
+
+  @override
+  String get trustTrackBody =>
+      'Follow your worker on the map, and chat or send voice messages until the job is done.';
+
+  @override
+  String get faqTitle => 'Frequently asked questions';
+
+  @override
+  String get faqSubtitle => 'Quick answers about booking, payment and help.';
+
+  @override
+  String get faqPayQ => 'How do I pay?';
+
+  @override
+  String get faqPayA =>
+      'Pay your worker in cash when the job is done, or pay online with JazzCash or Easypaisa.';
+
+  @override
+  String get faqJoinQ => 'Is it free to join as a worker?';
+
+  @override
+  String get faqJoinA =>
+      'Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.';
+
+  @override
+  String get faqCancelQ => 'Can I cancel a booking?';
+
+  @override
+  String get faqCancelA =>
+      'Yes, from the booking page. A late cancellation may carry a small fee.';
+
+  @override
+  String get faqHelpQ => 'What if something goes wrong?';
+
+  @override
+  String get faqHelpA =>
+      'Open Support chat or Report a problem from this page, and the KaamNow team will look into it.';
+
+  @override
+  String get ctaReadyTitle => 'Ready to get the job done?';
+
+  @override
+  String get ctaReadyBody =>
+      'Post your job now and get offers from verified workers near you.';
+
+  @override
+  String get ctaWorkerTitle => 'Ready for your next job?';
+
+  @override
+  String get ctaWorkerBody =>
+      'Go online and send offers to customers near you.';
+
+  @override
+  String get onlineNow => 'KaamNow team online';
 }

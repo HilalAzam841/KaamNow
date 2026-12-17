@@ -2361,7 +2361,11 @@
   "jobsAfterApproval": "You can see and accept jobs once an admin approves your account.",
   "checkAgain": "Check again",
   "howWasService": "How was {name}'s service?",
-  "@howWasService": {"placeholders": {"name": {}}},
+  "@howWasService": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "rateServiceHint": "Your stars and review help other customers choose a good worker.",
   "reviewCommentLabel": "Write a review (optional)",
   "reviewCommentHint": "Was the work good? On time? Polite?",
@@ -2370,5 +2374,55 @@
   "ratingWord3": "OK",
   "ratingWord4": "Good",
   "ratingWord5": "Excellent",
-  "youReviewedThis": "You reviewed this job. Thank you!"
+  "youReviewedThis": "You reviewed this job. Thank you!",
+  "brandTagline": "Instant service",
+  "homeHeroHighlight": "help",
+  "categoryCardSubtitle": "Hire verified {category} workers near you.",
+  "@categoryCardSubtitle": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "findCategoryWorkers": "Find {category} workers",
+  "@findCategoryWorkers": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "categoryCardHint": "Get offers from nearby workers in minutes",
+  "aboutHeroTitle": "How KaamNow works",
+  "aboutHeroHighlight": "KaamNow",
+  "aboutForCustomers": "For customers",
+  "aboutForWorkers": "For workers",
+  "aboutStepsTitle": "3 simple steps",
+  "aboutStepsSubtitle": "From posting a job to getting it done, all in one place.",
+  "aboutCustomerTag1": "Post a job",
+  "aboutCustomerTag2": "Compare offers",
+  "aboutCustomerTag3": "Book and pay",
+  "aboutWorkerTag1": "Go online",
+  "aboutWorkerTag2": "Send offers",
+  "aboutWorkerTag3": "Get paid",
+  "trustTitle": "Built for trust, speed and fair prices",
+  "trustSubtitle": "Why customers and workers in Lahore use KaamNow.",
+  "trustVerifiedTitle": "CNIC-checked workers",
+  "trustVerifiedBody": "Workers are checked with their CNIC and approved by the KaamNow team before they can send offers.",
+  "trustPriceTitle": "You choose the price",
+  "trustPriceBody": "Nearby workers send offers. Compare price, rating and arrival time, then pick the one that suits you.",
+  "trustTrackTitle": "Live tracking and chat",
+  "trustTrackBody": "Follow your worker on the map, and chat or send voice messages until the job is done.",
+  "faqTitle": "Frequently asked questions",
+  "faqSubtitle": "Quick answers about booking, payment and help.",
+  "faqPayQ": "How do I pay?",
+  "faqPayA": "Pay your worker in cash when the job is done, or pay online with JazzCash or Easypaisa.",
+  "faqJoinQ": "Is it free to join as a worker?",
+  "faqJoinA": "Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.",
+  "faqCancelQ": "Can I cancel a booking?",
+  "faqCancelA": "Yes, from the booking page. A late cancellation may carry a small fee.",
+  "faqHelpQ": "What if something goes wrong?",
+  "faqHelpA": "Open Support chat or Report a problem from this page, and the KaamNow team will look into it.",
+  "ctaReadyTitle": "Ready to get the job done?",
+  "ctaReadyBody": "Post your job now and get offers from verified workers near you.",
+  "ctaWorkerTitle": "Ready for your next job?",
+  "ctaWorkerBody": "Go online and send offers to customers near you.",
+  "onlineNow": "KaamNow team online"
 }
