@@ -4149,4 +4149,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineNow => 'KaamNow team online';
+
+  @override
+  String get openIt => 'Open';
 }

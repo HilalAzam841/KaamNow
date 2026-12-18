@@ -82,7 +82,18 @@ def notify(user, type, title, body, data=None):
     title, body = render_for(user, title, body)
     notification = Notification.objects.create(user=user, type=type, title=title, body=body, data=data)
     get_push_sender().send(user, title, body, {**data, "type": type, "notification_id": notification.pk})
+    _live(notification)
     return notification
+
+
+def _live(notification):
+    """Tells the user's open app at once (no Firebase needed), so it can show the alert and reload."""
+    from apps.common.realtime import broadcast_to_user
+
+    broadcast_to_user(notification.user_id, "notification", {
+        "id": notification.pk, "type": notification.type, "title": str(notification.title),
+        "body": str(notification.body), "data": notification.data, "created_at": notification.created_at,
+    })
 
 
 def notify_many(users, type, title, body, data=None):
@@ -93,6 +104,8 @@ def notify_many(users, type, title, body, data=None):
     sender = get_push_sender()
     for u, t, b in rendered:
         sender.send(u, t, b, {**data, "type": type})
+    for n in created:
+        _live(n)
     return created
 
 

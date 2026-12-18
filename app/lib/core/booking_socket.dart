@@ -18,9 +18,21 @@ class SocketEvent {
 /// so screens reload from REST after a reconnect.
 class BookingSocket {
   BookingSocket({required this.bookingId, required this.tokens, WebSocketChannel Function(Uri)? connector})
-    : _connector = connector ?? WebSocketChannel.connect;
+    : _connector = connector ?? WebSocketChannel.connect,
+      path = '/ws/bookings/$bookingId/',
+      _retryOnAuth = false;
+
+  /// The signed-in user's own live events (new notifications), on every screen.
+  /// A rejected token is retried too, since the app refreshes its login in the background.
+  BookingSocket.me({required this.tokens, WebSocketChannel Function(Uri)? connector})
+    : _connector = connector ?? WebSocketChannel.connect,
+      bookingId = 0,
+      path = '/ws/me/',
+      _retryOnAuth = true;
 
   final int bookingId;
+  final String path;
+  final bool _retryOnAuth;
   final TokenStore tokens;
   final WebSocketChannel Function(Uri) _connector;
   final _events = StreamController<SocketEvent>.broadcast();
@@ -34,7 +46,7 @@ class BookingSocket {
 
   Stream<SocketEvent> get events => _events.stream;
 
-  Uri get url => Uri.parse('${AppConfig.wsBaseUrl}/ws/bookings/$bookingId/')
+  Uri get url => Uri.parse('${AppConfig.wsBaseUrl}$path')
       .replace(queryParameters: {'token': tokens.access ?? ''});
 
   void connect() {
@@ -74,7 +86,7 @@ class BookingSocket {
     if (wasConnected) _events.add(SocketEvent('socket.closed', const {}));
     final code = _channel?.closeCode;
     // 4401 = bad token, 4404 = not a participant: retrying will not help.
-    if (_closed || code == 4401 || code == 4404) return;
+    if (_closed || code == 4404 || (code == 4401 && !_retryOnAuth)) return;
     _attempt++;
     final delay = Duration(seconds: (1 << _attempt.clamp(0, 5)));
     _retry?.cancel();

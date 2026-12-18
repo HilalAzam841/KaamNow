@@ -4070,6 +4070,55 @@ paths:
                 items:
                   $ref: '#/components/schemas/WorkerBalance'
           description: ''
+  /api/v1/admin/workers/:
+    get:
+      operationId: admin_workers_list
+      description: Every worker by approval status, so an admin can also undo a decision.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - pending
+          - rejected
+          - verified
+        description: Waiting for approval (default), approved or rejected.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminWorkerList'
+          description: ''
   /api/v1/admin/workers/{id}/:
     get:
       operationId: admin_workers_retrieve
@@ -4179,6 +4228,7 @@ paths:
   /api/v1/admin/workers/pending/:
     get:
       operationId: admin_workers_pending_list
+      description: Workers waiting for an admin to approve them, oldest first.
       parameters:
       - name: ordering
         required: false
