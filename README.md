@@ -48,6 +48,7 @@ unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 | Real-time chat: REST history + WebSocket delivery, read receipts, participants only | `apps/chat` |
 | Live worker location: REST + WebSocket, distance and ETA to the job, short trail, 30-day retention | `apps/tracking` |
 | WebSocket booking channel (chat, location, status events) with JWT auth and origin check | `apps/chat/consumers.py`, `config/asgi.py` |
+| Personal live channel `ws/me/`: every new notification (offer accepted, new job, message...) reaches the signed-in user at once, even without Firebase; the app shows an alert with an Open button, updates the bell and reloads open lists (job feed, My Offers, bookings) | `apps/notifications/consumers.py`, `app/lib/ui/shell/home_shell.dart` |
 | Firebase push notifications (device tokens, FCM HTTP v1 sender in Celery, dead-token cleanup) | `apps/notifications` |
 | JazzCash hosted checkout with `pp_SecureHash` request signing and callback verification | `apps/billing/gateways/jazzcash.py` |
 | Easypaisa hosted checkout (AES-encrypted request) with server-to-server inquiry before settling | `apps/billing/gateways/easypaisa.py` |
@@ -773,6 +774,14 @@ and `eta_minutes`), `booking.status`, `error`, `pong`. Each event is `{"type": .
 Every event is also available over REST, so the socket is a convenience rather than the only
 source of data: an app that reconnects can always catch up with `GET /bookings/{id}/messages/` and
 `GET /bookings/{id}/location/`.
+
+**Personal channel.** `wss://<host>/ws/me/?token=<access token>` carries the signed-in user's own
+events. Every new notification is pushed as
+`{"type": "notification", "data": {"id", "type", "title", "body", "data", "created_at"}}` (for example
+`offer_accepted` with `{"booking_id", "offer_id"}` for the worker whose offer was accepted). Only the
+user the notification belongs to receives it. Close code `4401` means not authenticated; the app
+reconnects after refreshing its login. It accepts `{"type": "ping"}` and answers `pong`. The same
+notifications are listed by `GET /notifications/`, so after a reconnect the app reloads from REST.
 
 ---
 

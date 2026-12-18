@@ -4,7 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/booking_socket.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
+import '../../models/models.dart';
+import '../account/notifications_screen.dart' show notificationTarget;
 import '../../l10n/l10n.dart';
 import '../theme.dart';
 import 'profile_menu.dart';
@@ -101,12 +105,44 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _unread = 0;
   Timer? _timer;
+  late final BookingSocket _live = BookingSocket.me(tokens: context.read<Session>().tokens, connector: liveSocketConnector);
+  StreamSubscription<SocketEvent>? _liveSub;
 
   @override
   void initState() {
     super.initState();
     _poll();
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => _poll());
+    // New notifications arrive here at once (offer accepted, new job, message...), even without
+    // Firebase push: show them, update the bell and let open lists reload.
+    _liveSub = _live.events.listen(_onLive);
+    _live.connect();
+  }
+
+  void _onLive(SocketEvent e) {
+    if (!mounted) return;
+    if (e.type == 'socket.open') {
+      // Back online: catch up on anything missed while disconnected.
+      _poll();
+      liveRefresh.value++;
+      return;
+    }
+    if (e.type != 'notification') return;
+    final n = AppNotification.fromJson(e.data);
+    setState(() => _unread++);
+    liveRefresh.value++;
+    final session = context.read<Session>();
+    final target = notificationTarget(n,
+        isWorker: session.user?.isWorker == true, isAdmin: session.user?.isAdmin == true);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      key: const Key('live-alert'),
+      duration: const Duration(seconds: 8),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(n.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        if (n.body.isNotEmpty) Text(n.body),
+      ]),
+      action: target == null ? null : SnackBarAction(label: context.t.openIt, onPressed: () => context.push(target)),
+    ));
   }
 
   Future<void> _poll() async {
@@ -125,6 +161,8 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     _timer?.cancel();
+    _liveSub?.cancel();
+    _live.close();
     super.dispose();
   }
 

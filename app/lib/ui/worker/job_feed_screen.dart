@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -33,11 +34,13 @@ class _JobFeedScreenState extends State<JobFeedScreen> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(widget.refreshEvery, (_) => _refresh());
+    liveRefresh.addListener(_refresh);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    liveRefresh.removeListener(_refresh);
     super.dispose();
   }
 

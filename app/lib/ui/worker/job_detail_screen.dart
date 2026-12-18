@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../api/kaamnow_api.dart';
 import '../../core/api_exception.dart';
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -37,6 +38,14 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   void initState() {
     super.initState();
     _load();
+    // When the customer answers (accepts, counters or rejects), show it without a manual refresh.
+    liveRefresh.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    liveRefresh.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {

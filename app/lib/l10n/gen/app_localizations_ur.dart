@@ -4154,4 +4154,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get onlineNow => 'کام ناؤ ٹیم آن لائن ہے';
+
+  @override
+  String get openIt => 'کھولیں';
 }

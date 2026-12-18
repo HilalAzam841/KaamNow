@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -17,6 +18,25 @@ class MyOffersScreen extends StatefulWidget {
 
 class _MyOffersScreenState extends State<MyOffersScreen> {
   String? _status = 'pending';
+
+  /// Bumped when something new arrives (e.g. an offer was accepted), to reload the list.
+  int _live = 0;
+
+  void _onLive() {
+    if (mounted) setState(() => _live++);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    liveRefresh.addListener(_onLive);
+  }
+
+  @override
+  void dispose() {
+    liveRefresh.removeListener(_onLive);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +61,7 @@ class _MyOffersScreenState extends State<MyOffersScreen> {
         ),
         Expanded(
           child: Loader<Paged<WorkerOffer>>(
-            key: ValueKey(_status),
+            key: ValueKey('$_status-$_live'),
             load: () => api.myOffers(status: _status),
             builder: (context, page, reload) {
               if (page.results.isEmpty) {

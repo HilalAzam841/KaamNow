@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -16,6 +17,24 @@ class BookingsScreen extends StatefulWidget {
 }
 
 class _BookingsScreenState extends State<BookingsScreen> {
+  int _live = 0;
+
+  void _onLive() {
+    if (mounted) setState(() => _live++);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    liveRefresh.addListener(_onLive);
+  }
+
+  @override
+  void dispose() {
+    liveRefresh.removeListener(_onLive);
+    super.dispose();
+  }
+
   String _filter = 'active';
 
   /// Customer taps "Job completed" on a card: confirm, close the job, then open it so they can
@@ -50,7 +69,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
         ),
         Expanded(
           child: Loader<Paged<Booking>>(
-            key: ValueKey(_filter),
+            key: ValueKey('$_filter-$_live'),
             load: () async {
               if (_filter != 'active') return session.api.bookings(status: _filter);
               final all = await session.api.bookings();
