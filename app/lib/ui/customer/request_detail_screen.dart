@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/kaamnow_api.dart';
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -43,12 +44,17 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
   void initState() {
     super.initState();
     _load();
-    // New offers arrive as notifications; poll so the list stays fresh while open.
-    _poll = Timer.periodic(const Duration(seconds: 15), (_) => _load(quiet: true));
+    // New and changed offers arrive over the live connection: reload at once. The poll is a
+    // fallback for when the connection is down.
+    liveRefresh.addListener(_onLive);
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) => _load(quiet: true));
   }
+
+  void _onLive() => _load(quiet: true);
 
   @override
   void dispose() {
+    liveRefresh.removeListener(_onLive);
     _poll?.cancel();
     super.dispose();
   }

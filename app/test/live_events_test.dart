@@ -114,4 +114,47 @@ void main() {
     channels.single.server.add(jsonEncode({'type': 'pong'}));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('customer: a new offer shows on the job page at once, with the alert', (tester) async {
+    screen(tester, const Size(400, 860));
+    final h = await signedIn(tester);
+    var offers = <Object>[];
+    h.backend.on('GET /requests/11/', (_) => ok(requestJson()));
+    h.backend.on('GET /requests/11/offers/', (_) => ok({'count': offers.length, 'next': null, 'previous': null, 'results': offers}));
+    GoRouter.of(tester.element(find.byType(HomeShell))).go('/requests/11');
+    await tester.pumpAndSettle();
+    final before = h.backend.callsTo('GET /requests/11/offers/').length;
+
+    // The worker sends an offer: the server pushes a silent refresh and the alert.
+    offers = [offerJson()];
+    channels.single.server.add(jsonEncode({'type': 'refresh', 'data': {'what': 'offers', 'request_id': 11, 'offer_id': 3}}));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(h.backend.callsTo('GET /requests/11/offers/').length, greaterThan(before), reason: 'reloads without waiting');
+    expect(find.byKey(const Key('live-alert')), findsNothing, reason: 'a refresh alone shows no alert');
+
+    channels.single.server.add(jsonEncode({
+      'type': 'notification',
+      'data': {'id': 92, 'type': 'new_offer', 'title': 'New offer received', 'body': 'Bilal offered Rs 1,500.',
+               'data': {'request_id': 11, 'offer_id': 3}, 'created_at': '2026-12-21T07:00:00Z'},
+    }));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('New offer received'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('customer: My requests reloads when a job or offer changes', (tester) async {
+    screen(tester, const Size(400, 860));
+    final h = await signedIn(tester);
+    h.backend.on('GET /requests/', (_) => ok({'count': 1, 'next': null, 'previous': null, 'results': [requestJson()]}));
+    GoRouter.of(tester.element(find.byType(HomeShell))).go('/requests');
+    await tester.pumpAndSettle();
+    final before = h.backend.callsTo('GET /requests/').length;
+    expect(before, greaterThan(0));
+
+    channels.single.server.add(jsonEncode({'type': 'refresh', 'data': {'what': 'offers', 'request_id': 11}}));
+    await tester.pumpAndSettle();
+    expect(h.backend.callsTo('GET /requests/').length, greaterThan(before));
+  });
 }

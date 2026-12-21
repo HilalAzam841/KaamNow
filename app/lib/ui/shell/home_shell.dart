@@ -127,6 +127,12 @@ class _HomeShellState extends State<HomeShell> {
       liveRefresh.value++;
       return;
     }
+    if (e.type == 'refresh') {
+      // A job or offer changed (posted, offered, countered, booked, cancelled...): reload open lists
+      // quietly. Changes that matter to the user also come as a notification with an alert.
+      liveRefresh.value++;
+      return;
+    }
     if (e.type != 'notification') return;
     final n = AppNotification.fromJson(e.data);
     setState(() => _unread++);
