@@ -35,7 +35,7 @@ class AdminUser {
   final List<String> services;
 
   /// "Gulberg, Lahore", "Lahore", or '' when unknown.
-  String get place => [if (area.isNotEmpty) area, if (cityName != null) cityName!].join(', ');
+  String get place => [if (area.isNotEmpty) area, ?cityName].join(', ');
 }
 
 /// One line of the user counts: a city, an area or a service.
