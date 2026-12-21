@@ -148,7 +148,11 @@ class RatingLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.star_rounded, size: 18, color: Colors.amber),
         const SizedBox(width: 2),
-        Text(count == 0 ? context.t.ratingNew : '${double.tryParse(rating)?.toStringAsFixed(1) ?? rating} ($count)'),
+        // Flexible: on a narrow offer card the line shortens instead of overflowing.
+        Flexible(
+          child: Text(count == 0 ? context.t.ratingNew : '${double.tryParse(rating)?.toStringAsFixed(1) ?? rating} ($count)',
+              overflow: TextOverflow.ellipsis),
+        ),
       ]);
 }
 
