@@ -15,11 +15,26 @@ class SuspendUserSerializer(serializers.Serializer):
 
 
 class AdminUserSerializer(serializers.ModelSerializer):
+    city_name = serializers.SerializerMethodField()
+    services = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = ["id", "phone", "email", "full_name", "role", "is_active", "is_suspended", "suspended_reason",
-                  "date_joined", "last_login"]
+                  "date_joined", "last_login", "city", "city_name", "area", "services"]
         read_only_fields = fields
+
+    def get_city_name(self, obj) -> str | None:
+        return obj.city.display_name if obj.city_id else None
+
+    def get_services(self, obj) -> list[str]:
+        """Names of the services a worker offers (empty for customers and admins)."""
+        if obj.role != User.Role.WORKER:
+            return []
+        profile = getattr(obj, "worker_profile", None)
+        if profile is None:
+            return []
+        return [s.category.display_name for s in profile.services.all() if s.is_active]
 
 
 class AuditLogSerializer(serializers.ModelSerializer):

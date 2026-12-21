@@ -2,7 +2,7 @@ import mimetypes
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Avg, Count, Q, Sum
+from django.db.models import Avg, Count, Prefetch, Q, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
@@ -49,6 +49,8 @@ from apps.billing.serializers import (
     SubscriptionPlanSerializer,
     WorkerSubscriptionSerializer,
 )
+from apps.catalog.models import ServiceCategory, WorkerService
+from apps.cities.models import City
 from apps.common.permissions import IsPlatformAdmin
 from apps.jobs.models import Booking, ServiceRequest
 from apps.jobs.serializers import BookingSerializer, ServiceRequestSerializer
@@ -188,13 +190,113 @@ class WorkerDocumentFileView(AdminAPIView):
         return response
 
 
-@extend_schema(tags=["admin"])
+PLACE_PARAMS = [
+    OpenApiParameter("city", str, description="City id, or 'none' for users with no city."),
+    OpenApiParameter("area", str, description="Area inside the city, e.g. 'Gulberg' (any letter case)."),
+]
+
+
+def _place_filter(request, qs, with_area=True):
+    """Narrow users to ?city= (id or 'none') and ?area=."""
+    city = (request.query_params.get("city") or "").strip()
+    if city == "none":
+        qs = qs.filter(city__isnull=True)
+    elif city:
+        if not city.isdigit():
+            raise ValidationError({"city": "Use a city id or 'none'."})
+        qs = qs.filter(city_id=int(city))
+    area = (request.query_params.get("area") or "").strip() if with_area else ""
+    if area:
+        qs = qs.filter(area__iexact=area)
+    return qs
+
+
+def _category_filter(request, qs):
+    """Narrow to workers offering ?category= (a service category slug)."""
+    slug = (request.query_params.get("category") or "").strip()
+    if slug:
+        ids = WorkerService.objects.filter(category__slug=slug, is_active=True).values("worker__user_id")
+        qs = qs.filter(role=User.Role.WORKER, pk__in=ids)
+    return qs
+
+
+@extend_schema(tags=["admin"], parameters=[
+    *PLACE_PARAMS, OpenApiParameter("category", str, description="Workers offering this service (category slug)."),
+])
 class AdminUsersView(generics.ListAPIView):
     permission_classes = [IsPlatformAdmin]
     serializer_class = AdminUserSerializer
     filterset_fields = ["role", "is_suspended", "is_active"]
     search_fields = ["full_name", "phone", "email"]
-    queryset = User.objects.all().order_by("-date_joined")
+
+    def get_queryset(self):
+        qs = User.objects.select_related("city").prefetch_related(
+            Prefetch("worker_profile__services",
+                     queryset=WorkerService.objects.filter(is_active=True).select_related("category")),
+        ).order_by("-date_joined")
+        return _category_filter(self.request, _place_filter(self.request, qs))
+
+
+def _role_counts(qs):
+    return qs.aggregate(
+        total=Count("pk"),
+        customers=Count("pk", filter=Q(role=User.Role.CUSTOMER)),
+        workers=Count("pk", filter=Q(role=User.Role.WORKER)),
+        admins=Count("pk", filter=Q(role=User.Role.ADMIN)),
+        suspended=Count("pk", filter=Q(is_suspended=True)),
+    )
+
+
+@extend_schema(tags=["admin"], parameters=PLACE_PARAMS, responses={200: dict})
+class AdminUserStatsView(AdminAPIView):
+    """Counts for the Users screen: by role, by city, by area (when a city is picked) and workers per service.
+
+    Role and service counts follow ?city= and ?area=; the city list always covers everyone.
+    """
+
+    def get(self, request):
+        people = User.objects.filter(role__in=[User.Role.CUSTOMER, User.Role.WORKER])
+        scoped = _place_filter(request, User.objects.all())
+        by_place = dict(customers=Count("pk", filter=Q(role=User.Role.CUSTOMER)),
+                        workers=Count("pk", filter=Q(role=User.Role.WORKER)), total=Count("pk"))
+
+        city_rows = {r["city"]: r for r in people.values("city").annotate(**by_place)}
+        cities = []
+        for city in City.objects.order_by("sort_order", "name"):
+            row = city_rows.get(city.pk, {})
+            cities.append({"id": city.pk, "name": city.display_name, "is_active": city.is_active,
+                           "customers": row.get("customers", 0), "workers": row.get("workers", 0),
+                           "total": row.get("total", 0)})
+        none = city_rows.get(None, {})
+        no_city = {"customers": none.get("customers", 0), "workers": none.get("workers", 0),
+                   "total": none.get("total", 0)}
+
+        areas = []
+        city_param = (request.query_params.get("city") or "").strip()
+        if city_param:
+            in_city = _place_filter(request, people, with_area=False)
+            groups = {}
+            for r in in_city.exclude(area="").values("area").annotate(**by_place):
+                key = r["area"].strip().lower()
+                g = groups.setdefault(key, {"area": r["area"].strip(), "customers": 0, "workers": 0, "total": 0})
+                for k in ("customers", "workers", "total"):
+                    g[k] += r[k]
+            areas = sorted(groups.values(), key=lambda g: (-g["total"], g["area"].lower()))
+            unknown = in_city.filter(area="").count()
+            if unknown:
+                areas.append({"area": "", "customers": in_city.filter(area="", role=User.Role.CUSTOMER).count(),
+                              "workers": in_city.filter(area="", role=User.Role.WORKER).count(), "total": unknown})
+
+        worker_ids = scoped.filter(role=User.Role.WORKER).values("pk")
+        categories = [
+            {"slug": c.slug, "name": c.display_name, "workers": c.workers}
+            for c in ServiceCategory.objects.filter(is_active=True).annotate(workers=Count(
+                "worker_services__worker__user", distinct=True,
+                filter=Q(worker_services__is_active=True, worker_services__worker__user__in=worker_ids),
+            )).order_by("sort_order", "name")
+        ]
+        return Response({**_role_counts(scoped), "cities": cities, "no_city": no_city, "areas": areas,
+                         "categories": categories})
 
 
 class SuspendUserView(AdminAPIView):

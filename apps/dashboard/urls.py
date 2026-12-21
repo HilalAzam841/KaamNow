@@ -59,6 +59,7 @@ urlpatterns = [
     path("worker-balances/", views.WorkerBalancesView.as_view(), name="admin-worker-balances"),
     path("documents/<int:pk>/file/", views.WorkerDocumentFileView.as_view(), name="admin-document-file"),
     path("users/", views.AdminUsersView.as_view(), name="admin-users"),
+    path("users/stats/", views.AdminUserStatsView.as_view(), name="admin-user-stats"),
     path("users/<int:pk>/suspend/", views.SuspendUserView.as_view(), name="admin-user-suspend"),
     path("users/<int:pk>/reactivate/", views.ReactivateUserView.as_view(), name="admin-user-reactivate"),
     path("requests/", views.AdminRequestsView.as_view(), name="admin-requests"),

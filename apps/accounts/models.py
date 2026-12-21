@@ -80,6 +80,15 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     phone_verified_at = models.DateTimeField(
         null=True, blank=True, help_text="When the user confirmed this phone number with an SMS code."
     )
+    # Where the user is, for admin filters and counts. Worked out by apps.cities.user_location from a
+    # worker's base location or a customer's saved address / latest job. Not set by hand.
+    city = models.ForeignKey(
+        "cities.City", on_delete=models.SET_NULL, null=True, blank=True, related_name="users",
+        help_text="City the user is in. Worked out from their location; not set by hand.",
+    )
+    area = models.CharField(
+        max_length=100, blank=True, db_index=True, help_text="Area inside the city, e.g. 'Gulberg'.",
+    )
 
     objects = UserManager()
 
