@@ -2,7 +2,8 @@ import 'models.dart';
 
 class AdminUser {
   AdminUser({required this.id, required this.phone, required this.fullName, required this.role, this.email,
-      this.isActive = true, this.isSuspended = false, this.suspendedReason = '', this.dateJoined, this.lastLogin});
+      this.isActive = true, this.isSuspended = false, this.suspendedReason = '', this.dateJoined, this.lastLogin,
+      this.cityName, this.area = '', this.services = const []});
   factory AdminUser.fromJson(Map<String, dynamic> j) => AdminUser(
         id: parseInt(j['id']),
         phone: str(j['phone']),
@@ -14,6 +15,9 @@ class AdminUser {
         suspendedReason: str(j['suspended_reason']),
         dateJoined: parseDate(j['date_joined']),
         lastLogin: parseDate(j['last_login']),
+        cityName: j['city_name'] as String?,
+        area: str(j['area']),
+        services: [for (final s in (j['services'] is List ? j['services'] as List : const [])) str(s)],
       );
   final int id;
   final String phone;
@@ -25,6 +29,56 @@ class AdminUser {
   final String suspendedReason;
   final DateTime? dateJoined;
   final DateTime? lastLogin;
+  final String? cityName;
+  final String area;
+  /// Services a worker offers, e.g. ['Electrician', 'AC technician'].
+  final List<String> services;
+
+  /// "Gulberg, Lahore", "Lahore", or '' when unknown.
+  String get place => [if (area.isNotEmpty) area, ?cityName].join(', ');
+}
+
+/// One line of the user counts: a city, an area or a service.
+class UserCount {
+  UserCount({required this.key, required this.name, this.customers = 0, this.workers = 0, this.total = 0});
+  final String key;
+  final String name;
+  final int customers;
+  final int workers;
+  final int total;
+}
+
+/// Counts for the admin Users screen (`/admin/users/stats/`).
+class AdminUserStats {
+  AdminUserStats({this.total = 0, this.customers = 0, this.workers = 0, this.admins = 0, this.suspended = 0,
+      this.cities = const [], this.noCity, this.areas = const [], this.services = const []});
+  factory AdminUserStats.fromJson(Map<String, dynamic> j) {
+    List<Map<String, dynamic>> rows(Object? v) => [for (final r in (v is List ? v : const [])) asMap(r)];
+    UserCount count(Map<String, dynamic> r, String key, String name) => UserCount(
+        key: key, name: name, customers: parseInt(r['customers']), workers: parseInt(r['workers']),
+        total: parseInt(r['total'] ?? r['workers']));
+    final none = j['no_city'] is Map ? asMap(j['no_city']) : null;
+    return AdminUserStats(
+      total: parseInt(j['total']),
+      customers: parseInt(j['customers']),
+      workers: parseInt(j['workers']),
+      admins: parseInt(j['admins']),
+      suspended: parseInt(j['suspended']),
+      cities: [for (final r in rows(j['cities'])) count(r, '${r['id']}', str(r['name']))],
+      noCity: none == null ? null : count(none, 'none', 'No city yet'),
+      areas: [for (final r in rows(j['areas'])) count(r, str(r['area']), str(r['area']).isEmpty ? 'Area not set' : str(r['area']))],
+      services: [for (final r in rows(j['categories'])) count(r, str(r['slug']), str(r['name']))],
+    );
+  }
+  final int total;
+  final int customers;
+  final int workers;
+  final int admins;
+  final int suspended;
+  final List<UserCount> cities;
+  final UserCount? noCity;
+  final List<UserCount> areas;
+  final List<UserCount> services;
 }
 
 class AdminDocument {

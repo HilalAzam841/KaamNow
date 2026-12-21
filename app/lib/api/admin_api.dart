@@ -36,13 +36,21 @@ class AdminApi {
   Future<(Uint8List, String)> documentFile(int id) => client.getBytes('/admin/documents/$id/file/');
 
   // ---- users -------------------------------------------------------------
-  Future<Paged<AdminUser>> users({String? role, String? search, bool? suspended, int page = 1}) async =>
+  /// [city] is a city id or 'none'; [category] is a service slug (workers offering it).
+  Future<Paged<AdminUser>> users({String? role, String? search, bool? suspended, String? city, String? area,
+          String? category, int page = 1}) async =>
       Paged.parse(await client.get('/admin/users/', query: {
         'role': role,
         'search': search,
         'is_suspended': suspended,
+        'city': city,
+        'area': area,
+        'category': category,
         'page': page,
       }), AdminUser.fromJson);
+  /// Counts by role, city, area (when a city is given) and service.
+  Future<AdminUserStats> userStats({String? city, String? area}) async =>
+      AdminUserStats.fromJson(asMap(await client.get('/admin/users/stats/', query: {'city': city, 'area': area})));
   Future<AdminUser> suspendUser(int id, String reason) async =>
       AdminUser.fromJson(asMap(await client.post('/admin/users/$id/suspend/', body: {'reason': reason})));
   Future<AdminUser> reactivateUser(int id) async =>

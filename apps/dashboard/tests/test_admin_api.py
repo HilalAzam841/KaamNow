@@ -10,7 +10,7 @@ pytestmark = pytest.mark.django_db
 A = "/api/v1/admin/"
 
 ADMIN_GET_ENDPOINTS = ["dashboard/", "workers/", "workers/pending/", "bookings/", "revenue/", "commissions/", "reports/",
-                       "users/", "requests/", "audit-logs/", "settings/commission/"]
+                       "users/", "users/stats/", "requests/", "audit-logs/", "settings/commission/"]
 
 
 class TestAdminPermissions:

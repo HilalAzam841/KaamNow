@@ -262,6 +262,57 @@ void main() {
       expect(find.text('Reactivate'), findsOneWidget);
     });
 
+    testWidgets('filters users by trade, city and area and shows the counts', (tester) async {
+      final h = await adminHarness();
+      h.backend.on('GET /admin/users/', (_) => ok(paged([adminUserJson()])));
+      h.backend.on('GET /admin/users/stats/', (r) {
+        final inLahore = r.url.queryParameters['city'] == '1';
+        return ok({
+          'total': inLahore ? 7 : 10, 'customers': inLahore ? 4 : 6, 'workers': 3, 'admins': 1, 'suspended': 0,
+          'cities': [
+            {'id': 1, 'name': 'Lahore', 'customers': 4, 'workers': 3, 'total': 7},
+            {'id': 2, 'name': 'Peshawar', 'customers': 2, 'workers': 0, 'total': 2},
+          ],
+          'no_city': {'customers': 0, 'workers': 0, 'total': 0},
+          'areas': inLahore
+              ? [{'area': 'Gulberg', 'customers': 2, 'workers': 2, 'total': 4}]
+              : <Object>[],
+          'categories': [
+            {'slug': 'electrician', 'name': 'Electrician', 'workers': 2},
+            {'slug': 'plumber', 'name': 'Plumber', 'workers': 1},
+          ],
+        });
+      });
+      await pumpAdmin(tester, h);
+      await tester.tap(find.text('Users').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Everyone: 6 customers · 3 workers'), findsOneWidget);
+
+      await tester.tap(find.text('Workers (3)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Electrician (2)'));
+      await tester.pumpAndSettle();
+      var q = h.backend.callsTo('GET /admin/users/').last.url.queryParameters;
+      expect(q['role'], 'worker');
+      expect(q['category'], 'electrician');
+
+      await tester.tap(find.byKey(const Key('city-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lahore (7)').last);
+      await tester.pumpAndSettle();
+      expect(h.backend.callsTo('GET /admin/users/stats/').last.url.queryParameters['city'], '1');
+      expect(find.text('Lahore: 4 customers · 3 workers'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('area-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gulberg (4)').last);
+      await tester.pumpAndSettle();
+      q = h.backend.callsTo('GET /admin/users/').last.url.queryParameters;
+      expect(q['city'], '1');
+      expect(q['area'], 'Gulberg');
+      expect(q['category'], 'electrician');
+    });
+
     testWidgets('changing the commission asks for confirmation and sends only what changed', (tester) async {
       final h = await adminHarness();
       var settings = {'commission_percent': '10.00', 'emergency_fee': '300.00', 'emergency_enabled': true,
