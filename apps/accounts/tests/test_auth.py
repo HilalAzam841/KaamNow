@@ -170,6 +170,15 @@ class TestPasswordReset:
         assert resp.status_code == 200
         assert len(mail.outbox) == 0
 
+    def test_mail_server_down_gives_the_same_answer(self, api, make_customer, settings):
+        make_customer(email="reset@example.com")
+        settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+        settings.EMAIL_HOST = ""  # as in deploy/.env before email is set up
+        known = api.post("/api/v1/auth/password-reset/", {"email": "reset@example.com"})
+        unknown = api.post("/api/v1/auth/password-reset/", {"email": "nobody@example.com"})
+        assert known.status_code == unknown.status_code == 200
+        assert data(known) == data(unknown)
+
     def test_bad_token(self, api, customer):
         resp = api.post("/api/v1/auth/password-reset/confirm/", {"uid": "MQ", "token": "bad", "new_password": "Brand-N3w-Pass"})
         assert resp.status_code == 400

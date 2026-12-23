@@ -4,6 +4,7 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
+from apps.common.images import MAX_SIDE
 from apps.dashboard.models import AuditLog
 from apps.notifications.models import Notification
 from apps.portfolio import services
@@ -38,7 +39,7 @@ class TestUpload:
         assert body["caption"] == "New wiring in a kitchen" and body["is_hidden"] is False
         photo = PortfolioPhoto.objects.get()
         with Image.open(photo.image.path) as saved:
-            assert max(saved.size) == services.MAX_SIDE
+            assert max(saved.size) == MAX_SIDE
             assert saved.size[1] > saved.size[0]  # turned upright from the orientation tag
             exif = saved.getexif()
             assert not exif.get_ifd(0x8825) and 0x010F not in exif and 0x0112 not in exif

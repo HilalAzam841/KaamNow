@@ -148,7 +148,7 @@ class TestSharing:
         resp = share(customer, booking)
         assert resp.status_code == 201
         url = data(resp)["url"]
-        assert url.startswith("https://app.kaamnow.pk/share/")
+        assert url.startswith("https://app.kaamnow.pk/#/share/")
         # Only a hash is stored.
         assert token_of(url) not in TripShare.objects.get().token_hash
         public = api.get(f"/api/v1/safety/shared/{token_of(url)}/")

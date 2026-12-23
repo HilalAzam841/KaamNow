@@ -146,11 +146,16 @@ class PasswordResetRequestView(APIView):
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
             link = settings.PASSWORD_RESET_URL.format(uid=uid, token=token)
-            send_mail(
-                "Reset your KaamNow password",
-                f"Use this link to reset your password: {link}\nIf you did not request this, ignore this email.",
-                None, [user.email],
-            )
+            try:
+                send_mail(
+                    "Reset your KaamNow password",
+                    f"Use this link to reset your password: {link}\nIf you did not request this, ignore this email.",
+                    None, [user.email],
+                )
+            except OSError:  # includes SMTPException
+                # Email is not set up or the mail server is down. Same answer as always, so an error
+                # never shows that the account exists.
+                logger.exception("Could not send the password reset email to user %s", user.pk)
         # Same response whether or not the account exists (prevents account enumeration).
         return Response({
             "detail": _("If an account matches, password reset instructions have been sent."),

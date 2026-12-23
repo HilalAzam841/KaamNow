@@ -5,6 +5,7 @@ from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.catalog.models import WorkerService
+from apps.common.images import clean_image
 from apps.common.validators import normalize_cnic, normalize_pk_phone, validate_document_upload
 
 from .models import User, WorkerDocument, WorkerProfile
@@ -44,6 +45,9 @@ class UserSerializer(serializers.ModelSerializer):
                 request = self.context.get("request")
                 data["avatar"] = request.build_absolute_uri(picture.url) if request else picture.url
         return data
+
+    def validate_avatar(self, value):
+        return clean_image(value) if value else value
 
     def validate_email(self, value):
         if not value:
@@ -223,6 +227,9 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
             cache = self.context["_active_cities"] = active_cities()
         city = city_for_point(obj.base_latitude, obj.base_longitude, cache)
         return city.display_name if city else None
+
+    def validate_profile_picture(self, value):
+        return clean_image(value) if value else value
 
     def validate_cnic_number(self, value):
         try:
