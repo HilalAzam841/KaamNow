@@ -16,6 +16,7 @@ from apps.accounts.models import WorkerProfile
 from apps.common.exceptions import BusinessRuleError
 from apps.common.geo import bounding_box, get_geo_backend, haversine_km
 from apps.common.i18n import category_name, money, t
+from apps.common.images import clean_image
 from apps.notifications.models import Notification
 from apps.notifications.services import notify, notify_many
 
@@ -171,7 +172,8 @@ def create_service_request(customer, images=None, **data):
         raise BusinessRuleError(_("Emergency jobs go to every worker nearby. Turn off emergency to book one worker."))
     service_request = ServiceRequest.objects.create(customer=customer, **data)
     for image in images or []:
-        ServiceRequestImage.objects.create(request=service_request, image=image)
+        # Every nearby worker sees these, so the photo must not carry the home's GPS position.
+        ServiceRequestImage.objects.create(request=service_request, image=clean_image(image))
 
     if invited is not None:
         # Book again: only this worker hears about the job. Raising here rolls the request back.

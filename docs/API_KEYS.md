@@ -65,6 +65,7 @@ minimum payout, commission debt limit, invite rewards and the discount cap from 
 | `MIN_OFFER_PRICE`, `MAX_OFFER_PRICE` | `100`, `1000000` | Allowed offer range in rupees |
 | `ONLINE_PAYMENT_TTL_MINUTES` | `30` | How long an online checkout stays open |
 | `INVITE_URL` | `https://<DOMAIN>/#/register?ref={code}` (set by Docker Compose) | The invite link people share; `{code}` is replaced with their invite code |
+| `TRIP_SHARE_URL` | `https://<DOMAIN>/#/share/{token}` (set by Docker Compose) | The link family gets from "Share with family" and SOS |
 | `MIN_ANDROID_VERSION`, `MIN_IOS_VERSION`, `MIN_WEB_VERSION` | `1.0.0` | Older apps are asked to update |
 | `BACKUP_KEEP_DAYS` | `14` | Days of daily database backups to keep |
 | `LOG_LEVEL` | `INFO` | Server log detail |

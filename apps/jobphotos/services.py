@@ -61,7 +61,7 @@ def _require_worker(booking, user):
 
 
 def add_photo(booking, user, *, kind, image, caption=""):
-    from apps.portfolio.services import clean_image
+    from apps.common.images import clean_image
 
     _require_worker(booking, user)
     picture = clean_image(image)  # outside the lock: decoding can take a moment

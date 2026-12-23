@@ -5,42 +5,20 @@ shrunk to at most 1600 px, and saved without EXIF, so no GPS position or camera 
 Admins can hide a photo (the worker is told why); hidden photos are never shown publicly.
 """
 
-import io
-
-from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from PIL import Image, ImageOps
 from rest_framework import status as http_status
 
 from apps.common.exceptions import BusinessRuleError
 from apps.common.i18n import t
+from apps.common.images import clean_image
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
 from .models import PortfolioPhoto
 
 MAX_PHOTOS = 12
-MAX_SIDE = 1600
-
-
-def clean_image(upload):
-    """Returns a ContentFile with the picture only: upright, at most MAX_SIDE px, no metadata."""
-    upload.seek(0)
-    with Image.open(upload) as img:
-        img = ImageOps.exif_transpose(img)
-        has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
-        img = img.convert("RGBA" if has_alpha else "RGB")
-        img.thumbnail((MAX_SIDE, MAX_SIDE))
-        out = io.BytesIO()
-        if has_alpha:
-            img.save(out, format="PNG", optimize=True)
-            ext = "png"
-        else:
-            img.save(out, format="JPEG", quality=85, optimize=True)
-            ext = "jpg"
-    return ContentFile(out.getvalue(), name=f"photo.{ext}")
 
 
 def visible_photos(worker):

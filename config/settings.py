@@ -426,12 +426,15 @@ EMAIL_HOST = env("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(env("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+# Give up on a mail server that does not answer, so the request does not hang.
+EMAIL_TIMEOUT = int(env("EMAIL_TIMEOUT", "10"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "KaamNow <no-reply@kaamnow.pk>")
-PASSWORD_RESET_URL = env("PASSWORD_RESET_URL", "https://app.kaamnow.pk/reset-password?uid={uid}&token={token}")
+PASSWORD_RESET_URL = env("PASSWORD_RESET_URL", "https://app.kaamnow.pk/#/reset-password?uid={uid}&token={token}")
+# Private link to follow a job, sent to family by "Share with family" and SOS.
+TRIP_SHARE_URL = env("TRIP_SHARE_URL", "https://app.kaamnow.pk/#/share/{token}")
 # Link people share to invite friends; {code} is the inviter's code.
-TRIP_SHARE_URL = env("TRIP_SHARE_URL", "https://app.kaamnow.pk/share/{token}")
-INVITE_URL = env("INVITE_URL", "https://app.kaamnow.pk/register?ref={code}")
+INVITE_URL = env("INVITE_URL", "https://app.kaamnow.pk/#/register?ref={code}")
 
 # --- Security hardening -----------------------------------------------------
 SECURE_CONTENT_TYPE_NOSNIFF = True

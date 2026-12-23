@@ -57,7 +57,7 @@ def _lock_own_review(review, customer):
 @transaction.atomic
 def add_photo(review, customer, image):
     """Adds a photo to the customer's own review (up to MAX_REVIEW_PHOTOS). Location data is removed."""
-    from apps.portfolio.services import clean_image
+    from apps.common.images import clean_image
 
     review = _lock_own_review(review, customer)
     count = review.photos.count()

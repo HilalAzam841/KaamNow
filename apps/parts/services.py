@@ -75,7 +75,7 @@ def _locked_booking(booking):
 
 
 def add_part(booking, user, *, name, quantity, unit_price, receipt=None):
-    from apps.portfolio.services import clean_image
+    from apps.common.images import clean_image
 
     if user.pk != booking.worker.user_id:
         raise BusinessRuleError(_("Only the worker on this job can add parts."), status_code=403)
