@@ -29,6 +29,8 @@ void main() {
   }
 
   Future<void> tapAndWait(WidgetTester tester, Finder target, Finder expected) async {
+    // The tabs are hidden until the keyboard has closed, so the target may not be there yet.
+    await waitFor(tester, target);
     await tester.tap(target);
     await waitFor(tester, expected);
   }
@@ -52,7 +54,7 @@ void main() {
   }
 
   Future<void> logOut(WidgetTester tester) async {
-    await tapAndWait(tester, find.text('Account').last, find.byKey(const Key('account-profile')));
+    await tapAndWait(tester, find.byKey(const Key('nav-account')), find.byKey(const Key('account-profile')));
     // On a phone screen the account list is longer than the screen. Find the list by its own key:
     // the top row is dropped from the tree once it scrolls far enough away, so it can't anchor the scroll.
     await tester.scrollUntilVisible(find.byKey(const Key('logout')), 200,
@@ -72,6 +74,8 @@ void main() {
     // Customer: signs in, sees the services from the server.
     await logIn(tester, '03000000002');
     await waitFor(tester, find.text('Salam, Ayesha'));
+    // The greeting shows before the services have loaded; the list only after.
+    await waitFor(tester, find.byKey(const Key('home-list')));
     // The services grid can start below the fold on a small phone screen (under the top bar).
     // Scroll down while waiting for the services from the server.
     final end = DateTime.now().add(const Duration(seconds: 30));
@@ -86,7 +90,7 @@ void main() {
     await shot(tester, 'android-02-customer-home');
 
     // Account screen, then Urdu and back.
-    await tapAndWait(tester, find.text('Account').last, find.text('Emergency contacts'));
+    await tapAndWait(tester, find.byKey(const Key('nav-account')), find.text('Emergency contacts'));
     expect(find.byKey(const Key('push-switch')), findsNothing);
     await tapAndWait(tester, find.byKey(const Key('language-menu')).hitTestable().first, find.byKey(const Key('language-ur')));
     await tapAndWait(tester, find.byKey(const Key('language-ur')), find.text('ہنگامی رابطے'));
