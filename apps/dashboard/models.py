@@ -38,6 +38,7 @@ class AuditLog(models.Model):
         SKILL_QUESTION_CHANGED = "skill_question_changed", "Skills test question added or changed"
         BUSINESS_CHANGED = "business_changed", "Business account or bill changed"
         MEMBERSHIP_CHANGED = "membership_changed", "Membership plan changed or membership activated"
+        ACCOUNT_DELETED = "account_deleted", "User deleted their own account"
         SUPPORT_CHAT_CLOSED = "support_chat_closed", "Support chat closed"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="audit_logs")

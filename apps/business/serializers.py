@@ -114,8 +114,8 @@ class BusinessSerializer(serializers.ModelSerializer):
 
 
 class AdminBusinessSerializer(serializers.ModelSerializer):
-    owner_name = serializers.CharField(source="owner.full_name", read_only=True)
-    owner_phone = serializers.CharField(source="owner.phone", read_only=True)
+    owner_name = serializers.CharField(source="owner.record_name", read_only=True)
+    owner_phone = serializers.CharField(source="owner.record_phone", read_only=True)
     members_count = serializers.IntegerField(source="members.count", read_only=True)
     balance = serializers.SerializerMethodField()
 

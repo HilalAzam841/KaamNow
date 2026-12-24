@@ -133,7 +133,7 @@ class TestStage2AdminEndpoints:
         assert client_for(customer).get(A + path).status_code == 403
         assert client_for(worker.user).get(A + path).status_code == 403
 
-    def test_other_revenue(self, admin_user, api, worker, gateways):
+    def test_other_revenue(self, admin_user, api, worker, gateways, paid_plans):
         from apps.billing.models import Payment, SubscriptionPlan
         from conftest import jazzcash_callback
 

@@ -98,7 +98,7 @@ AppConfigSerializer = inline_serializer(
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def app_config(request):
-    from apps.billing.models import PlatformSettings
+    from apps.billing.models import FeaturedPlan, PlatformSettings, SubscriptionPlan
     from apps.notifications import fcm, webpush
     from apps.common import sms
     from apps.tips.models import MIN_TIP
@@ -139,6 +139,12 @@ def app_config(request):
                 "max": f"{platform.tip_max_amount:.2f}",
                 "window_days": platform.tip_window_days,
                 "suggestions": [f"{x:.2f}" for x in tip_suggestions(platform)],
+            },
+            # What working on KaamNow costs. There is no registration fee.
+            "worker_fees": {
+                "commission_percent": f"{platform.commission_percent:.2f}",
+                "paid_plans": SubscriptionPlan.objects.filter(is_active=True, price__gt=0).exists()
+                or FeaturedPlan.objects.filter(is_active=True).exists(),
             },
             "guarantee": {"enabled": platform.guarantee_enabled, "days": platform.guarantee_days},
             "offer_price": {

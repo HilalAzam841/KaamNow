@@ -76,6 +76,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             ('worker', stats == null ? 'Workers' : 'Workers (${stats.workers})'),
             ('admin', 'Admins'),
             ('suspended', 'Suspended'),
+            ('deleted', 'Deleted'),
           ],
           selected: _filter,
           onSelected: (v) {
@@ -104,7 +105,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             key: _list,
             empty: 'No users match',
             load: (page) => api.users(
-              role: _filter == 'suspended' ? null : _filter,
+              role: const {'suspended', 'deleted'}.contains(_filter) ? null : _filter,
+              deleted: _filter == 'deleted' ? true : null,
               suspended: _filter == 'suspended' ? true : null,
               search: _search,
               city: _city,
@@ -118,9 +120,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 leading: Avatar(name: u.fullName),
                 title: Text(u.fullName),
                 subtitle: Text('${humanize(u.role)}${u.services.isNotEmpty ? ' · ${u.services.join(', ')}' : ''}'
-                    ' · ${u.phone}${u.email != null ? ' · ${u.email}' : ''}\n'
+                    '${u.phone.isEmpty ? '' : ' · ${u.phone}'}${u.email != null ? ' · ${u.email}' : ''}\n'
                     '${u.place.isNotEmpty ? '${u.place} · ' : ''}'
                     'Joined ${day(u.dateJoined)}${u.lastLogin != null ? ' · last seen ${ago(u.lastLogin)}' : ''}'
+                    '${u.deletedAt != null ? '\nAccount deleted ${day(u.deletedAt)}' : ''}'
                     '${u.isSuspended ? '\nSuspended: ${u.suspendedReason}' : ''}'),
                 isThreeLine: true,
                 trailing: u.role == 'admin'

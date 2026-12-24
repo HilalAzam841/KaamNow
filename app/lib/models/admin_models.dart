@@ -2,7 +2,7 @@ import 'models.dart';
 
 class AdminUser {
   AdminUser({required this.id, required this.phone, required this.fullName, required this.role, this.email,
-      this.isActive = true, this.isSuspended = false, this.suspendedReason = '', this.dateJoined, this.lastLogin,
+      this.isActive = true, this.isSuspended = false, this.suspendedReason = '', this.dateJoined, this.lastLogin, this.deletedAt,
       this.cityName, this.area = '', this.services = const []});
   factory AdminUser.fromJson(Map<String, dynamic> j) => AdminUser(
         id: parseInt(j['id']),
@@ -15,6 +15,7 @@ class AdminUser {
         suspendedReason: str(j['suspended_reason']),
         dateJoined: parseDate(j['date_joined']),
         lastLogin: parseDate(j['last_login']),
+        deletedAt: parseDate(j['deleted_at']),
         cityName: j['city_name'] as String?,
         area: str(j['area']),
         services: [for (final s in (j['services'] is List ? j['services'] as List : const [])) str(s)],
@@ -29,6 +30,9 @@ class AdminUser {
   final String suspendedReason;
   final DateTime? dateJoined;
   final DateTime? lastLogin;
+
+  /// When the person deleted their account; the name stays for the payment records.
+  final DateTime? deletedAt;
   final String? cityName;
   final String area;
   /// Services a worker offers, e.g. ['Electrician', 'AC technician'].
@@ -343,13 +347,14 @@ class AdminRefund {
 
 /// A payment as admins see it (with who paid, the gateway transaction and refunds).
 class AdminPayment {
-  AdminPayment({required this.payment, required this.payerName, required this.payerPhone, this.workerName,
+  AdminPayment({required this.payment, required this.payerName, required this.payerPhone, this.workerName, this.workerCnic = '',
       this.gatewayTransactionId = '', this.refundableAmount = '0.00', this.refunds = const []});
   factory AdminPayment.fromJson(Map<String, dynamic> j) => AdminPayment(
         payment: Payment.fromJson(j),
         payerName: str(j['payer_name']),
         payerPhone: str(j['payer_phone']),
         workerName: j['worker_name'] as String?,
+        workerCnic: str(j['worker_cnic']),
         gatewayTransactionId: str(j['gateway_transaction_id']),
         refundableAmount: j['refundable_amount'] == null ? '0.00' : str(j['refundable_amount']),
         refunds: [for (final r in (j['refunds'] as List? ?? const [])) AdminRefund.fromJson(asMap(r))],
@@ -358,6 +363,7 @@ class AdminPayment {
   final String payerName;
   final String payerPhone;
   final String? workerName;
+  final String workerCnic;
   final String gatewayTransactionId;
   final String refundableAmount;
   final List<AdminRefund> refunds;

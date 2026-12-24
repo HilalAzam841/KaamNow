@@ -98,11 +98,11 @@ class AdminSosAlertSerializer(serializers.ModelSerializer):
     booking_title = serializers.CharField(source="booking.request.title", read_only=True)
     booking_status = serializers.CharField(source="booking.status", read_only=True)
     address = serializers.CharField(source="booking.request.address", read_only=True)
-    raised_by_name = serializers.CharField(source="raised_by.full_name", read_only=True)
-    raised_by_phone = serializers.CharField(source="raised_by.phone", read_only=True)
+    raised_by_name = serializers.CharField(source="raised_by.record_name", read_only=True)
+    raised_by_phone = serializers.CharField(source="raised_by.record_phone", read_only=True)
     other_party = serializers.SerializerMethodField()
     latest_worker_location = serializers.SerializerMethodField()
-    handled_by_name = serializers.CharField(source="handled_by.full_name", read_only=True, default=None)
+    handled_by_name = serializers.CharField(source="handled_by.record_name", read_only=True, default=None)
 
     class Meta:
         model = SosAlert
@@ -116,7 +116,7 @@ class AdminSosAlertSerializer(serializers.ModelSerializer):
     def get_other_party(self, obj) -> dict:
         b = obj.booking
         other = b.customer if obj.role == SosAlert.Role.WORKER else b.worker.user
-        return {"name": other.full_name, "phone": other.phone,
+        return {"name": other.record_name, "phone": other.record_phone,
                 "role": "customer" if obj.role == SosAlert.Role.WORKER else "worker"}
 
     def get_latest_worker_location(self, obj) -> dict | None:

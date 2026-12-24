@@ -95,6 +95,14 @@ class Session extends ChangeNotifier {
     _set(SessionStatus.signedOut, null);
   }
 
+  /// Deletes the account for good. The server has already signed it out everywhere.
+  Future<void> deleteAccount(String password) async {
+    await api.deleteAccount(password);
+    await tokens.clear();
+    loggedOutByUser = true;
+    _set(SessionStatus.signedOut, null);
+  }
+
   void _expired() => _set(SessionStatus.signedOut, null);
 
   void _set(SessionStatus s, User? u) {

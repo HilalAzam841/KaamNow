@@ -182,7 +182,9 @@ class _AdminPayoutsScreenState extends State<AdminPayoutsScreen> {
             ),
             Text(
               'Online earnings ${rs(s.earningsAmount)} minus cash commission ${rs(s.commissionAmount)} · '
-              '${s.bookings.length} bookings · ${s.workerPhone} · ${when(s.createdAt)}',
+              '${s.bookings.length} bookings'
+              '${s.workerPhone.isEmpty ? '' : ' · ${s.workerPhone}'}'
+              '${s.workerCnic.isEmpty ? '' : ' · CNIC ${s.workerCnic}'} · ${when(s.createdAt)}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (s.reference.isNotEmpty || s.note.isNotEmpty)

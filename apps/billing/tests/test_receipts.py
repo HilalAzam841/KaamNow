@@ -75,7 +75,7 @@ class TestReceipt:
         pdf = client_for(customer).get(f"{PAY}{payment.pk}/receipt/pdf/?lang=en")
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
-    def test_worker_plan_receipt(self, worker, api, gateways):
+    def test_worker_plan_receipt(self, worker, api, gateways, paid_plans):
         sub = buy(worker, "professional", api)
         r = data(client_for(worker.user).get(f"{PAY}{sub.payment_id}/receipt/"))
         assert r["purpose"] == "subscription" and r["booking"] is None

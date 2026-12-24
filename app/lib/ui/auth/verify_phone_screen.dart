@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -143,6 +144,11 @@ class _VerifyPhoneScreenState extends State<VerifyPhoneScreen> {
                   key: const Key('verify-logout'),
                   onPressed: () => session.logout(),
                   child: Text(t.wrongNumberLogOut),
+                ),
+                TextButton(
+                  key: const Key('verify-delete'),
+                  onPressed: () => context.push('/delete-account'),
+                  child: Text(t.deleteMyAccount),
                 ),
               ]),
             ),

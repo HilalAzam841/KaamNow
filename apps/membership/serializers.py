@@ -60,8 +60,8 @@ class AdminMembershipPlanSerializer(serializers.ModelSerializer):
 
 class AdminMembershipSerializer(serializers.ModelSerializer):
     plan_name = serializers.CharField(source="plan.name", read_only=True)
-    customer_name = serializers.CharField(source="customer.full_name", read_only=True)
-    customer_phone = serializers.CharField(source="customer.phone", read_only=True)
+    customer_name = serializers.CharField(source="customer.record_name", read_only=True)
+    customer_phone = serializers.CharField(source="customer.record_phone", read_only=True)
     payment_reference = serializers.CharField(source="payment.reference", read_only=True, default="")
 
     class Meta:

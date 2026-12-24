@@ -140,7 +140,8 @@ class AccountScreen extends StatelessWidget {
               onTap: () => context.push('/worker/schedule'),
             ),
             ListTile(leading: const Icon(Icons.payments), title: Text(context.t.earnings), onTap: () => context.push('/worker/earnings')),
-            ListTile(leading: const Icon(Icons.workspace_premium), title: Text(context.t.plans), onTap: () => context.push('/worker/plans')),
+            if (session.config.paidWorkerPlans)
+              ListTile(leading: const Icon(Icons.workspace_premium), title: Text(context.t.plans), onTap: () => context.push('/worker/plans')),
           ],
           if (u.isCustomer)
             ListTile(
@@ -224,8 +225,29 @@ class AccountScreen extends StatelessWidget {
             onTap: () => session.logout(),
           ),
           const Divider(),
+          ListTile(
+            key: const Key('account-privacy'),
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(context.t.privacyPolicy),
+            onTap: () => context.push('/privacy'),
+          ),
+          ListTile(
+            key: const Key('account-terms'),
+            leading: const Icon(Icons.description_outlined),
+            title: Text(context.t.termsOfUse),
+            onTap: () => context.push('/terms'),
+          ),
+          if (!u.isAdmin)
+            ListTile(
+              key: const Key('account-delete'),
+              leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
+              title: Text(context.t.deleteMyAccount, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: () => context.push('/delete-account'),
+            ),
           if (session.config.supportEmail.isNotEmpty)
             ListTile(dense: true, leading: const Icon(Icons.mail_outline), title: Text(context.t.supportEmail(session.config.supportEmail))),
+          if (session.config.supportPhone.isNotEmpty)
+            ListTile(dense: true, leading: const Icon(Icons.phone_outlined), title: Text(ltr(session.config.supportPhone))),
           ListTile(dense: true, title: Text(context.t.appVersion(AppConfig.appVersion))),
         ]),
       ),

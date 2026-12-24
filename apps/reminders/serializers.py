@@ -6,8 +6,8 @@ from .models import NoShowReport
 class AdminNoShowSerializer(serializers.ModelSerializer):
     booking_title = serializers.CharField(source="booking.request.title", read_only=True)
     preferred_time = serializers.DateTimeField(source="booking.request.preferred_time", read_only=True)
-    reported_by_name = serializers.CharField(source="reported_by.full_name", read_only=True)
-    against_name = serializers.CharField(source="against.full_name", read_only=True)
+    reported_by_name = serializers.CharField(source="reported_by.record_name", read_only=True)
+    against_name = serializers.CharField(source="against.record_name", read_only=True)
     against_role = serializers.CharField(source="against.role", read_only=True)
     against_total = serializers.SerializerMethodField()
 

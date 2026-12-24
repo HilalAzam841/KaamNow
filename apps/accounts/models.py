@@ -17,6 +17,11 @@ from apps.common.validators import (
 )
 
 
+# Shown to other users in place of the name of someone who deleted their account. The space does not
+# break, so code that shows only the first name still shows both words.
+DELETED_NAME = "Deleted\u00a0user"
+
+
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
@@ -90,6 +95,11 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         max_length=100, blank=True, db_index=True, help_text="Area inside the city, e.g. 'Gulberg'.",
     )
 
+    deleted_at = models.DateTimeField(
+        null=True, blank=True, db_index=True, editable=False,
+        help_text="When the person deleted their account. The row stays so old bookings and payments still work.",
+    )
+
     objects = UserManager()
 
     USERNAME_FIELD = "phone"
@@ -100,6 +110,19 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
 
     def __str__(self):
         return f"{self.full_name} ({self.phone})"
+
+    @property
+    def record_name(self):
+        """The name for KaamNow staff and payment records: it outlives a deleted account. Never send it
+        to other users; they see `full_name`, which is "Deleted user" after deletion."""
+        if self.deleted_at is None:
+            return self.full_name
+        return self.deletion.full_name or self.full_name
+
+    @property
+    def record_phone(self):
+        """The phone number for KaamNow staff: empty once the account is deleted."""
+        return self.phone if self.deleted_at is None else ""
 
     @property
     def phone_verified(self):
@@ -148,7 +171,10 @@ class WorkerProfile(TimeStampedModel):
         REJECTED = "rejected", "Rejected"
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="worker_profile")
-    cnic_number = models.CharField(max_length=13, unique=True, validators=[validate_cnic])
+    cnic_number = models.CharField(
+        max_length=13, unique=True, null=True, validators=[validate_cnic],
+        help_text="Empty only after the worker deleted their account (it moves to DeletedAccount).",
+    )
     bio = models.TextField(blank=True, max_length=2000)
     experience_years = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(60)])
     profile_picture = models.ImageField(
@@ -199,6 +225,13 @@ class WorkerProfile(TimeStampedModel):
         return f"Worker: {self.user.full_name}"
 
     @property
+    def record_cnic(self):
+        """The CNIC number for payment records, also after the account is deleted. Staff only."""
+        if self.user.deleted_at is None:
+            return self.cnic_number or ""
+        return self.user.deletion.cnic_number
+
+    @property
     def is_verified(self):
         return self.verification_status == self.VerificationStatus.VERIFIED
 
@@ -236,3 +269,24 @@ class WorkerDocument(TimeStampedModel):
 
     def __str__(self):
         return f"{self.get_document_type_display()} for {self.worker}"
+
+
+class DeletedAccount(models.Model):
+    """What must be kept after someone deletes their account: who the payment records belong to.
+
+    Only staff can see it. CNIC photos and certificates go after 90 days, the name and CNIC number
+    after 6 years (see apps.accounts.deletion).
+    """
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="deletion")
+    full_name = models.CharField(max_length=150, blank=True)
+    cnic_number = models.CharField(max_length=13, blank=True, db_index=True)
+    deleted_at = models.DateTimeField(default=timezone.now, db_index=True)
+    documents_erased_at = models.DateTimeField(null=True, blank=True)
+    identity_erased_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-deleted_at"]
+
+    def __str__(self):
+        return f"Deleted account #{self.user_id}"

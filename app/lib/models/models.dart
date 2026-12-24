@@ -1007,7 +1007,7 @@ class ClientConfig {
       this.webPushEnabled = false, this.webPushPublicKey = '', this.phonePushEnabled = false,
       this.phoneVerificationRequired = false,
       this.smsAvailable = false, this.googleMapsBrowserKey = '', this.tips = const TipSettings(),
-      this.cities = const []});
+      this.cities = const [], this.commissionPercent = '10', this.paidWorkerPlans = false});
   factory ClientConfig.fromJson(Map<String, dynamic> j) {
     final city = asMap(j['city']);
     final em = asMap(j['emergency']);
@@ -1029,8 +1029,17 @@ class ClientConfig {
       smsAvailable: asMap(j['phone_verification'])['sms_available'] == true,
       tips: j['tips'] is Map ? TipSettings.fromJson(asMap(j['tips'])) : const TipSettings(),
       cities: parseList(j['cities'], City.fromJson),
+      commissionPercent: _percent(asMap(j['worker_fees'])['commission_percent']),
+      paidWorkerPlans: asMap(j['worker_fees'])['paid_plans'] == true,
     );
   }
+
+  /// "10.00" reads as "10", "7.50" as "7.5".
+  static String _percent(Object? v) {
+    final n = double.tryParse('${v ?? ''}') ?? 10;
+    return n == n.roundToDouble() ? '${n.round()}' : '$n';
+  }
+
   static ClientConfig fallback() => ClientConfig(cityLat: 31.5204, cityLng: 74.3587, emergencyEnabled: false,
       emergencyFee: '0.00', paymentMethods: [PaymentMethodOption(code: 'cash', label: 'Cash', available: true)],
       minOfferPrice: '100', minWebVersion: '1.0.0');
@@ -1063,6 +1072,21 @@ class ClientConfig {
 
   /// The cities KaamNow works in. Empty: no area limit.
   final List<City> cities;
+
+  /// What KaamNow keeps from a worker's price, e.g. "10". Joining is free.
+  final String commissionPercent;
+
+  /// Workers can buy a monthly plan or a featured spot (switched off for now).
+  final bool paidWorkerPlans;
+}
+
+/// Whether the account can be deleted now and, if not, what must be finished first.
+class DeleteAccountCheck {
+  DeleteAccountCheck({required this.canDelete, this.blockers = const []});
+  factory DeleteAccountCheck.fromJson(Map<String, dynamic> j) => DeleteAccountCheck(
+      canDelete: j['can_delete'] == true, blockers: parseList(j['blockers'], (b) => str(b['message'])));
+  final bool canDelete;
+  final List<String> blockers;
 }
 
 /// A payout to a worker, or a commission payment from one (see the server's wallet.py).
@@ -1070,7 +1094,7 @@ class Settlement {
   Settlement({required this.id, required this.kind, required this.status, required this.amount,
       this.earningsAmount = '0', this.commissionAmount = '0', this.method = '', this.accountTitle = '',
       this.accountNumber = '', this.reference = '', this.note = '', this.workerId = 0, this.workerName = '',
-      this.workerPhone = '', this.bookings = const [], this.createdAt, this.processedAt});
+      this.workerPhone = '', this.workerCnic = '', this.bookings = const [], this.createdAt, this.processedAt});
   factory Settlement.fromJson(Map<String, dynamic> j) => Settlement(
       id: parseInt(j['id']),
       kind: str(j['kind']),
@@ -1086,6 +1110,7 @@ class Settlement {
       workerId: parseInt(j['worker']),
       workerName: str(j['worker_name']),
       workerPhone: str(j['worker_phone']),
+      workerCnic: str(j['worker_cnic']),
       bookings: [for (final b in (j['bookings'] is List ? j['bookings'] as List : const [])) parseInt(b)],
       createdAt: parseDate(j['created_at']),
       processedAt: parseDate(j['processed_at']));
@@ -1103,6 +1128,7 @@ class Settlement {
   final int workerId;
   final String workerName;
   final String workerPhone;
+  final String workerCnic;
   final List<int> bookings;
   final DateTime? createdAt;
   final DateTime? processedAt;

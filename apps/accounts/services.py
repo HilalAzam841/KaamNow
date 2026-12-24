@@ -9,7 +9,7 @@ from apps.common.i18n import t
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
-from .models import User, WorkerDocument, WorkerProfile
+from .models import DeletedAccount, User, WorkerDocument, WorkerProfile
 
 
 @transaction.atomic
@@ -112,6 +112,23 @@ def set_availability(worker: WorkerProfile, is_available: bool):
     return worker
 
 
+def sign_out_everywhere(user):
+    """Blocks every refresh token the user has."""
+    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+    for token in OutstandingToken.objects.filter(user=user).exclude(blacklistedtoken__isnull=False):
+        BlacklistedToken.objects.get_or_create(token=token)
+
+
+def cnic_taken(cnic_number, exclude_worker=None):
+    """Whether this CNIC cannot be used to register: another worker has it, or it was banned."""
+    workers = WorkerProfile.objects.filter(cnic_number=cnic_number)
+    if exclude_worker is not None:
+        workers = workers.exclude(pk=exclude_worker.pk)
+    return workers.exists() or DeletedAccount.objects.filter(
+        cnic_number=cnic_number, user__is_suspended=True).exists()
+
+
 @transaction.atomic
 def set_suspension(user: User, admin_user, suspend: bool, reason="", request=None):
     if user.pk == admin_user.pk:
@@ -123,11 +140,7 @@ def set_suspension(user: User, admin_user, suspend: bool, reason="", request=Non
         user.worker_profile.is_available = False
         user.worker_profile.save(update_fields=["is_available", "updated_at"])
     if suspend:
-        # Invalidate all outstanding refresh tokens.
-        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
-
-        for token in OutstandingToken.objects.filter(user=user):
-            BlacklistedToken.objects.get_or_create(token=token)
+        sign_out_everywhere(user)
     audit(
         admin_user,
         AuditLog.Action.USER_SUSPENDED if suspend else AuditLog.Action.USER_REACTIVATED,

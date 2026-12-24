@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_exception.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
+import '../legal/legal_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
 import '../../l10n/l10n.dart';
@@ -149,7 +150,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 12),
                   Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
                 ],
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
+                Text(context.t.registerAgree, key: const Key('reg-agree'),
+                    style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+                const LegalLinks(),
+                const SizedBox(height: 8),
                 FilledButton(
                   key: const Key('reg-submit'),
                   onPressed: _busy ? null : _submit,
@@ -159,6 +164,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 if (_role == UserRole.worker) ...[
                   const SizedBox(height: 12),
+                  Text(context.t.workerFeeHint(context.watch<Session>().config.commissionPercent),
+                      key: const Key('reg-fee-hint'), style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
                   Text(context.t.workerSignupHint,
                       style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
                 ],

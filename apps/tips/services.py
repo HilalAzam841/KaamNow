@@ -44,6 +44,8 @@ def can_tip(booking, user, now=None):
     cfg = PlatformSettings.load()
     if not cfg.tips_enabled or user.pk != booking.customer_id or booking.status != Booking.Status.COMPLETED:
         return False
+    if booking.worker.user.deleted_at is not None:
+        return False
     ends = tip_window_ends(booking, cfg)
     return ends is not None and (now or timezone.now()) <= ends
 
@@ -91,6 +93,8 @@ def give_tip(booking, customer, *, amount, method, message=""):
         raise BusinessRuleError(_("Tips are switched off right now."), code="tips_disabled")
     if booking.status != Booking.Status.COMPLETED:
         raise ConflictError(_("You can tip once the job is completed."))
+    if booking.worker.user.deleted_at is not None:
+        raise ConflictError(_("This worker has closed their account."))
     if not can_tip(booking, customer):
         raise ConflictError(_("Tips can be given up to {days} days after the job.").format(
             days=cfg.tip_window_days), code="tip_window_closed")

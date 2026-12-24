@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.fields import UserNameField
+
 from .models import MAX_MESSAGE, Tip
 
 
@@ -14,7 +16,7 @@ class GiveTipSerializer(serializers.Serializer):
 class TipSerializer(serializers.ModelSerializer):
     booking_title = serializers.CharField(source="booking.request.title", read_only=True)
     customer_name = serializers.SerializerMethodField()
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = UserNameField(source="worker.user")
     payment_id = serializers.IntegerField(source="payment.id", read_only=True, allow_null=True, default=None)
 
     class Meta:
@@ -39,7 +41,7 @@ class TipSummarySerializer(serializers.Serializer):
 
 
 class AdminTipSerializer(TipSerializer):
-    customer_name = serializers.CharField(source="customer.full_name", read_only=True)
+    customer_name = serializers.CharField(source="customer.record_name", read_only=True)
 
     class Meta(TipSerializer.Meta):
         fields = TipSerializer.Meta.fields + ["customer", "worker"]

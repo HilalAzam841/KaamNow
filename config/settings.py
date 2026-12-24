@@ -210,6 +210,7 @@ REST_FRAMEWORK = {
         "auth": env("THROTTLE_AUTH", "10/min"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", "5/hour"),
         "phone_code": env("THROTTLE_PHONE_CODE", "10/hour"),
+        "delete_account": env("THROTTLE_DELETE_ACCOUNT", "20/hour"),
         "otp": env("THROTTLE_OTP", "10/min"),
         "offers": env("THROTTLE_OFFERS", "60/min"),
         "chat": env("THROTTLE_CHAT", "60/min"),
@@ -305,6 +306,7 @@ CELERY_BEAT_SCHEDULE = {
     "expire-subscriptions-and-featured": {"task": "apps.billing.tasks.expire_subscriptions_and_featured", "schedule": 30 * 60},
     "purge-old-locations": {"task": "apps.tracking.tasks.purge_old_locations", "schedule": 24 * 60 * 60},
     "purge-old-phone-codes": {"task": "apps.accounts.tasks.purge_old_phone_codes", "schedule": 6 * 60 * 60},
+    "erase-deleted-accounts": {"task": "apps.accounts.tasks.erase_deleted_accounts", "schedule": 24 * 60 * 60},
     "refresh-worker-levels": {"task": "apps.levels.tasks.refresh_worker_levels", "schedule": 24 * 60 * 60},
     "send-booking-reminders": {"task": "apps.reminders.tasks.send_booking_reminders", "schedule": 5 * 60},
     "create-recurring-visits": {"task": "apps.recurring.tasks.create_recurring_visits", "schedule": 15 * 60},
@@ -325,7 +327,7 @@ FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE", "")
 WEBPUSH_VAPID_PUBLIC_KEY = env("WEBPUSH_VAPID_PUBLIC_KEY", "")
 WEBPUSH_VAPID_PRIVATE_KEY = env("WEBPUSH_VAPID_PRIVATE_KEY", "")
 # Contact the browser push services can use if something goes wrong.
-WEBPUSH_SUBJECT = env("WEBPUSH_SUBJECT", "mailto:" + env("SUPPORT_EMAIL", "support@kaamnow.pk"))
+WEBPUSH_SUBJECT = env("WEBPUSH_SUBJECT", "mailto:" + env("SUPPORT_EMAIL", "kaamkaj@kaamkaj.com"))
 
 # --- Payment gateways ---------------------------------------------------------
 # Never commit real credentials. Leave blank to disable a gateway.
@@ -373,8 +375,8 @@ KAAMNOW_APP = {
     "MIN_WEB_VERSION": env("MIN_WEB_VERSION", "1.0.0"),
     "CITY_LATITUDE": float(env("CITY_LATITUDE", "31.5204")),
     "CITY_LONGITUDE": float(env("CITY_LONGITUDE", "74.3587")),
-    "SUPPORT_EMAIL": env("SUPPORT_EMAIL", "support@kaamnow.pk"),
-    "SUPPORT_PHONE": env("SUPPORT_PHONE", ""),
+    "SUPPORT_EMAIL": env("SUPPORT_EMAIL", "kaamkaj@kaamkaj.com"),
+    "SUPPORT_PHONE": env("SUPPORT_PHONE", "03059129168"),
 }
 
 # --- Business configuration -----------------------------------------------

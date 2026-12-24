@@ -56,6 +56,10 @@ class KaamNowApi {
       User.fromJson(asMap(await client.patch('/auth/me/', body: fields)));
   Future<void> changePassword(String current, String next) =>
       client.post('/auth/password-change/', body: {'current_password': current, 'new_password': next});
+  Future<DeleteAccountCheck> deleteAccountCheck() async =>
+      DeleteAccountCheck.fromJson(asMap(await client.get('/auth/delete-account/')));
+  Future<void> deleteAccount(String password) =>
+      client.post('/auth/delete-account/', body: {'password': password});
   /// Returns true when the server sent a code by SMS (then use [resetPasswordWithCode]).
   Future<bool> requestPasswordReset(String phone) async =>
       asMap(await client.post('/auth/password-reset/', body: {'phone': phone}, auth: false))['sms_code'] == true;
