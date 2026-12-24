@@ -563,7 +563,7 @@ class AdminComplaintViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = AdminComplaintSerializer
     filterset_fields = ["status", "category", "booking", "raised_by", "against_user"]
     search_fields = ["subject", "description"]
-    queryset = Complaint.objects.select_related("raised_by", "against_user", "booking")
+    queryset = Complaint.objects.select_related("raised_by", "against_user", "booking", "held_commission")
 
     @extend_schema(tags=["admin"], request=ComplaintStatusSerializer, responses={200: AdminComplaintSerializer},
                    summary="Move a complaint to in_review, resolved or rejected. Audited; the reporter is notified.")

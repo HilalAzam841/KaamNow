@@ -19,6 +19,7 @@ from .serializers import (
     BookingCancelSerializer,
     NoShowSerializer,
     NotFinishedSerializer,
+    NotPaidSerializer,
     BookingCompleteSerializer,
     BookingSerializer,
     BookingStatusSerializer,
@@ -206,7 +207,7 @@ class BookingViewSet(viewsets.ReadOnlyModelViewSet):
             return Booking.objects.none()
         user = self.request.user
         qs = Booking.objects.select_related(
-            "request__category", "request__business", "customer", "worker__user", "commission", "review", "no_show",
+            "request__category", "request__business", "customer", "worker__user", "commission__not_paid_report", "review", "no_show",
             "cancellation_fee", "tip",
         ).prefetch_related("status_logs", "worker__services__category", "worker__working_hours")
         if is_admin(self.request):
@@ -294,6 +295,19 @@ class BookingViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = NoShowSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         report_no_show(booking, request.user, serializer.validated_data["note"])
+        return Response(BookingSerializer(self.get_queryset().get(pk=booking.pk), context={"request": request}).data)
+
+    @extend_schema(tags=["bookings"], request=NotPaidSerializer, responses={200: BookingSerializer},
+                   summary="Worker: say the customer did not pay for a completed job. Opens a complaint; the "
+                           "commission is not counted while KaamNow checks it.")
+    @action(detail=True, methods=["post"], url_path="not-paid")
+    def not_paid(self, request, pk=None):
+        from apps.billing.unpaid import report_not_paid
+
+        serializer = NotPaidSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        booking = self.get_object()
+        report_not_paid(booking, request.user, serializer.validated_data["note"])
         return Response(BookingSerializer(self.get_queryset().get(pk=booking.pk), context={"request": request}).data)
 
     @extend_schema(tags=["bookings"], responses={200: CancellationQuoteSerializer},

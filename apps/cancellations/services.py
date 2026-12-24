@@ -1,7 +1,8 @@
 """Late cancellation fees.
 
-A customer who cancels a booking late owes a small fee that goes to the worker (less the usual
-commission) for the time they set aside or spent travelling:
+A customer who cancels a booking late owes a small fee for the time the worker set aside or spent
+travelling. All of it goes to the worker: KaamNow takes no commission on a cancelled job.
+
 
 - free within ``cancellation_free_minutes`` of booking (the customer changed their mind);
 - free once the start time has passed and the worker has not set off (the worker is late);
@@ -84,16 +85,12 @@ def assess(booking, user, now=None):
 
 def charge(booking, user, now=None):
     """Called inside cancel_booking (with the booking locked, before its status changes)."""
-    from apps.billing.services import calculate_commission, effective_commission_rate
-
     result = assess(booking, user, now)
     if result["fee"] <= 0:
         return None
-    rate = effective_commission_rate(booking.worker)
-    commission, share = calculate_commission(result["fee"], rate)
     fee = CancellationFee.objects.create(
         booking=booking, customer=booking.customer, worker=booking.worker, reason=result["reason"],
-        amount=result["fee"], commission_percent=rate, worker_share=share,
+        amount=result["fee"], commission_percent=ZERO, worker_share=result["fee"],
     )
     notify(
         booking.customer, Notification.Type.PAYMENT, t("Late cancellation fee"),
@@ -207,13 +204,15 @@ def on_payment_completed(payment):
         LedgerEntry(payment=payment, booking=fee.booking, worker=fee.worker, amount=fee.amount,
                     entry_type=LedgerEntry.EntryType.CANCELLATION_FEE,
                     description=f"Late cancellation fee ({fee.reason})"),
-        LedgerEntry(payment=payment, booking=fee.booking, worker=fee.worker, amount=fee.amount - fee.worker_share,
-                    entry_type=LedgerEntry.EntryType.PLATFORM_COMMISSION,
-                    description=f"Platform commission {fee.commission_percent}% on cancellation fee"),
         LedgerEntry(payment=payment, booking=fee.booking, worker=fee.worker, amount=fee.worker_share,
                     entry_type=LedgerEntry.EntryType.WORKER_EARNING,
                     description="Worker share of cancellation fee"),
     ]
+    if fee.worker_share < fee.amount:  # a fee charged when KaamNow still took a commission on these
+        entries.append(
+            LedgerEntry(payment=payment, booking=fee.booking, worker=fee.worker, amount=fee.amount - fee.worker_share,
+                        entry_type=LedgerEntry.EntryType.PLATFORM_COMMISSION,
+                        description=f"Platform commission {fee.commission_percent}% on cancellation fee"))
     LedgerEntry.objects.bulk_create(entries)
     notify(
         payment.payer, Notification.Type.PAYMENT, t("Fee paid"),

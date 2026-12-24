@@ -5,7 +5,7 @@ import pytest
 from django.utils import timezone
 
 from apps.billing import wallet
-from apps.billing.models import LedgerEntry, Payment
+from apps.billing.models import LedgerEntry, Payment, PlatformSettings
 from apps.dashboard.models import AuditLog
 from apps.jobs.models import Booking, ServiceRequest
 from apps.membership import services
@@ -58,7 +58,7 @@ def done_job(customer, worker, price="2000", **kw):
 class TestBuying:
     def test_starter_plan_exists(self, api):
         rows = data(api.get(f"{URL}plans/"))
-        assert rows[0]["name"] == "KaamNow Plus" and rows[0]["covers_emergency_fee"] is True
+        assert rows[0]["name"] == "KaamNow Plus" and rows[0]["covers_emergency_fee"] is False
 
     def test_plans_are_public_and_in_urdu(self, api, plan):
         MembershipPlan.objects.create(name="Old", price=Decimal("99"), is_active=False)
@@ -118,6 +118,7 @@ class TestPerks:
         assert {"label": "Member discount", "amount": "-200.00"} in lines
 
     def test_cap_per_job_emergency_fee_and_promo_together(self, customer, worker, plan):
+        PlatformSettings.objects.update(emergency_fee=Decimal("300"))
         member(customer, plan)
         booking = done_job(customer, worker, price="5000", is_emergency=True)
         fee = booking.emergency_fee

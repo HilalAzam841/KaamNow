@@ -601,7 +601,9 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                   _loadSlots();
                 },
                 title: Text(context.t.emergency),
-                subtitle: Text(context.t.emergencySubtitle(rs(emergencyFee))),
+                subtitle: Text(isZeroMoney(emergencyFee)
+                    ? context.t.emergencyNoFee
+                    : context.t.emergencySubtitle(rs(emergencyFee))),
               ),
             SectionTitle(context.t.photosOptional),
             Wrap(spacing: 8, runSpacing: 8, children: [

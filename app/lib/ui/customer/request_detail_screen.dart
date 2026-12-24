@@ -70,7 +70,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
   Future<void> _accept(WorkerOffer o) async {
     final t = context.t;
     final ok = await confirm(context, t.bookWorkerQ(o.worker.fullName),
-        _request!.isEmergency
+        !isZeroMoney(_request!.emergencyFee)
             ? t.bookAgreeEmergency(rs(o.currentPrice), rs(_request!.emergencyFee))
             : t.bookAgree(rs(o.currentPrice)),
         ok: t.book);
@@ -232,7 +232,7 @@ class _RequestHeader extends StatelessWidget {
             const SizedBox(height: 6),
             Row(children: [
               const Icon(Icons.bolt, color: Colors.red, size: 18),
-              Text(' ${context.t.emergencyFee(rs(r.emergencyFee))}'),
+              Text(' ${isZeroMoney(r.emergencyFee) ? context.t.emergency : context.t.emergencyFee(rs(r.emergencyFee))}'),
             ]),
           ],
           const SizedBox(height: 10),

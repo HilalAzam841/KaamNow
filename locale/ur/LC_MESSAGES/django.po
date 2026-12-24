@@ -2453,10 +2453,6 @@ msgid "You have a finished job that is not marked as paid. Pay it, or record the
 msgstr "آپ کے ایک مکمل کام کی ادائیگی درج نہیں ہے۔ ادائیگی کریں، یا دی گئی نقد رقم درج کریں۔"
 
 #: apps/accounts/deletion.py
-msgid "A customer has not recorded the payment for a job you finished in the last 7 days. Ask them to do it, or try again later."
-msgstr "پچھلے 7 دنوں میں آپ کے مکمل کیے ہوئے ایک کام کی ادائیگی گاہک نے درج نہیں کی۔ ان سے درج کرنے کو کہیں، یا بعد میں دوبارہ کوشش کریں۔"
-
-#: apps/accounts/deletion.py
 msgid "An online payment is still in progress. Try again in 30 minutes."
 msgstr "ایک آن لائن ادائیگی ابھی جاری ہے۔ 30 منٹ بعد دوبارہ کوشش کریں۔"
 
@@ -2531,3 +2527,39 @@ msgstr "اس کاریگر نے اپنا اکاؤنٹ بند کر دیا ہے۔"
 #: apps/guarantee/services.py
 msgid "This worker has closed their account. Send us a complaint and we will help."
 msgstr "اس کاریگر نے اپنا اکاؤنٹ بند کر دیا ہے۔ ہمیں شکایت بھیجیں، ہم مدد کریں گے۔"
+
+msgid "Commission added"
+msgstr "کمیشن شامل ہو گیا"
+
+msgid "{amount} commission for booking #{id} was added to your wallet. If the customer did not pay you, open the booking and tell us."
+msgstr "بکنگ #{id} کا {amount} کمیشن آپ کے والٹ میں شامل ہو گیا ہے۔ اگر گاہک نے آپ کو ادائیگی نہیں کی تو بکنگ کھولیں اور ہمیں بتائیں۔"
+
+msgid "Only the worker of this booking can report this."
+msgstr "صرف اس بکنگ کا کاریگر یہ رپورٹ کر سکتا ہے۔"
+
+msgid "The job is not completed yet."
+msgstr "کام ابھی مکمل نہیں ہوا۔"
+
+msgid "You already told us about this job."
+msgstr "آپ اس کام کے بارے میں ہمیں پہلے ہی بتا چکے ہیں۔"
+
+msgid "The commission for this job is already in a wallet payment. Contact support."
+msgstr "اس کام کا کمیشن پہلے ہی والٹ کی ادائیگی میں شامل ہے۔ سپورٹ سے رابطہ کریں۔"
+
+msgid "The customer has not paid"
+msgstr "گاہک نے ادائیگی نہیں کی"
+
+msgid "The worker says they were not paid for this job."
+msgstr "کاریگر کا کہنا ہے کہ اسے اس کام کی ادائیگی نہیں ہوئی۔"
+
+msgid "Please pay for your job"
+msgstr "براہ کرم اپنے کام کی ادائیگی کریں"
+
+msgid "Your worker says booking #{id} is not paid yet. Pay it, or record the cash you gave."
+msgstr "آپ کے کاریگر کا کہنا ہے کہ بکنگ #{id} کی ادائیگی ابھی نہیں ہوئی۔ ادائیگی کریں، یا دی گئی نقد رقم درج کریں۔"
+
+msgid "The payment was confirmed."
+msgstr "ادائیگی کی تصدیق ہو گئی۔"
+
+msgid "The commission for a job you just finished is added within 24 hours of the job. Pay it then, and try again."
+msgstr "آپ نے جو کام ابھی مکمل کیا ہے اس کا کمیشن 24 گھنٹوں میں شامل ہو جائے گا۔ تب اسے ادا کریں اور دوبارہ کوشش کریں۔"

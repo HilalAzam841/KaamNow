@@ -11,8 +11,14 @@ pytestmark = pytest.mark.django_db
 
 
 class TestEmergency:
+    def test_no_extra_fee(self, customer, category):
+        """Emergency jobs cost the customer nothing extra unless an admin sets a fee."""
+        req = data(client_for(customer).post("/api/v1/requests/", request_payload(category, is_emergency=True)))
+        assert req["is_emergency"] is True and req["emergency_fee"] == "0.00"
+
     def test_fee_locked_and_added_to_total(self, customer, worker, category, make_offer,
                                            django_capture_on_commit_callbacks):
+        PlatformSettings.objects.update(emergency_fee=Decimal("300"))
         with django_capture_on_commit_callbacks(execute=True):
             resp = client_for(customer).post("/api/v1/requests/", request_payload(category, is_emergency=True))
         req = data(resp)
@@ -71,4 +77,4 @@ class TestEmergency:
         from apps.dashboard.models import AuditLog
 
         log = AuditLog.objects.get(action="settings_changed")
-        assert log.metadata["changes"]["emergency_fee"] == {"old": "300.00", "new": "450.00"}
+        assert log.metadata["changes"]["emergency_fee"] == {"old": "0.00", "new": "450.00"}

@@ -261,6 +261,11 @@ class BookingCompleteSerializer(serializers.Serializer):
     confirm = serializers.BooleanField(required=False, default=False, help_text="Customer in-app confirmation.")
 
 
+class NotPaidSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="",
+                                 help_text="What happened, for KaamNow staff.")
+
+
 class NotFinishedSerializer(serializers.Serializer):
     reason = serializers.CharField(min_length=3, max_length=200, help_text="What is still left to do.")
 
@@ -449,17 +454,29 @@ class BookingSerializer(serializers.ModelSerializer):
         return None
 
     def get_commission(self, obj) -> dict | None:
+        """The commission on a completed job, for the worker and admins. added_at: when it goes to the worker's
+        wallet if no payment is confirmed first, or null. not_paid_report: the state of the worker's report that
+        they were not paid, or null. can_report_not_paid: whether they can still send one."""
+        from apps.billing import unpaid
+
         user = self._viewer()
         if user is None or user.pk == obj.customer_id:
             return None
         commission = getattr(obj, "commission", None) if hasattr(obj, "commission") else None
         if commission is None:
             return None
+        report = commission.not_paid_report.status if commission.not_paid_report else None
+        added_at = None
+        if obj.completed_at and commission.paid_via == "" and report in (None, "rejected"):
+            added_at = obj.completed_at + unpaid.COMMISSION_WAIT
         return {
             "rate_percent": str(commission.rate_percent),
             "commission_amount": str(commission.commission_amount),
             "worker_earning": str(commission.worker_earning),
             "status": commission.status,
+            "added_at": added_at.isoformat() if added_at else None,
+            "not_paid_report": report,
+            "can_report_not_paid": user.pk == obj.worker.user_id and unpaid.can_report(commission),
         }
 
     def get_has_review(self, obj) -> bool:

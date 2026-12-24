@@ -627,6 +627,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentOptional => 'Comment (optional)';
 
   @override
+  String commissionAddedAt(Object time) {
+    return 'If no payment is confirmed, the commission is added to your wallet at $time.';
+  }
+
+  @override
   String commissionDue(Object amount) {
     return 'Commission due: $amount';
   }
@@ -1000,6 +1005,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emergencyJob => 'Emergency job';
 
   @override
+  String get emergencyNoFee => 'Shown first to workers. No extra fee.';
+
+  @override
   String emergencySubtitle(Object fee) {
     return 'Shown first to workers. Adds $fee to the total.';
   }
@@ -1282,6 +1290,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iveFinished => 'I\'ve finished the job';
 
   @override
+  String get iWasNotPaid => 'I was not paid';
+
+  @override
   String get job => 'Job';
 
   @override
@@ -1530,7 +1541,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The discount is taken off when you pay for a finished job, in cash or online. It does not apply to business account jobs. Memberships are not refunded and do not renew on their own.';
 
   @override
-  String get membershipHint => 'Save on every job, no emergency fee';
+  String get membershipHint => 'Save on every job';
 
   @override
   String get membershipIntro =>
@@ -1863,6 +1874,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noTips =>
       'No tips yet. Great work and a friendly word often bring one.';
+
+  @override
+  String get notPaidChecking =>
+      'You told us you were not paid. KaamNow is checking, and the commission waits until then.';
+
+  @override
+  String get notPaidNoteLabel => 'What happened? (optional)';
+
+  @override
+  String get notPaidSent =>
+      'Thank you. KaamNow will check, and the commission waits until then.';
 
   @override
   String get noWorkersYet => 'No workers yet';

@@ -70,7 +70,9 @@ class CustomerHomeScreen extends StatelessWidget {
                     leading: const Icon(Icons.bolt),
                     textColor: theme.colorScheme.onPrimaryContainer,
                     title: Text(context.t.urgentTitle),
-                    subtitle: Text(context.t.urgentSubtitle(rs(session.config.emergencyFee))),
+                    subtitle: Text(isZeroMoney(session.config.emergencyFee)
+                        ? context.t.emergencyNoFee
+                        : context.t.urgentSubtitle(rs(session.config.emergencyFee))),
                   ),
                 ),
               ],

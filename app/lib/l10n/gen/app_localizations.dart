@@ -1160,6 +1160,12 @@ abstract class AppLocalizations {
   /// **'Comment (optional)'**
   String get commentOptional;
 
+  /// No description provided for @commissionAddedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'If no payment is confirmed, the commission is added to your wallet at {time}.'**
+  String commissionAddedAt(Object time);
+
   /// No description provided for @commissionDue.
   ///
   /// In en, this message translates to:
@@ -1790,6 +1796,12 @@ abstract class AppLocalizations {
   /// **'Emergency job'**
   String get emergencyJob;
 
+  /// No description provided for @emergencyNoFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown first to workers. No extra fee.'**
+  String get emergencyNoFee;
+
   /// No description provided for @emergencySubtitle.
   ///
   /// In en, this message translates to:
@@ -2258,6 +2270,12 @@ abstract class AppLocalizations {
   /// **'I\'ve finished the job'**
   String get iveFinished;
 
+  /// No description provided for @iWasNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I was not paid'**
+  String get iWasNotPaid;
+
   /// No description provided for @job.
   ///
   /// In en, this message translates to:
@@ -2663,7 +2681,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipHint.
   ///
   /// In en, this message translates to:
-  /// **'Save on every job, no emergency fee'**
+  /// **'Save on every job'**
   String get membershipHint;
 
   /// No description provided for @membershipIntro.
@@ -3223,6 +3241,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tips yet. Great work and a friendly word often bring one.'**
   String get noTips;
+
+  /// No description provided for @notPaidChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'You told us you were not paid. KaamNow is checking, and the commission waits until then.'**
+  String get notPaidChecking;
+
+  /// No description provided for @notPaidNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? (optional)'**
+  String get notPaidNoteLabel;
+
+  /// No description provided for @notPaidSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. KaamNow will check, and the commission waits until then.'**
+  String get notPaidSent;
 
   /// No description provided for @noWorkersYet.
   ///

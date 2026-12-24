@@ -6,7 +6,8 @@ Each completed booking leaves money on one side:
   their share (``Commission.worker_earning``);
 - paid in cash: the worker holds the money and owes the platform its commission
   (``Commission.commission_amount``), less any promo discount the customer got, since the worker
-  received that much less cash (``Commission.discount_amount``).
+  received that much less cash (``Commission.discount_amount``). A finished job with no payment
+  confirmed after 24 hours counts as paid in cash too (see unpaid.py).
 
 The wallet balance nets the two over bookings not yet settled. A positive balance is paid out
 (the worker asks, an admin sends it and marks it paid); a negative one is paid by the worker

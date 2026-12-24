@@ -303,6 +303,7 @@ CELERY_BEAT_SCHEDULE = {
     "expire-stale-requests": {"task": "apps.jobs.tasks.expire_stale_requests", "schedule": 15 * 60},
     "auto-complete-finished-jobs": {"task": "apps.jobs.tasks.auto_complete_finished_jobs", "schedule": 10 * 60},
     "expire-stale-online-payments": {"task": "apps.billing.tasks.expire_stale_online_payments", "schedule": 10 * 60},
+    "charge-finished-jobs": {"task": "apps.billing.tasks.charge_finished_jobs", "schedule": 10 * 60},
     "expire-subscriptions-and-featured": {"task": "apps.billing.tasks.expire_subscriptions_and_featured", "schedule": 30 * 60},
     "purge-old-locations": {"task": "apps.tracking.tasks.purge_old_locations", "schedule": 24 * 60 * 60},
     "purge-old-phone-codes": {"task": "apps.accounts.tasks.purge_old_phone_codes", "schedule": 6 * 60 * 60},

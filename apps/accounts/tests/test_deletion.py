@@ -11,6 +11,7 @@ from apps.accounts.models import DELETED_NAME, DeletedAccount, User, WorkerDocum
 from apps.accounts.tasks import erase_deleted_accounts
 from apps.billing.models import Commission, Payment, WorkerSettlement
 from apps.jobs.models import ServiceRequest
+from apps.support.models import Complaint
 from conftest import PASSWORD, add_cnic_documents, client_for, data, make_image, next_phone
 
 pytestmark = pytest.mark.django_db
@@ -205,16 +206,19 @@ class TestUnfinishedBusiness:
 
     def test_unpaid_job_then_cash_to_confirm_then_commission(self, customer, worker, completed_booking_factory):
         booking = completed_booking_factory(customer, worker, "2000")
-        assert codes(customer) == codes(worker.user) == ["unpaid_job"]
+        assert codes(customer) == ["unpaid_job"] and codes(worker.user) == ["commission_soon"]
         payment = data(client_for(customer).post(PAY, {"booking": booking.pk, "method": "cash"}))
         assert codes(customer) == []  # the customer did their part
         assert codes(worker.user) == ["cash_to_confirm"]
         client_for(worker.user).post(f"{PAY}{payment['id']}/confirm/")
         assert codes(worker.user) == ["commission_owed"]
 
-    def test_a_silent_customer_blocks_the_worker_for_a_week_only(self, customer, worker, completed_booking_factory):
+    def test_a_silent_customer(self, customer, worker, completed_booking_factory):
         booking = completed_booking_factory(customer, worker)
-        type(booking).objects.update(completed_at=timezone.now() - timedelta(days=8))
+        report = f"/api/v1/bookings/{booking.pk}/not-paid/"
+        assert client_for(worker.user).post(report, {}, format="json").status_code == 200
+        assert codes(worker.user) == ["open_complaint"]
+        Complaint.objects.update(status="resolved")
         assert codes(worker.user) == []
         assert delete(worker.user).status_code == 200
         assert codes(customer) == []  # nobody is left to pay
@@ -230,8 +234,6 @@ class TestUnfinishedBusiness:
         assert codes(worker.user) == ["open_settlement"]
 
     def test_open_complaint_blocks_both_sides(self, customer, worker):
-        from apps.support.models import Complaint
-
         c = Complaint.objects.create(raised_by=customer, against_user=worker.user, category="other", subject="x",
                                      description="y")
         assert codes(customer) == codes(worker.user) == ["open_complaint"]

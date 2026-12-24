@@ -815,7 +815,44 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           ),
       ]));
     }
+    if (_isWorker) widgets.addAll(_commissionNotes(b));
     return widgets;
+  }
+
+  /// When the commission is added if no payment is confirmed, and "I was not paid".
+  List<Widget> _commissionNotes(Booking b) {
+    final t = context.t;
+    final c = b.commission;
+    if (c == null) return const [];
+    final addedAt = parseDate(c['added_at']);
+    final note = switch (c['not_paid_report']) {
+      'open' || 'in_review' => t.notPaidChecking,
+      _ => addedAt != null && addedAt.isAfter(DateTime.now()) ? t.commissionAddedAt(when(addedAt)) : null,
+    };
+    return [
+      if (note != null) ...[
+        const SizedBox(height: 8),
+        Text(note, key: const Key('commission-note'), style: Theme.of(context).textTheme.bodySmall),
+      ],
+      if (c['can_report_not_paid'] == true)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('report-not-paid'),
+            onPressed: _reportNotPaid,
+            icon: const Icon(Icons.money_off),
+            label: Text(t.iWasNotPaid),
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _reportNotPaid() async {
+    final t = context.t;
+    final note = await promptText(context, t.iWasNotPaid, label: t.notPaidNoteLabel, ok: t.send);
+    if (note == null || !mounted) return;
+    final r = await runAction(context, () => api.reportNotPaid(widget.id, note: note), success: t.notPaidSent);
+    if (r != null) _load();
   }
 }
 

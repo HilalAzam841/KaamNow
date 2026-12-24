@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../models/admin_models.dart';
 import '../../models/models.dart';
@@ -70,7 +69,6 @@ class _AdminCitiesScreenState extends State<AdminCitiesScreen> {
                   leading: Icon(Icons.location_city, color: c.isActive ? null : Theme.of(context).disabledColor),
                   title: Text('${c.name}${c.nameUr.isEmpty ? '' : ' · ${c.nameUr}'}${c.isActive ? '' : ' · switched off'}'),
                   subtitle: Text('${c.radiusKm} km around ${c.latitude}, ${c.longitude} · ${_services(c)} · '
-                      'emergency fee ${c.emergencyFee == null ? 'from Settings' : rs(c.emergencyFee!)} · '
                       '${c.openRequests} open of ${c.totalRequests} jobs'),
                   trailing: IconButton(icon: const Icon(Icons.edit), tooltip: 'Edit', onPressed: () => _edit(c, reload)),
                 ),
@@ -94,7 +92,6 @@ class _CityDialogState extends State<_CityDialog> {
   late final _lat = TextEditingController(text: widget.city?.latitude ?? '');
   late final _lng = TextEditingController(text: widget.city?.longitude ?? '');
   late final _radius = TextEditingController(text: widget.city?.radiusKm ?? '40');
-  late final _fee = TextEditingController(text: widget.city?.emergencyFee ?? '');
   late final _order = TextEditingController(text: '${widget.city?.sortOrder ?? 0}');
   late bool _active = widget.city?.isActive ?? true;
   late final Set<int> _picked = {...?widget.city?.categories};
@@ -121,7 +118,6 @@ class _CityDialogState extends State<_CityDialog> {
             _field('lat', 'Centre latitude', _lat, helper: 'e.g. 24.8607 for Karachi'),
             _field('lng', 'Centre longitude', _lng, helper: 'e.g. 67.0011 for Karachi'),
             _field('radius', 'Area (km around the centre)', _radius, helper: '5 to 150 km'),
-            _field('fee', 'Emergency fee (Rs, blank = from Settings)', _fee),
             _field('order', 'Order in lists', _order),
             SwitchListTile(
               key: const Key('city-active'),
@@ -155,7 +151,6 @@ class _CityDialogState extends State<_CityDialog> {
             'latitude': _lat.text.trim(),
             'longitude': _lng.text.trim(),
             'radius_km': _radius.text.trim(),
-            'emergency_fee': _fee.text.trim().isEmpty ? null : _fee.text.trim(),
             'sort_order': int.tryParse(_order.text.trim()) ?? 0,
             'is_active': _active,
             'categories': _picked.toList(),

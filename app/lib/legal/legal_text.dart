@@ -9,9 +9,10 @@ library;
 const businessName = 'KaamKaj';
 const businessNameUr = 'کام کاج';
 
-/// Empty until the business gives them; each is shown once it is filled in.
-const businessAddress = '';
-const policyStartDate = '';
+const businessAddress = 'House 45, Peer Mansoor Colony, GCP Society, Lahore';
+const businessAddressUr = 'مکان نمبر 45، پیر منصور کالونی، جی سی پی سوسائٹی، لاہور';
+const policyStartDate = '2 January 2027';
+const policyStartDateUr = '2 جنوری 2027';
 
 /// Used when the server's contact details have not loaded.
 const _fallbackEmail = 'kaamkaj@kaamkaj.com';
@@ -27,15 +28,13 @@ class LegalFacts {
   final String commissionPercent;
 }
 
-String _starts(bool urdu) => policyStartDate.isEmpty ? '' : (urdu ? 'نافذ: $policyStartDate\n' : 'In force from $policyStartDate.\n');
-String get _address => businessAddress.isEmpty ? '' : ', $businessAddress';
-String get _addressUr => businessAddress.isEmpty ? '' : '، $businessAddress';
+String _starts(bool urdu) => urdu ? 'نافذ: $policyStartDateUr\n' : 'In force from $policyStartDate.\n';
 
 String privacyPolicy(String language, LegalFacts f) => language == 'ur' ? _privacyUr(f) : _privacyEn(f);
 String termsOfUse(String language, LegalFacts f) => language == 'ur' ? _termsUr(f) : _termsEn(f);
 
 String _privacyEn(LegalFacts f) => '''
-${_starts(false)}KaamNow is run by $businessName$_address. This policy says what we collect, why, who sees it and how to have it deleted. Questions: ${f.email} or ${f.phone}.
+${_starts(false)}KaamNow is run by $businessName, $businessAddress. This policy says what we collect, why, who sees it and how to have it deleted. Questions: ${f.email} or ${f.phone}.
 # What we collect and why
 - **Name, phone number, password, and email if you give one:** to run your account. Passwords are stored scrambled, so we cannot read them.
 - **Job details, address, map location, photos and voice notes (customers):** to find nearby workers and get the job done.
@@ -78,7 +77,7 @@ KaamNow is for people aged 18 and over. We will tell you in the app before an im
 ''';
 
 String _termsEn(LegalFacts f) => '''
-${_starts(false)}By using KaamNow you agree to these terms. KaamNow is run by $businessName$_address. Questions: ${f.email} or ${f.phone}.
+${_starts(false)}By using KaamNow you agree to these terms. KaamNow is run by $businessName, $businessAddress. Questions: ${f.email} or ${f.phone}.
 # What KaamNow does
 KaamNow connects customers with independent workers. Workers are not our employees. The agreement for a job is between the customer and the worker. We check each worker's CNIC before approval, but we cannot promise the quality of every job.
 # Your account
@@ -86,20 +85,20 @@ KaamNow connects customers with independent workers. Workers are not our employe
 - Keep your password private. One person, one account.
 - Workers must use their own CNIC and only offer work they are trained and allowed to do.
 # Bookings and prices
-- The customer and worker agree a price in the app before the job. An emergency fee may apply and is shown first.
+- The customer and worker agree a price in the app before the job. Emergency jobs have no extra fee.
 - Extra parts are added to the bill only if the customer approves them.
 - After the worker marks a job finished, the customer should confirm it or say what is left. With no answer in 24 hours, the job is marked completed.
 # Payment and commission
 - Customers pay the worker in cash, or online when that is available.
-- Joining is free. Workers pay no registration fee. KaamNow takes a ${f.commissionPercent}% commission from the worker's price on each completed job. We will tell workers in the app before these charges change. We take no commission on approved parts or tips.
-- Workers owe the commission on cash jobs. A worker who owes more than the limit shown in the app cannot send new offers until they pay.
+- Joining is free. Workers pay no registration fee. KaamNow takes a ${f.commissionPercent}% commission from the worker's price on each completed job, and nothing on cancelled jobs. We will tell workers in the app before these charges change. We take no commission on approved parts or tips.
+- Workers owe the commission on cash jobs. If no payment is confirmed within 24 hours of a completed job, we count it as paid in cash and add the commission. A worker who was not paid can tell us in the app, and we will check before charging it. A worker who owes more than the limit shown in the app cannot send new offers until they pay.
 # Cancelling
 These are the usual fees when a customer cancels. The app shows the exact fee before you confirm.
 - **Within 5 minutes of booking:** free.
 - **More than 2 hours before the start:** free.
 - **Less than 2 hours before the start:** Rs 200.
 - **After the worker has set off:** Rs 300.
-The fee is never more than the job price. It goes to the worker, less commission. Workers do not pay a fee, but cancelling often or not turning up can lower their level.
+The fee is never more than the job price. All of it goes to the worker. Workers do not pay a fee, but cancelling often or not turning up can lower their level.
 # If something goes wrong
 - If the same problem comes back within 7 days, the customer can ask the worker for a free fix in the app.
 - Either side can send us a complaint. We look at both sides and may refund, warn or suspend.
@@ -117,7 +116,7 @@ The laws of Pakistan apply, and the courts of Lahore handle disputes. We will te
 ''';
 
 String _privacyUr(LegalFacts f) => '''
-${_starts(true)}کام ناؤ $businessNameUr$_addressUr چلاتا ہے۔ یہ پالیسی بتاتی ہے کہ ہم کون سی معلومات لیتے ہیں، کیوں لیتے ہیں، انہیں کون دیکھ سکتا ہے اور انہیں کیسے ڈیلیٹ کروایا جا سکتا ہے۔ سوالات کے لیے: \u2066${f.email}\u2069 یا \u2066${f.phone}\u2069
+${_starts(true)}کام ناؤ $businessNameUr، $businessAddressUr چلاتا ہے۔ یہ پالیسی بتاتی ہے کہ ہم کون سی معلومات لیتے ہیں، کیوں لیتے ہیں، انہیں کون دیکھ سکتا ہے اور انہیں کیسے ڈیلیٹ کروایا جا سکتا ہے۔ سوالات کے لیے: \u2066${f.email}\u2069 یا \u2066${f.phone}\u2069
 # ہم کیا لیتے ہیں اور کیوں
 - **نام، فون نمبر، پاس ورڈ، اور ای میل اگر آپ دیں:** آپ کا اکاؤنٹ چلانے کے لیے۔ پاس ورڈ اس طرح محفوظ ہوتا ہے کہ ہم بھی اسے نہیں پڑھ سکتے۔
 - **کام کی تفصیل، پتہ، نقشے پر جگہ، تصویریں اور وائس نوٹ (گاہک):** قریبی کاریگر تلاش کرنے اور کام کروانے کے لیے۔
@@ -160,7 +159,7 @@ ${_starts(true)}کام ناؤ $businessNameUr$_addressUr چلاتا ہے۔ یہ 
 ''';
 
 String _termsUr(LegalFacts f) => '''
-${_starts(true)}کام ناؤ استعمال کر کے آپ ان شرائط سے اتفاق کرتے ہیں۔ کام ناؤ $businessNameUr$_addressUr چلاتا ہے۔ سوالات کے لیے: \u2066${f.email}\u2069 یا \u2066${f.phone}\u2069
+${_starts(true)}کام ناؤ استعمال کر کے آپ ان شرائط سے اتفاق کرتے ہیں۔ کام ناؤ $businessNameUr، $businessAddressUr چلاتا ہے۔ سوالات کے لیے: \u2066${f.email}\u2069 یا \u2066${f.phone}\u2069
 # کام ناؤ کیا کرتا ہے
 کام ناؤ گاہکوں کو خود مختار کاریگروں سے ملاتا ہے۔ کاریگر ہمارے ملازم نہیں ہیں۔ کام کا معاہدہ گاہک اور کاریگر کے درمیان ہوتا ہے۔ ہم منظوری سے پہلے ہر کاریگر کا شناختی کارڈ چیک کرتے ہیں، لیکن ہر کام کے معیار کی ضمانت نہیں دے سکتے۔
 # آپ کا اکاؤنٹ
@@ -168,20 +167,20 @@ ${_starts(true)}کام ناؤ استعمال کر کے آپ ان شرائط سے
 - اپنا پاس ورڈ کسی کو نہ بتائیں۔ ایک شخص، ایک اکاؤنٹ۔
 - کاریگر صرف اپنا شناختی کارڈ استعمال کریں اور وہی کام پیش کریں جس کی انہیں تربیت اور اجازت ہو۔
 # بکنگ اور قیمت
-- گاہک اور کاریگر کام سے پہلے ایپ میں قیمت طے کرتے ہیں۔ ایمرجنسی فیس لگ سکتی ہے جو پہلے دکھائی جاتی ہے۔
+- گاہک اور کاریگر کام سے پہلے ایپ میں قیمت طے کرتے ہیں۔ ایمرجنسی کام کی کوئی اضافی فیس نہیں۔
 - اضافی پرزے بل میں تب ہی شامل ہوتے ہیں جب گاہک منظور کرے۔
 - جب کاریگر کام کو مکمل بتائے تو گاہک تصدیق کرے یا بتائے کہ کیا باقی ہے۔ 24 گھنٹے میں جواب نہ ملے تو کام مکمل سمجھا جاتا ہے۔
 # ادائیگی اور کمیشن
 - گاہک کاریگر کو نقد ادائیگی کرتے ہیں، یا آن لائن جب یہ سہولت موجود ہو۔
-- شامل ہونا مفت ہے۔ کاریگروں سے کوئی رجسٹریشن فیس نہیں لی جاتی۔ کام ناؤ ہر مکمل کام پر کاریگر کی قیمت میں سے ${f.commissionPercent}% کمیشن لیتا ہے۔ یہ چارجز بدلنے سے پہلے ہم کاریگروں کو ایپ میں بتائیں گے۔ منظور شدہ پرزوں اور ٹپ پر ہم کوئی کمیشن نہیں لیتے۔
-- نقد کاموں کا کمیشن کاریگر کے ذمے ہوتا ہے۔ جس کاریگر کے ذمے ایپ میں دکھائی گئی حد سے زیادہ رقم ہو، وہ ادائیگی تک نئی پیشکش نہیں بھیج سکتا۔
+- شامل ہونا مفت ہے۔ کاریگروں سے کوئی رجسٹریشن فیس نہیں لی جاتی۔ کام ناؤ ہر مکمل کام پر کاریگر کی قیمت میں سے ${f.commissionPercent}% کمیشن لیتا ہے، اور منسوخ کام پر کچھ نہیں لیتا۔ یہ چارجز بدلنے سے پہلے ہم کاریگروں کو ایپ میں بتائیں گے۔ منظور شدہ پرزوں اور ٹپ پر ہم کوئی کمیشن نہیں لیتے۔
+- نقد کاموں کا کمیشن کاریگر کے ذمے ہوتا ہے۔ اگر کام مکمل ہونے کے 24 گھنٹے کے اندر ادائیگی کی تصدیق نہ ہو تو ہم اسے نقد ادائیگی سمجھ کر کمیشن شامل کر دیتے ہیں۔ جس کاریگر کو ادائیگی نہ ہوئی ہو وہ ایپ میں ہمیں بتا سکتا ہے، اور ہم کمیشن لینے سے پہلے جانچ کریں گے۔ جس کاریگر کے ذمے ایپ میں دکھائی گئی حد سے زیادہ رقم ہو، وہ ادائیگی تک نئی پیشکش نہیں بھیج سکتا۔
 # منسوخی
 گاہک کے منسوخ کرنے پر عام فیس یہ ہے۔ تصدیق سے پہلے ایپ اصل فیس دکھاتی ہے۔
 - **بکنگ کے 5 منٹ کے اندر:** مفت۔
 - **شروع ہونے سے 2 گھنٹے سے زیادہ پہلے:** مفت۔
 - **شروع ہونے سے 2 گھنٹے سے کم پہلے:** 200 روپے۔
 - **کاریگر کے روانہ ہونے کے بعد:** 300 روپے۔
-فیس کبھی کام کی قیمت سے زیادہ نہیں ہوتی۔ یہ کمیشن کاٹ کر کاریگر کو ملتی ہے۔ کاریگر فیس نہیں دیتے، لیکن بار بار منسوخ کرنے یا نہ پہنچنے سے ان کا لیول کم ہو سکتا ہے۔
+فیس کبھی کام کی قیمت سے زیادہ نہیں ہوتی۔ یہ پوری کاریگر کو ملتی ہے۔ کاریگر فیس نہیں دیتے، لیکن بار بار منسوخ کرنے یا نہ پہنچنے سے ان کا لیول کم ہو سکتا ہے۔
 # اگر کوئی مسئلہ ہو
 - اگر وہی خرابی 7 دن کے اندر دوبارہ آ جائے تو گاہک ایپ میں کاریگر سے مفت ٹھیک کرنے کو کہہ سکتا ہے۔
 - دونوں میں سے کوئی بھی ہمیں شکایت بھیج سکتا ہے۔ ہم دونوں کی بات دیکھتے ہیں اور رقم واپس، تنبیہ یا اکاؤنٹ معطل کر سکتے ہیں۔

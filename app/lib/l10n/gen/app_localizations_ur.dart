@@ -627,6 +627,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get commentOptional => 'تبصرہ (اختیاری)';
 
   @override
+  String commissionAddedAt(Object time) {
+    return 'اگر ادائیگی کی تصدیق نہ ہوئی تو کمیشن $time پر آپ کے والٹ میں شامل ہو جائے گا۔';
+  }
+
+  @override
   String commissionDue(Object amount) {
     return 'واجب الادا کمیشن: $amount';
   }
@@ -999,6 +1004,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get emergencyJob => 'ایمرجنسی کام';
 
   @override
+  String get emergencyNoFee =>
+      'کاریگروں کو سب سے پہلے دکھایا جائے گا۔ کوئی اضافی فیس نہیں۔';
+
+  @override
   String emergencySubtitle(Object fee) {
     return 'کاریگروں کو سب سے پہلے دکھایا جائے گا۔ کل رقم میں $fee شامل ہوں گے۔';
   }
@@ -1283,6 +1292,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get iveFinished => 'میں نے کام ختم کر لیا';
 
   @override
+  String get iWasNotPaid => 'مجھے ادائیگی نہیں ہوئی';
+
+  @override
   String get job => 'کام';
 
   @override
@@ -1531,7 +1543,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'رعایت مکمل کام کی ادائیگی پر نقد یا آن لائن خود کم ہو جاتی ہے۔ یہ بزنس اکاؤنٹ کے کاموں پر لاگو نہیں ہوتی۔ ممبرشپ کی رقم واپس نہیں ہوتی اور یہ خود تجدید نہیں ہوتی۔';
 
   @override
-  String get membershipHint => 'ہر کام پر بچت، ایمرجنسی فیس نہیں';
+  String get membershipHint => 'ہر کام پر بچت';
 
   @override
   String get membershipIntro =>
@@ -1866,6 +1878,17 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get noTips =>
       'ابھی کوئی ٹپ نہیں۔ اچھا کام اور خوش اخلاقی سے اکثر ٹپ ملتی ہے۔';
+
+  @override
+  String get notPaidChecking =>
+      'آپ نے بتایا کہ آپ کو ادائیگی نہیں ہوئی۔ کام ناؤ جانچ کر رہا ہے، تب تک کمیشن شامل نہیں ہوگا۔';
+
+  @override
+  String get notPaidNoteLabel => 'کیا ہوا؟ (اختیاری)';
+
+  @override
+  String get notPaidSent =>
+      'شکریہ۔ کام ناؤ جانچ کرے گا، تب تک کمیشن شامل نہیں ہوگا۔';
 
   @override
   String get noWorkersYet => 'ابھی کوئی ورکر نہیں';
