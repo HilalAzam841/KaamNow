@@ -3,14 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
 import '../../l10n/l10n.dart';
 
-class MyRequestsScreen extends StatelessWidget {
+/// The customer's jobs. Reloads by itself when an offer arrives or a job changes (live connection).
+class MyRequestsScreen extends StatefulWidget {
   const MyRequestsScreen({super.key});
+
+  @override
+  State<MyRequestsScreen> createState() => _MyRequestsScreenState();
+}
+
+class _MyRequestsScreenState extends State<MyRequestsScreen> {
+  final _loader = GlobalKey<LoaderState<Paged<ServiceRequest>>>();
+
+  @override
+  void initState() {
+    super.initState();
+    liveRefresh.addListener(_onLive);
+  }
+
+  @override
+  void dispose() {
+    liveRefresh.removeListener(_onLive);
+    super.dispose();
+  }
+
+  void _onLive() => _loader.currentState?.reload();
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +46,7 @@ class MyRequestsScreen extends StatelessWidget {
         child: const Icon(Icons.add),
       ),
       body: Loader<Paged<ServiceRequest>>(
+        key: _loader,
         load: () => api.requests(),
         builder: (context, page, reload) {
           if (page.results.isEmpty) {

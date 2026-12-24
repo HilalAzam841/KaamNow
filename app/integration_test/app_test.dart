@@ -77,7 +77,9 @@ void main() {
     final end = DateTime.now().add(const Duration(seconds: 30));
     while (find.text('Electrician').evaluate().isEmpty) {
       if (DateTime.now().isAfter(end)) throw TestFailure('Timed out waiting for the services');
-      await tester.drag(find.byKey(const Key('home-list')), const Offset(0, -200));
+      // The list only exists once the services have loaded (a spinner shows until then).
+      final list = find.byKey(const Key('home-list'));
+      if (list.evaluate().isNotEmpty) await tester.drag(list, const Offset(0, -200));
       await tester.pump(const Duration(milliseconds: 250));
     }
     // Browser-only cards are not shown in the phone app.
