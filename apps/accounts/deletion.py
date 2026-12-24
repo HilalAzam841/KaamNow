@@ -28,8 +28,6 @@ logger = logging.getLogger(__name__)
 
 DOCUMENTS_KEPT = timedelta(days=90)
 IDENTITY_KEPT = timedelta(days=6 * 365 + 2)  # 6 years, with their leap days
-# A worker waits this long for a customer to record the payment of a finished job.
-UNPAID_JOB_WAIT = timedelta(days=7)
 
 
 # --------------------------------------------------------------------------
@@ -65,10 +63,6 @@ def blockers(user):
     if unpaid.filter(customer=user, worker__user__deleted_at__isnull=True).exists():
         block("unpaid_job", _("You have a finished job that is not marked as paid. Pay it, or record the cash "
                               "you gave."))
-    if unpaid.filter(worker__user=user, customer__deleted_at__isnull=True,
-                     completed_at__gte=timezone.now() - UNPAID_JOB_WAIT).exists():
-        block("unpaid_job", _("A customer has not recorded the payment for a job you finished in the last "
-                              "7 days. Ask them to do it, or try again later."))
     payments = Payment.objects.filter(Q(payer=user) | Q(booking__worker__user=user))
     if payments.filter(status=Payment.Status.PENDING, method__in=Payment.ONLINE_METHODS,
                        expires_at__gt=timezone.now()).exists():
@@ -97,7 +91,7 @@ def blockers(user):
 
 
 def _worker_blockers(worker, block):
-    from apps.billing import wallet
+    from apps.billing import unpaid, wallet
     from apps.billing.models import Payment, WorkerSettlement
 
     if Payment.objects.filter(
@@ -105,6 +99,9 @@ def _worker_blockers(worker, block):
         method=Payment.Method.CASH,
     ).exists():
         block("cash_to_confirm", _("A customer says they paid you in cash. Confirm it, or report a problem."))
+    elif unpaid.uncounted().filter(worker=worker).exists():
+        block("commission_soon", _("The commission for a job you just finished is added within 24 hours of the "
+                                   "job. Pay it then, and try again."))
     if WorkerSettlement.objects.filter(worker=worker, status=WorkerSettlement.Status.REQUESTED).exists():
         block("open_settlement", _("You have an open payout or commission payment."))
         return

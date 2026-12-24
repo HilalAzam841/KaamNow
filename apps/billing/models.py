@@ -16,9 +16,9 @@ class PlatformSettings(TimeStampedModel):
         validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("50"))],
     )
     emergency_fee = models.DecimalField(
-        max_digits=10, decimal_places=2, default=Decimal("300.00"),
+        max_digits=10, decimal_places=2, default=Decimal("0.00"),
         validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("10000"))],
-        help_text="Flat fee added to emergency (urgent) bookings. Kept by the platform.",
+        help_text="Flat fee added to emergency (urgent) bookings. Kept by the platform. 0 = no fee.",
     )
     emergency_enabled = models.BooleanField(default=True)
     min_payout = models.DecimalField(
@@ -152,6 +152,14 @@ class Commission(TimeStampedModel):
         max_length=10, blank=True, default="",
         help_text="How the customer paid (cash: the worker holds the money; online: the platform does). "
         "Empty until the payment is confirmed.",
+    )
+    payment_assumed = models.BooleanField(
+        default=False,
+        help_text="No payment was confirmed within 24 hours, so the commission was counted as for a cash job.",
+    )
+    not_paid_report = models.OneToOneField(
+        "support.Complaint", on_delete=models.SET_NULL, null=True, blank=True, related_name="held_commission",
+        help_text="The worker says the customer did not pay. The commission is not counted unless this is rejected.",
     )
     settlement = models.ForeignKey(
         "billing.WorkerSettlement", on_delete=models.PROTECT, null=True, blank=True, related_name="commissions",

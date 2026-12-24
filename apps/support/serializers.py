@@ -24,10 +24,16 @@ class AdminComplaintSerializer(ComplaintSerializer):
     raised_by_name = serializers.CharField(source="raised_by.record_name", read_only=True)
     raised_by_role = serializers.CharField(source="raised_by.role", read_only=True)
     against_user_name = serializers.CharField(source="against_user.record_name", default=None, read_only=True)
+    holds_commission = serializers.SerializerMethodField(
+        help_text="The worker says they were not paid. Rejecting the complaint adds the commission to their "
+                  "wallet; resolving it leaves it off until a payment is confirmed.")
+
+    def get_holds_commission(self, obj) -> bool:
+        return hasattr(obj, "held_commission")
 
     class Meta(ComplaintSerializer.Meta):
         fields = ComplaintSerializer.Meta.fields + ["raised_by", "raised_by_name", "raised_by_role", "against_user",
-                                                    "against_user_name", "resolved_by"]
+                                                    "against_user_name", "resolved_by", "holds_commission"]
         read_only_fields = fields
 
 

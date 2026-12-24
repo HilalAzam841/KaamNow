@@ -35,6 +35,14 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
                     '${c.complaint.bookingId != null ? ' · booking #${c.complaint.bookingId}' : ''}'),
                 const SizedBox(height: 8),
                 Text(c.complaint.description),
+                if (c.holdsCommission) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'The commission for this job is on hold. Choose Rejected if the worker was paid: the commission is '
+                    'added to their wallet. Choose Resolved if they were not: it stays off until a payment is confirmed.',
+                    key: Key('complaint-holds-commission'),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   key: const Key('complaint-status'),

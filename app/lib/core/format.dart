@@ -17,6 +17,9 @@ String rs(String? amount) {
   return strings.rupees(NumberFormat.decimalPattern('en_PK').format(v.round()));
 }
 
+/// Whether an amount from the server is nothing, e.g. "0.00".
+bool isZeroMoney(String? amount) => (double.tryParse(amount ?? '') ?? 0) == 0;
+
 /// Urdu uses the 24-hour clock: the Urdu AM/PM marks are rarely used in apps.
 String when(DateTime? d) =>
     d == null ? '' : DateFormat(_lang == 'ur' ? 'd MMM، HH:mm' : 'd MMM, h:mm a', _lang).format(d);

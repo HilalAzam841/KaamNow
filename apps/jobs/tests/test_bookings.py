@@ -108,8 +108,10 @@ class TestCompletionOTP:
         body = data(resp)
         assert body["status"] == "completed"
         assert body["completed_via"] == "otp"
+        assert body["commission"].pop("added_at") > body["completed_at"]
         assert body["commission"] == {
             "rate_percent": "10.00", "commission_amount": "200.00", "worker_earning": "1800.00", "status": "pending",
+            "not_paid_report": None, "can_report_not_paid": True,
         }
         worker.refresh_from_db()
         assert worker.completed_jobs_count == 1

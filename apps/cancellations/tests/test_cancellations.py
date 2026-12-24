@@ -91,9 +91,9 @@ class TestCharge:
         body = data(resp)
         assert body["status"] == "cancelled"
         fee = CancellationFee.objects.get()
-        assert body["cancellation_fee"] == {"id": fee.pk, "amount": "200.00", "worker_share": "180.00",
+        assert body["cancellation_fee"] == {"id": fee.pk, "amount": "200.00", "worker_share": "200.00",
                                             "status": "owed", "reason": "late"}
-        assert fee.commission_percent == Decimal("10.00")
+        assert fee.commission_percent == 0  # no commission on a cancelled job
         assert Notification.objects.filter(user=customer, title="Late cancellation fee").exists()
         assert Notification.objects.filter(user=worker.user, title="Cancellation fee for you").exists()
 
@@ -157,11 +157,10 @@ class TestBlockAndPay:
         owed.refresh_from_db()
         assert owed.status == "paid" and owed.payment == payment
         adj = WorkerAdjustment.objects.get(worker=worker)
-        assert adj.amount == Decimal("180.00")
-        assert wallet.summary(worker)["balance"] == Decimal("180.00")
+        assert adj.amount == Decimal("200.00")
+        assert wallet.summary(worker)["balance"] == Decimal("200.00")
         entries = {e.entry_type: e.amount for e in LedgerEntry.objects.filter(payment=payment)}
-        assert entries == {"cancellation_fee": Decimal("200.00"), "platform_commission": Decimal("20.00"),
-                           "worker_earning": Decimal("180.00")}
+        assert entries == {"cancellation_fee": Decimal("200.00"), "worker_earning": Decimal("200.00")}
         assert Notification.objects.filter(user=worker.user, title="Cancellation fee received").exists()
         # Paid: new jobs are allowed again, and paying twice is refused.
         assert c.post("/api/v1/requests/", request_payload(category)).status_code == 201
@@ -208,7 +207,7 @@ class TestAdmin:
         assert resp.status_code == 200 and data(resp)["status"] == "paid"
         payment = Payment.objects.get(purpose="cancellation_fee")
         assert payment.status == "completed" and payment.confirmed_by == admin_user
-        assert wallet.summary(worker)["balance"] == Decimal("180.00")
+        assert wallet.summary(worker)["balance"] == Decimal("200.00")
         assert AuditLog.objects.get(action="cancellation_fee_settled").metadata["outcome"] == "received"
 
     def test_only_admins(self, customer, owed):

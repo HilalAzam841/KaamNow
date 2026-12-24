@@ -238,7 +238,7 @@ void main() {
     expect(body['price'], '299.00');
     expect(body['discount_percent'], '5.00');
     expect(body['max_discount_per_job'], isNull);
-    expect(body['covers_emergency_fee'], isTrue);
+    expect(body.containsKey('covers_emergency_fee'), isFalse, reason: 'emergency jobs have no fee');
     expect(find.textContaining('Basic · Rs 299 / 30 days'), findsOneWidget);
 
     await tester.tap(find.text('Waiting for payment'));

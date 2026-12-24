@@ -54,7 +54,7 @@ unit and widget tests plus a browser end-to-end run (see `app/README.md`).
 | Easypaisa hosted checkout (AES-encrypted request) with server-to-server inquiry before settling | `apps/billing/gateways/easypaisa.py` |
 | Worker subscriptions (Free, Professional, Premium) with enforced benefits: commission rate and daily offer limit | `apps/billing` |
 | Featured (sponsored) listings: paid placement at the top of category search results, clearly flagged `is_sponsored` | `apps/billing`, `apps/catalog`, `apps/jobs` |
-| Emergency requests with an admin-configurable fee, locked at request time and shown in the booking total | `apps/jobs`, `apps/billing` |
+| Emergency requests shown first to workers. No extra fee (Stage 43) | `apps/jobs`, `apps/billing` |
 | Complaints and disputes (customers and workers report; admins review, resolve or reject; audited) | `apps/support` |
 | Celery scheduled jobs: expire stale requests, expire unpaid online checkouts, expire plans and listings, purge old GPS points | `*/tasks.py`, `CELERY_BEAT_SCHEDULE` |
 | Admin API for plans, subscriptions, featured listings, complaints, platform settings and extra revenue | `apps/dashboard` |
@@ -360,7 +360,7 @@ time the worker is free and the booking is confirmed straight away, with no offe
 
 ### Stage 28: late cancellation fee
 
-Customers who cancel late pay a small fee that goes to the worker, less the usual commission, for the time they set aside or spent travelling. Workers never pay it.
+Customers who cancel late pay a small fee that goes to the worker (all of it: KaamNow takes no commission on a cancelled job) for the time they set aside or spent travelling. Workers never pay it.
 
 | Feature | Where |
 |---|---|
@@ -453,9 +453,9 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 |---|---|
 | Admins add the cities KaamNow works in: a name (and Urdu name), a centre point and an area in km around it. Lahore is added automatically (50 km around the centre), and jobs already posted there are put in it. Cities are switched off, never deleted | `apps/cities/`, `GET/POST admin/cities/`, `PATCH admin/cities/{id}/` (audited), app: Admin → **Cities** |
 | A job can only be posted inside an active city (`400 outside_service_area`, naming the cities KaamNow works in). Where two areas overlap, the nearest city wins. With no city set up at all there is no area limit, as before | `apps/cities/services.py`, `city` and `city_name` on requests |
-| Each city can offer only some services (`400 category_not_in_city`) and charge its own emergency fee; empty means every service and the fee from Settings | `categories`, `emergency_fee` on cities, `GET services/categories/?city=` |
+| Each city can offer only some services (`400 category_not_in_city`); empty means every service | `categories` on cities, `GET services/categories/?city=` |
 | Workers set their base inside a city, and see which city they are in | `city_name` on `GET/PATCH workers/me/` |
-| The app checks the pin as soon as the customer places it: outside every city it says KaamNow is not there yet and does not post. Inside, it names the city, warns about a service the city does not offer, and shows that city's emergency fee. Before a pin, city buttons move the map to each city | `GET cities/`, `GET cities/locate/`, `cities` in `GET app/config/`, app: new job screen |
+| The app checks the pin as soon as the customer places it: outside every city it says KaamNow is not there yet and does not post. Inside, it names the city and warns about a service the city does not offer. Before a pin, city buttons move the map to each city | `GET cities/`, `GET cities/locate/`, `cities` in `GET app/config/`, app: new job screen |
 | Admins filter jobs by city and see bookings per city in reports | `GET admin/requests/?city=`, `GET admin/bookings/?request__city=`, `bookings_by_city` in `GET admin/reports/` |
 
 ### Stage 37: worker skills test
@@ -479,7 +479,7 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 
 | Feature | Where |
 |---|---|
-| Admins make membership plans: price and days, a discount on every job (up to 50%, with an optional cap per job), KaamNow paying the emergency fee, and members' jobs shown first to workers. Plans can be switched off but not deleted; every change is audited. A starter plan, **KaamNow Plus** (Rs 499 for 30 days, 10% off up to Rs 300 a job, no emergency fee, priority), is added on update | `apps/membership/`, `GET/POST admin/membership-plans/`, `PATCH admin/membership-plans/{id}/`, app: Admin → **Membership** |
+| Admins make membership plans: price and days, a discount on every job (up to 50%, with an optional cap per job) and members' jobs shown first to workers. Plans can be switched off but not deleted; every change is audited. A starter plan, **KaamNow Plus** (Rs 499 for 30 days, 10% off up to Rs 300 a job, priority), is added on update | `apps/membership/`, `GET/POST admin/membership-plans/`, `PATCH admin/membership-plans/{id}/`, app: Admin → **Membership** |
 | Customers see the plans with their perks and buy one with JazzCash or Easypaisa. It starts once the payment is verified. Renewing the same plan adds the days on top; switching plans waits until the current one ends (`409 membership_active`). They are reminded 3 days before it ends and told when it has ended. Admins can activate a membership paid another way (e.g. at the office) | `GET membership/plans/`, `GET/POST membership/`, `GET admin/memberships/`, `POST admin/memberships/{id}/activate/`, app: Account → **KaamNow membership** |
 | When a member pays for a job (cash or online), their discount comes off first, then any promo code and credit, all within the overall discount cap. KaamNow pays it like a promo code, so the worker's share is unchanged: with cash the worker takes less and owes that much less commission. The pay box and the receipt show the member discount, and the membership screen shows what it has saved | `member_plan`, `member_discount` in `POST promos/check/`, `member_discount` on payments, receipts |
 | Jobs from members whose plan has priority are marked for workers and listed first after emergencies | `is_priority` on requests, app: job feed |
@@ -514,8 +514,17 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | Customers and workers delete their own account with their password, in the app or on the public page `/#/delete-account`. It is refused while a booking, payment, commission, payout, claim, complaint or SOS alert is open, and the page lists what to finish | `apps/accounts/deletion.py`, `GET/POST auth/delete-account/`, app: Account → **Delete my account** |
 | The account closes at once and signs out everywhere. Phone, email, photos, chats, addresses, contacts and the worker profile are erased; the phone and CNIC number can register again. Other users see "Deleted user" | `delete_account()` |
 | Staff still see the name and CNIC number on payment records for 6 years, and CNIC photos for 90 days. A daily job then erases them. A suspended worker's CNIC stays blocked | `DeletedAccount`, `erase_deleted_accounts`, `GET admin/users/?deleted=true` |
-| Privacy policy and terms in English and Urdu, open without login. The contact and commission come from the server's settings; fill in the business address and start date at the top of the file | `app/lib/legal/legal_text.dart`, `/#/privacy`, `/#/terms` |
+| Privacy policy and terms in English and Urdu, open without login. The contact and commission come from the server's settings; the business address and start date (2 January 2027) are at the top of the file | `app/lib/legal/legal_text.dart`, `/#/privacy`, `/#/terms` |
 | Workers pay only the commission (10%): no registration fee, and the paid plans and featured spots are switched off. An admin can switch them on again under Plans | migration `billing/0018`, `worker_fees` in `app/config/` |
+
+### Stage 43: commission on every completed job, no emergency fee
+
+| Feature | Where |
+|---|---|
+| Every completed job owes the commission. When no payment is confirmed within 24 hours, it is added to the worker's wallet as for a cash job, and the worker is told. A cancelled job owes nothing, and late cancellation fees go to the worker in full. Celery beat must be running | `apps/billing/unpaid.py`, `charge_finished_jobs` every 10 minutes |
+| A worker who was not paid taps **I was not paid** on the booking. The commission waits while KaamNow checks. An admin rejects the complaint to add the commission, or resolves it to leave it off until a payment is confirmed. One report per job | `POST bookings/{id}/not-paid/`, `commission` on bookings, `holds_commission` on admin complaints, app: Admin → **Complaints** |
+| A customer who pays after the worker already settled the commission: whatever is still due to the worker goes to their wallet | `_pay_after_settlement` in `apps/billing/services.py` |
+| Emergency jobs cost nothing extra. Bookings made before keep the fee the customer agreed to | migration `billing/0020` |
 
 ## 2. Tech stack
 
@@ -770,7 +779,7 @@ full flow; test scripts store tokens and ids automatically). Regenerate it with
 Stage 2 additions to the flow:
 
 - Steps 7 and 8: both sides open the booking WebSocket to chat and to watch the worker's live location and status changes.
-- Step 1 with `"is_emergency": true` adds the current emergency fee, which is locked on the request. Matching workers get an "URGENT" notification, and emergency requests appear first in their feed.
+- Step 1 with `"is_emergency": true` marks the job as urgent, at no extra fee. Matching workers get an "URGENT" notification, and emergency requests appear first in their feed.
 - Step 10 with `"method": "jazzcash"` or `"easypaisa"` returns a `checkout` object `{url, method, fields}`. The app POSTs `fields` to `url` in a WebView. The gateway then calls our callback URL, the server verifies it, and the payment becomes `completed` (or `failed` / `disputed`). The app polls `GET /payments/{id}/` or listens for the `payment` push. Watching for the callback page (`#kaamnow-payment[data-status]`) is also possible.
 
 ### WebSocket protocol
@@ -893,7 +902,7 @@ upgrades on `/ws/`. Serve `MEDIA_ROOT` from it, and **never** serve `PRIVATE_MED
 - **PostGIS**: discovery goes through `apps/common/geo.get_geo_backend()`. To switch, add a `PostGISBackend` that implements `workers_covering_point()` with `ST_DWithin` and set `GEO_BACKEND=postgis`. Callers do not change.
 - **New payment gateways**: subclass `billing.gateways.base.PaymentGateway` (`build_checkout`, `verify_callback`), register it in `billing/gateways/__init__.py`, add a method choice and a callback route. Settlement, ledger and fulfilment are shared.
 - **Revenue streams**: booking commission (`platform_commission` ledger entries), subscriptions (`subscription_revenue`), featured listings (`featured_revenue`) and emergency fees (`emergency_fee`). `GET /admin/revenue/` covers commission; `GET /admin/revenue/other/` covers the rest.
-- **Commission collection**: with cash, commission is recorded as `pending` (the worker holds the money). With JazzCash or Easypaisa it is `collected` automatically. The worker wallet (Stage 13) nets the two: payouts of online earnings and payment of cash commission, both settled by an admin or a verified gateway callback.
-- **Plans and pricing**: the seeded plan and featured prices (Free; Professional Rs. 1,500 at 8% commission; Premium Rs. 3,000 at 6%; featured 7 days Rs. 500 and 30 days Rs. 1,500; emergency fee Rs. 300) are placeholders. The paid plans and featured spots are switched off for now (Stage 42). Admins change them through the admin API or Django admin.
+- **Commission collection**: with cash, commission is recorded as `pending` (the worker holds the money). A completed job with no confirmed payment after 24 hours counts as paid in cash (Stage 43). With JazzCash or Easypaisa it is `collected` automatically. The worker wallet (Stage 13) nets the two: payouts of online earnings and payment of cash commission, both settled by an admin or a verified gateway callback.
+- **Plans and pricing**: the seeded plan and featured prices (Free; Professional Rs. 1,500 at 8% commission; Premium Rs. 3,000 at 6%; featured 7 days Rs. 500 and 30 days Rs. 1,500) are placeholders. The paid plans and featured spots are switched off for now (Stage 42). Admins change them through the admin API or Django admin.
 - **Phone numbers** are normalised to E.164 (`+923XXXXXXXXX`). Users can log in with `0300...`, `92300...` or `+92300...`.
 - **Time zone**: `Asia/Karachi`. Timestamps are returned in ISO 8601 with the offset.

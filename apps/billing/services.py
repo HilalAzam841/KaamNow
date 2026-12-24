@@ -15,6 +15,7 @@ from apps.common.i18n import category_name, money, t
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
 
+from . import unpaid
 from .gateways import GatewayError, SignatureError, get_gateway
 from .models import (
     Commission,
@@ -154,6 +155,18 @@ def _ledger(payment, entry_type, amount, description, booking=None, worker=None)
     )
 
 
+def _pay_after_settlement(payment, commission):
+    """The customer's payment is confirmed after the worker already settled this job's commission as cash
+    (see unpaid.py). That settlement stands; whatever it did not know about goes to the wallet."""
+    if payment.platform_held:
+        amount = commission.gross_amount  # KaamNow has the money and the worker already paid the commission
+    else:
+        amount = payment.discount_amount  # the worker received this much less cash
+    if amount > 0:
+        WorkerAdjustment.objects.create(worker=commission.worker, amount=amount,
+                                        reason=f"Late payment for booking #{commission.booking_id}")
+
+
 def _complete_payment(payment, confirmed_by=None):
     """Marks a locked payment completed, writes ledger entries and fulfils its purpose."""
     payment.status = Payment.Status.COMPLETED
@@ -163,14 +176,19 @@ def _complete_payment(payment, confirmed_by=None):
 
     if payment.purpose == Payment.Purpose.BOOKING:
         booking = payment.booking
-        commission = record_commission(booking)
-        # Who holds the money decides how it is settled with the worker later (see wallet.py).
-        commission.paid_via = payment.method
-        commission.discount_amount = payment.discount_amount
-        if payment.platform_held and commission.status == Commission.Status.PENDING:
-            # The platform received the money, so the commission is already collected.
-            commission.status = Commission.Status.COLLECTED
-        commission.save(update_fields=["status", "paid_via", "discount_amount", "updated_at"])
+        commission = Commission.objects.select_for_update().get(pk=record_commission(booking).pk)
+        if commission.settlement_id is not None:
+            _pay_after_settlement(payment, commission)
+        else:
+            # Who holds the money decides how it is settled with the worker later (see wallet.py).
+            commission.paid_via = payment.method
+            commission.discount_amount = payment.discount_amount
+            if payment.platform_held and commission.status == Commission.Status.PENDING:
+                # The platform received the money, so the commission is already collected.
+                commission.status = Commission.Status.COLLECTED
+        commission.payment_assumed = False
+        commission.save(update_fields=["status", "paid_via", "payment_assumed", "discount_amount", "updated_at"])
+        unpaid.on_paid(commission)
         collected_by = "worker (cash)" if payment.method == Payment.Method.CASH else payment.get_method_display()
         entries = [
             _ledger(payment, LedgerEntry.EntryType.CUSTOMER_PAYMENT, payment.amount,

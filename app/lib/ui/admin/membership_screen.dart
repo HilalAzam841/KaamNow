@@ -6,7 +6,7 @@ import '../widgets/common.dart';
 import 'admin_common.dart';
 import 'admin_shell.dart';
 
-/// Customer membership: the plans (price, discount, emergency fee, priority) and who has bought them.
+/// Customer membership: the plans (price, discount, priority) and who has bought them.
 class AdminMembershipScreen extends StatefulWidget {
   const AdminMembershipScreen({super.key});
   @override
@@ -50,7 +50,6 @@ class _AdminMembershipScreenState extends State<AdminMembershipScreen> {
   String _perks(AdminMembershipPlan p) => [
     if ((double.tryParse(p.discountPercent) ?? 0) > 0)
       '${p.discountPercent}% off${p.maxDiscountPerJob != null ? ' (up to ${rs(p.maxDiscountPerJob)} a job)' : ''}',
-    if (p.coversEmergencyFee) 'no emergency fee',
     if (p.priority) 'jobs shown first',
   ].join(' · ');
 
@@ -162,7 +161,6 @@ class _PlanDialogState extends State<_PlanDialog> {
   late final _days = TextEditingController(text: '${p?.durationDays ?? 30}');
   late final _percent = TextEditingController(text: p?.discountPercent ?? '10');
   late final _max = TextEditingController(text: p?.maxDiscountPerJob ?? '');
-  late bool _emergency = p?.coversEmergencyFee ?? true;
   late bool _priority = p?.priority ?? true;
   late bool _active = p?.isActive ?? true;
   String? _error;
@@ -186,7 +184,6 @@ class _PlanDialogState extends State<_PlanDialog> {
       'duration_days': days,
       'discount_percent': percent.toStringAsFixed(2),
       'max_discount_per_job': max?.toStringAsFixed(2),
-      'covers_emergency_fee': _emergency,
       'priority': _priority,
       'is_active': _active,
     });
@@ -228,13 +225,6 @@ class _PlanDialogState extends State<_PlanDialog> {
                 const SizedBox(width: 8),
                 Expanded(child: _field('mp-max', _max, 'Most off one job (Rs, optional)', number: true)),
               ],
-            ),
-            SwitchListTile(
-              key: const Key('mp-emergency'),
-              contentPadding: EdgeInsets.zero,
-              title: const Text('KaamNow pays the emergency fee'),
-              value: _emergency,
-              onChanged: (v) => setState(() => _emergency = v),
             ),
             SwitchListTile(
               key: const Key('mp-priority'),

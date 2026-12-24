@@ -5572,6 +5572,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/Booking'
           description: ''
+  /api/v1/bookings/{id}/not-paid/:
+    post:
+      operationId: bookings_not_paid_create
+      summary: 'Worker: say the customer did not pay for a completed job. Opens a
+        complaint; the commission is not counted while KaamNow checks it.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotPaidRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotPaidRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotPaidRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
   /api/v1/bookings/{id}/status/:
     post:
       operationId: bookings_status_create
@@ -10555,6 +10589,12 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        holds_commission:
+          type: boolean
+          readOnly: true
+          description: The worker says they were not paid. Rejecting the complaint
+            adds the commission to their wallet; resolving it leaves it off until
+            a payment is confirmed.
       required:
       - against_user
       - against_user_name
@@ -10562,6 +10602,7 @@ components:
       - category
       - created_at
       - description
+      - holds_commission
       - id
       - raised_by
       - raised_by_name
@@ -12516,6 +12557,10 @@ components:
           type: object
           additionalProperties: {}
           nullable: true
+          description: |-
+            The commission on a completed job, for the worker and admins. added_at: when it goes to the worker's
+            wallet if no payment is confirmed first, or null. not_paid_report: the state of the worker's report that
+            they were not paid, or null. can_report_not_paid: whether they can still send one.
           readOnly: true
         has_review:
           type: boolean
@@ -15114,6 +15159,14 @@ components:
           maxLength: 200
       required:
       - reason
+    NotPaidRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          description: What happened, for KaamNow staff.
+          maxLength: 1000
     Notification:
       type: object
       properties:
@@ -16403,7 +16456,7 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           description: Flat fee added to emergency (urgent) bookings. Kept by the
-            platform.
+            platform. 0 = no fee.
         emergency_enabled:
           type: boolean
         min_payout:
@@ -17076,7 +17129,7 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           description: Flat fee added to emergency (urgent) bookings. Kept by the
-            platform.
+            platform. 0 = no fee.
         emergency_enabled:
           type: boolean
         min_payout:

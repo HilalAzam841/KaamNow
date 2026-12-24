@@ -34,12 +34,12 @@ final karachi = cityJson(id: 2, name: 'Karachi', lat: '24.860700', lng: '67.0011
 
 Map<String, dynamic> configWithCities() => {...configJson(), 'cities': [cityJson(), karachi]};
 
-Future<Harness> pumpNewJob(WidgetTester tester, NewRequestScreen screen) async {
+Future<Harness> pumpNewJob(WidgetTester tester, NewRequestScreen screen, {Map<String, dynamic>? config}) async {
   tester.view.physicalSize = const Size(1200, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final h = Harness(access: 'A', refresh: 'R');
-  h.backend.on('GET /app/config/', (_) => ok(configWithCities()));
+  h.backend.on('GET /app/config/', (_) => ok(config ?? configWithCities()));
   h.backend.on('GET /auth/me/', (_) => ok(userJson()));
   h.backend.on('GET /addresses/', (_) => ok([]));
   h.backend.on('GET /requests/slots/', (_) => ok([]));
@@ -109,6 +109,12 @@ void main() {
     expect(find.textContaining('Rs 700'), findsOneWidget, reason: "Karachi's own emergency fee");
   });
 
+  testWidgets('emergency jobs are offered with no extra fee', (tester) async {
+    await pumpNewJob(tester, const NewRequestScreen(categoryId: 1),
+        config: {...configJson(), 'emergency': {'enabled': true, 'fee': '0.00'}});
+    expect(find.text('Shown first to workers. No extra fee.'), findsOneWidget);
+  });
+
   testWidgets('before a pin, city chips move the map', (tester) async {
     await pumpNewJob(tester, const NewRequestScreen(categoryId: 1));
     expect(find.byKey(const Key('city-1')), findsOneWidget);
@@ -147,7 +153,6 @@ void main() {
     await tester.enterText(find.byKey(const Key('city-name')), 'Karachi');
     await tester.enterText(find.byKey(const Key('city-lat')), '24.8607');
     await tester.enterText(find.byKey(const Key('city-lng')), '67.0011');
-    await tester.enterText(find.byKey(const Key('city-fee')), '700');
     await tester.tap(find.byKey(const Key('city-cat-2')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('city-save')));
@@ -155,7 +160,6 @@ void main() {
     final body = jsonDecode(h.backend.callsTo('POST /admin/cities/').single.body) as Map<String, dynamic>;
     expect(body['name'], 'Karachi');
     expect(body['radius_km'], '40');
-    expect(body['emergency_fee'], '700');
     expect(body['categories'], [2]);
     expect(body['is_active'], isTrue);
     expect(find.textContaining('Karachi'), findsOneWidget);

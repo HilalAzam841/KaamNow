@@ -129,19 +129,23 @@ class AdminWorker {
 
 class AdminComplaint {
   AdminComplaint({required this.complaint, required this.raisedByName, required this.raisedByRole,
-      this.againstUserName, this.resolvedAt});
+      this.againstUserName, this.resolvedAt, this.holdsCommission = false});
   factory AdminComplaint.fromJson(Map<String, dynamic> j) => AdminComplaint(
         complaint: Complaint.fromJson(j),
         raisedByName: str(j['raised_by_name']),
         raisedByRole: str(j['raised_by_role']),
         againstUserName: j['against_user_name'] as String?,
         resolvedAt: parseDate(j['resolved_at']),
+        holdsCommission: j['holds_commission'] == true,
       );
   final Complaint complaint;
   final String raisedByName;
   final String raisedByRole;
   final String? againstUserName;
   final DateTime? resolvedAt;
+
+  /// The worker says they were not paid, so the commission waits for this complaint.
+  final bool holdsCommission;
 }
 
 class AuditEntry {

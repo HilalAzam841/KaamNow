@@ -30,7 +30,6 @@ class _SettingsForm extends StatefulWidget {
 class _SettingsFormState extends State<_SettingsForm> {
   final _form = GlobalKey<FormState>();
   late final _commission = TextEditingController(text: widget.settings.commissionPercent);
-  late final _fee = TextEditingController(text: widget.settings.emergencyFee);
   late bool _emergency = widget.settings.emergencyEnabled;
   late final _minPayout = TextEditingController(text: widget.settings.minPayout);
   late final _debtLimit = TextEditingController(text: widget.settings.commissionDebtLimit);
@@ -68,7 +67,6 @@ class _SettingsFormState extends State<_SettingsForm> {
     final s = widget.settings;
     final changes = <String, dynamic>{
       if (_commission.text.trim() != s.commissionPercent) 'commission_percent': _commission.text.trim(),
-      if (_fee.text.trim() != s.emergencyFee) 'emergency_fee': _fee.text.trim(),
       if (_emergency != s.emergencyEnabled) 'emergency_enabled': _emergency,
       if (_minPayout.text.trim() != s.minPayout) 'min_payout': _minPayout.text.trim(),
       if (_debtLimit.text.trim() != s.commissionDebtLimit) 'commission_debt_limit': _debtLimit.text.trim(),
@@ -131,14 +129,6 @@ class _SettingsFormState extends State<_SettingsForm> {
                 decoration: const InputDecoration(labelText: 'Commission %', helperText: 'Taken from each completed booking'),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 validator: (v) => _number(v, max: 100),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                key: const Key('emergency-fee'),
-                controller: _fee,
-                decoration: const InputDecoration(labelText: 'Emergency fee (Rs)', helperText: 'Added to urgent jobs'),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                validator: _number,
               ),
               const SizedBox(height: 8),
               SwitchListTile(

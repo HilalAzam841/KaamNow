@@ -320,6 +320,10 @@ class KaamNowApi {
       Booking.fromJson(asMap(await client.post('/bookings/$id/cancel/', body: {'reason': reason})));
 
   /// The other side did not show up. Cancels the booking.
+  /// The worker says the customer did not pay for a completed job.
+  Future<Booking> reportNotPaid(int id, {String note = ''}) async =>
+      Booking.fromJson(asMap(await client.post('/bookings/$id/not-paid/', body: {'note': note})));
+
   Future<Booking> reportNoShow(int id, {String note = ''}) async =>
       Booking.fromJson(asMap(await client.post('/bookings/$id/no-show/', body: {'note': note})));
 

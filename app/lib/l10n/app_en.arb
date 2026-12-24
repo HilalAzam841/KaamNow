@@ -365,6 +365,12 @@
     }
   },
   "commentOptional": "Comment (optional)",
+  "commissionAddedAt": "If no payment is confirmed, the commission is added to your wallet at {time}.",
+  "@commissionAddedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "commissionDue": "Commission due: {amount}",
   "@commissionDue": {
     "placeholders": {
@@ -595,6 +601,7 @@
   },
   "emergencyFeeLabel": "Emergency fee",
   "emergencyJob": "Emergency job",
+  "emergencyNoFee": "Shown first to workers. No extra fee.",
   "emergencySubtitle": "Shown first to workers. Adds {fee} to the total.",
   "@emergencySubtitle": {
     "placeholders": {
@@ -777,6 +784,7 @@
   "itsFixed": "It's fixed",
   "iveArrived": "I’ve arrived",
   "iveFinished": "I've finished the job",
+  "iWasNotPaid": "I was not paid",
   "job": "Job",
   "jobAddress": "Job address",
   "jobCompleted": "Job completed.",
@@ -920,7 +928,7 @@
   },
   "membership": "KaamNow membership",
   "membershipFinePrint": "The discount is taken off when you pay for a finished job, in cash or online. It does not apply to business account jobs. Memberships are not refunded and do not renew on their own.",
-  "membershipHint": "Save on every job, no emergency fee",
+  "membershipHint": "Save on every job",
   "membershipIntro": "Become a member and save on every job. KaamNow pays your discount, so workers still get their full price.",
   "membershipPaymentClosed": "Your membership starts once the payment is confirmed.",
   "messageNotSent": "Message not sent.",
@@ -1106,6 +1114,9 @@
   "noSlotsLeft": "No time slots left on this day. Choose another day.",
   "noTimeOff": "No days off planned.",
   "noTips": "No tips yet. Great work and a friendly word often bring one.",
+  "notPaidChecking": "You told us you were not paid. KaamNow is checking, and the commission waits until then.",
+  "notPaidNoteLabel": "What happened? (optional)",
+  "notPaidSent": "Thank you. KaamNow will check, and the commission waits until then.",
   "noWorkersYet": "No workers yet",
   "noWorkersYetHint": "Tap the heart on a worker you liked to save them. Workers who finish a job for you also show here.",
   "noneFree": "none free",

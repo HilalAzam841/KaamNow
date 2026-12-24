@@ -134,6 +134,8 @@ void main() {
       }
     }
     expect(termsOfUse('en', facts), contains('takes a 7% commission'));
+    expect(termsOfUse('en', facts), contains('In force from 2 January 2027.'));
+    expect(privacyPolicy('en', facts), contains('KaamKaj, House 45, Peer Mansoor Colony, GCP Society, Lahore.'));
     expect(ClientConfig.fromJson(configJson()).commissionPercent, '10');
   });
 }
