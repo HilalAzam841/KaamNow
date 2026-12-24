@@ -54,6 +54,7 @@ class _SettingsFormState extends State<_SettingsForm> {
   late final _skillQuestions = TextEditingController(text: '${widget.settings.skillTestQuestions}');
   late final _skillPass = TextEditingController(text: '${widget.settings.skillTestPassPercent}');
   late final _skillRetry = TextEditingController(text: '${widget.settings.skillTestRetryHours}');
+  late final _offerMinutes = TextEditingController(text: '${widget.settings.offerExpiryMinutes}');
   bool _saving = false;
 
   String? _number(String? v, {double max = 1e9}) {
@@ -97,6 +98,8 @@ class _SettingsFormState extends State<_SettingsForm> {
         'skill_test_pass_percent': int.parse(_skillPass.text.trim()),
       if (_skillRetry.text.trim() != '${s.skillTestRetryHours}')
         'skill_test_retry_hours': int.parse(_skillRetry.text.trim()),
+      if (_offerMinutes.text.trim() != '${s.offerExpiryMinutes}')
+        'offer_expiry_minutes': int.parse(_offerMinutes.text.trim()),
     };
     if (changes.isEmpty) return;
     if (changes.containsKey('commission_percent') &&
@@ -162,6 +165,20 @@ class _SettingsFormState extends State<_SettingsForm> {
                     helperText: 'Workers who owe more cash commission cannot send offers until they pay. 0 = no limit'),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 validator: _number,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('offer-expiry-minutes'),
+                controller: _offerMinutes,
+                decoration: const InputDecoration(
+                    labelText: 'Offer timer (minutes)',
+                    helperText: "A worker's offer disappears if the customer does not answer in this time. 0 = no timer",
+                    helperMaxLines: 2),
+                keyboardType: TextInputType.number,
+                validator: (v) {
+                  final n = int.tryParse((v ?? '').trim());
+                  return n == null || n < 0 || n > 1440 ? 'Enter 0 to 1440' : null;
+                },
               ),
               const SizedBox(height: 24),
               Text('Invites and discounts', style: Theme.of(context).textTheme.titleMedium),

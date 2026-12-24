@@ -66,8 +66,9 @@ Map<String, dynamic> workerJson({int id = 7, String name = 'Bilal Ahmed'}) => {
     };
 
 Map<String, dynamic> offerJson({int id = 3, String price = '1500.00', String awaiting = 'customer',
-        String status = 'pending'}) => {
+        String status = 'pending', int? expiresIn}) => {
       'id': id,
+      'expires_in_seconds': expiresIn,
       'request': 11,
       'worker': workerJson(),
       'initial_price': '1800.00',

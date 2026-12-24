@@ -56,6 +56,11 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       setState(() {
         _request = r;
         _offer = offers.results.isEmpty ? null : offers.results.first;
+        // An expired offer can be sent again: start from the same price.
+        if (_offer?.isExpired == true && _price.text.isEmpty) {
+          _price.text = _offer!.currentPrice.replaceFirst(RegExp(r'\.00$'), '');
+          _eta.text = '${_offer!.etaMinutes}';
+        }
         _loaded = true;
         _error = null;
       });
@@ -120,6 +125,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   Widget build(BuildContext context) {
     final r = _request;
     final theme = Theme.of(context);
+    final canOffer = _offer == null || _offer!.isExpired;
     return Scaffold(
       appBar: AppBar(title: Text(context.t.job), actions: const [LanguageButton()]),
       body: !_loaded
@@ -166,8 +172,16 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     ]),
                   ),
                 ),
-                if (_offer == null && r.isOpen) _offerForm(),
-                if (_offer == null && r.isOpen && r.isDirect)
+                if (_offer?.isExpired == true && r.isOpen)
+                  Card(
+                    key: const Key('offer-expired'),
+                    child: ListTile(
+                      leading: Icon(Icons.timer_off_outlined, color: theme.colorScheme.error),
+                      title: Text(context.t.offerExpiredSendAgain),
+                    ),
+                  ),
+                if (canOffer && r.isOpen) _offerForm(),
+                if (canOffer && r.isOpen && r.isDirect)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: TextButton.icon(
@@ -177,7 +191,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                       label: Text(context.t.cannotTakeJob),
                     ),
                   ),
-                if (_offer != null) _offerStatus(_offer!),
+                if (_offer != null && !(canOffer && r.isOpen)) _offerStatus(_offer!),
               ]),
             ),
     );
@@ -250,6 +264,15 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
               const SizedBox(height: 12),
               Text(myTurn ? context.t.customerCounteredYourMove : context.t.waitingForCustomer,
                   style: theme.textTheme.bodyMedium),
+              if (o.expiresAt != null) ...[
+                const SizedBox(height: 6),
+                OfferCountdown(
+                  key: const Key('offer-timer'),
+                  expiresAt: o.expiresAt!,
+                  label: context.t.offerCustomerHas,
+                  onExpired: _load,
+                ),
+              ],
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 if (myTurn)

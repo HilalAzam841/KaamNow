@@ -298,6 +298,7 @@ CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TIMEZONE = "Asia/Karachi"
 CELERY_TASK_ACKS_LATE = True
 CELERY_BEAT_SCHEDULE = {
+    "expire-offers": {"task": "apps.offers.tasks.expire_offers", "schedule": 60},
     "expire-stale-requests": {"task": "apps.jobs.tasks.expire_stale_requests", "schedule": 15 * 60},
     "auto-complete-finished-jobs": {"task": "apps.jobs.tasks.auto_complete_finished_jobs", "schedule": 10 * 60},
     "expire-stale-online-payments": {"task": "apps.billing.tasks.expire_stale_online_payments", "schedule": 10 * 60},

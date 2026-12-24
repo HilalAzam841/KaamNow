@@ -104,6 +104,9 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _unread = 0;
+
+  /// Counts asked for before the alerts were seen are out of date and ignored.
+  int _pollId = 0;
   Timer? _timer;
   late final BookingSocket _live = BookingSocket.me(tokens: context.read<Session>().tokens, connector: liveSocketConnector);
   StreamSubscription<SocketEvent>? _liveSub;
@@ -117,6 +120,23 @@ class _HomeShellState extends State<HomeShell> {
     // Firebase push: show them, update the bell and let open lists reload.
     _liveSub = _live.events.listen(_onLive);
     _live.connect();
+    alertsSeen.addListener(_onSeen);
+  }
+
+  void _onSeen() {
+    if (!mounted) return;
+    _pollId++;
+    setState(() => _unread = 0);
+  }
+
+  /// Opening an alert from the pop-up counts as seeing it.
+  Future<void> _openAlert(AppNotification n, String target) async {
+    final api = context.read<Session>().api;
+    context.push(target);
+    try {
+      await api.markNotificationRead(n.id);
+    } catch (_) {}
+    if (mounted) _poll();
   }
 
   void _onLive(SocketEvent e) {
@@ -137,18 +157,20 @@ class _HomeShellState extends State<HomeShell> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
       key: const Key('live-alert'),
       duration: const Duration(seconds: 8),
+      persist: false, // with a button, a snack bar would otherwise stay until it is tapped
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(n.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         if (n.body.isNotEmpty) Text(n.body),
       ]),
-      action: target == null ? null : SnackBarAction(label: context.t.openIt, onPressed: () => context.push(target)),
+      action: target == null ? null : SnackBarAction(label: context.t.openIt, onPressed: () => _openAlert(n, target)),
     ));
   }
 
   Future<void> _poll() async {
+    final id = ++_pollId;
     try {
       final n = await context.read<Session>().api.unreadCount();
-      if (mounted) setState(() => _unread = n);
+      if (mounted && id == _pollId) setState(() => _unread = n);
     } catch (_) {}
   }
 
@@ -160,6 +182,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    alertsSeen.removeListener(_onSeen);
     _timer?.cancel();
     _liveSub?.cancel();
     _live.close();

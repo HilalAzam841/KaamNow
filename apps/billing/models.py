@@ -102,6 +102,9 @@ class PlatformSettings(TimeStampedModel):
     skill_test_retry_hours = models.PositiveSmallIntegerField(
         default=24, validators=[MaxValueValidator(168)],
         help_text="How long a worker waits before trying a failed test again. 0 = right away.")
+    offer_expiry_minutes = models.PositiveSmallIntegerField(
+        default=3, validators=[MaxValueValidator(1440)],
+        help_text="How long the customer has to answer a worker's offer before it disappears. 0 = no timer.")
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )

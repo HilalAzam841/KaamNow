@@ -8,6 +8,7 @@ import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
+import '../widgets/offer_widgets.dart';
 import '../../l10n/l10n.dart';
 
 class MyOffersScreen extends StatefulWidget {
@@ -76,7 +77,14 @@ class _MyOffersScreenState extends State<MyOffersScreen> {
                       Card(
                         child: ListTile(
                           title: Text(context.t.jobNumberPrice(o.requestId, rs(o.currentPrice))),
-                          subtitle: Text(o.isPending
+                          subtitle: o.isPending && o.expiresAt != null
+                              ? OfferCountdown(
+                                  key: Key('offer-timer-${o.id}'),
+                                  expiresAt: o.expiresAt!,
+                                  label: context.t.offerCustomerHas,
+                                  onExpired: reload,
+                                )
+                              : Text(o.isPending
                               ? (o.awaiting == 'worker' ? context.t.customerCounteredShort : context.t.waitingForCustomerShort)
                               : context.t.sentAgo(ago(o.createdAt))),
                           leading: o.isPending && o.awaiting == 'worker'

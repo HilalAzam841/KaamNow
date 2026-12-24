@@ -7111,6 +7111,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get openIt;
+
+  /// No description provided for @offerAnswerWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer within {time}'**
+  String offerAnswerWithin(Object time);
+
+  /// No description provided for @offerCustomerHas.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer has {time} left to answer'**
+  String offerCustomerHas(Object time);
+
+  /// No description provided for @offerExpiredSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer did not answer in time, so your offer disappeared. Send it again if you still want this job.'**
+  String get offerExpiredSendAgain;
 }
 
 class _AppLocalizationsDelegate

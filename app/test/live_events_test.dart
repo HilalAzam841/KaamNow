@@ -98,6 +98,42 @@ void main() {
     expect(h.backend.callsTo('GET /bookings/21/'), isNotEmpty);
   });
 
+  testWidgets('the pop-up goes away by itself, and opening Alerts clears the number on the bell', (tester) async {
+    screen(tester, const Size(400, 860));
+    final h = await signedIn(tester);
+    var read = false;
+    h.backend.on('GET /notifications/unread-count/', (_) => ok({'unread': read ? 0 : 3}));
+    h.backend.on('GET /notifications/', (_) => ok({
+          'count': 1, 'next': null, 'previous': null,
+          'results': [
+            {'id': 91, 'type': 'new_offer', 'title': 'New offer received', 'body': 'Bilal offered Rs 1,500.',
+              'data': {'request_id': 11}, 'is_read': read, 'created_at': '2026-12-18T07:00:00Z'},
+          ],
+        }));
+    h.backend.on('POST /notifications/read-all/', (_) {
+      read = true;
+      return ok({'marked_read': 3});
+    });
+    channels.single.server.add(jsonEncode({
+      'type': 'notification',
+      'data': {'id': 91, 'type': 'new_offer', 'title': 'New offer received', 'body': 'Bilal offered Rs 1,500.',
+          'data': {'request_id': 11}},
+    }));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-alert')), findsOneWidget);
+    expect(find.byType(Badge), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-alert')), findsNothing, reason: 'even though it has an Open button');
+
+    await tester.tap(find.byKey(const Key('shell-alerts')));
+    await tester.pumpAndSettle();
+    expect(find.text('New offer received'), findsOneWidget);
+    expect(h.backend.callsTo('POST /notifications/read-all/'), isNotEmpty);
+    expect(find.byType(Badge), findsNothing);
+  });
+
   testWidgets('a notification without a page still alerts, with no Open button', (tester) async {
     screen(tester, const Size(400, 860));
     await signedIn(tester);

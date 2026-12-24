@@ -4152,4 +4152,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openIt => 'Open';
+
+  @override
+  String offerAnswerWithin(Object time) {
+    return 'Answer within $time';
+  }
+
+  @override
+  String offerCustomerHas(Object time) {
+    return 'Customer has $time left to answer';
+  }
+
+  @override
+  String get offerExpiredSendAgain =>
+      'The customer did not answer in time, so your offer disappeared. Send it again if you still want this job.';
 }

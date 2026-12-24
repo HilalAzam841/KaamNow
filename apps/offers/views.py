@@ -42,6 +42,7 @@ def offer_queryset():
 
 def get_offer_for_participant(request, pk):
     """Only the request's customer, the offering worker, or an admin may see an offer."""
+    services.expire_offers(pk=pk)
     offer = get_object_or_404(offer_queryset(), pk=pk)
     user = request.user
     if IsPlatformAdmin().has_permission(request, None):
@@ -77,10 +78,13 @@ class RequestOffersView(generics.GenericAPIView):
     )
     def get(self, request, request_id):
         service_request = self._service_request()
+        services.expire_offers(request=service_request)
         qs = offer_queryset().filter(request=service_request)
         user = request.user
-        if IsPlatformAdmin().has_permission(request, self) or service_request.customer_id == user.pk:
+        if IsPlatformAdmin().has_permission(request, self):
             pass
+        elif service_request.customer_id == user.pk:
+            qs = qs.not_expired()  # an offer nobody answered in time disappears from the customer's list
         elif user.role == "worker" and hasattr(user, "worker_profile"):
             qs = qs.filter(worker=user.worker_profile)
         else:
@@ -116,6 +120,7 @@ class MyOffersView(generics.GenericAPIView):
         summary="Worker: list your own offers (optionally filtered by status).",
     )
     def get(self, request):
+        services.expire_offers(worker=request.user.worker_profile)
         qs = offer_queryset().filter(worker=request.user.worker_profile)
         wanted = request.query_params.get("status")
         if wanted:

@@ -137,6 +137,17 @@ void main() {
       expect(h.backend.callsTo('POST /offers/3/negotiate/'), hasLength(1));
     });
 
+    testWidgets('an offer shows the time left and disappears when it runs out', (tester) async {
+      final h = await setup(tester, offerJson(expiresIn: 150));
+      expect(find.byKey(const Key('offer-timer-3')), findsOneWidget);
+      expect(find.textContaining('Answer within'), findsOneWidget);
+      h.backend.on('GET /requests/11/offers/', (_) => ok({'count': 0, 'next': null, 'previous': null, 'results': []}));
+      await tester.pump(const Duration(seconds: 151));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('offer-3')), findsNothing);
+      expect(find.byKey(const Key('accept-3')), findsNothing);
+    });
+
     testWidgets('while the worker is deciding, the customer cannot accept or counter', (tester) async {
       await setup(tester, offerJson(awaiting: 'worker'));
       expect(find.byKey(const Key('accept-3')), findsNothing);
@@ -146,6 +157,34 @@ void main() {
   });
 
   group('worker', () {
+    testWidgets('sees the timer, and can send the offer again after it ran out', (tester) async {
+      final h = Harness(access: 'A', refresh: 'R');
+      var offer = offerJson(expiresIn: 120);
+      h.backend.on('GET /requests/11/', (_) => ok(requestJson()));
+      h.backend.on('GET /requests/11/offers/', (_) => ok({'count': 1, 'next': null, 'previous': null, 'results': [offer]}));
+      h.backend.on('POST /requests/11/offers/', (req) {
+        expect((jsonDecode(req.body) as Map)['price'], '1500');
+        return ok(offer = offerJson(expiresIn: 180), status: 201);
+      });
+      await tester.pumpWidget(host(h.session, '/jobs/11', {
+        '/jobs/:id': (s) => JobDetailScreen(id: int.parse(s.pathParameters['id']!)),
+      }));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('offer-timer')), findsOneWidget);
+      expect(find.byKey(const Key('offer-submit')), findsNothing);
+
+      offer = offerJson(status: 'expired');
+      await tester.pump(const Duration(seconds: 121));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('offer-expired')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('offer-submit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('offer-submit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('offer-expired')), findsNothing);
+      expect(find.byKey(const Key('offer-timer')), findsOneWidget);
+    });
+
     testWidgets('sends an offer on an open job', (tester) async {
       final h = Harness(access: 'A', refresh: 'R');
       h.backend.on('GET /requests/11/', (_) => ok(requestJson()));

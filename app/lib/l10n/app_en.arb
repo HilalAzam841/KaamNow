@@ -2425,5 +2425,18 @@
   "ctaWorkerTitle": "Ready for your next job?",
   "ctaWorkerBody": "Go online and send offers to customers near you.",
   "onlineNow": "KaamNow team online",
-  "openIt": "Open"
+  "openIt": "Open",
+  "offerAnswerWithin": "Answer within {time}",
+  "@offerAnswerWithin": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "offerCustomerHas": "Customer has {time} left to answer",
+  "@offerCustomerHas": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "offerExpiredSendAgain": "The customer did not answer in time, so your offer disappeared. Send it again if you still want this job."
 }

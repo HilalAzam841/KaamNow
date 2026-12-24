@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/format.dart';
+import '../../core/live_events.dart';
 import '../../core/session.dart';
 import '../../models/models.dart';
 import '../widgets/common.dart';
@@ -24,19 +25,52 @@ String? notificationTarget(AppNotification n, {required bool isWorker, bool isAd
   return null;
 }
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  final key = GlobalKey<LoaderState<Paged<AppNotification>>>();
+
+  void _onLive() => key.currentState?.reload();
+
+  @override
+  void initState() {
+    super.initState();
+    liveRefresh.addListener(_onLive);
+  }
+
+  @override
+  void dispose() {
+    liveRefresh.removeListener(_onLive);
+    super.dispose();
+  }
+
+  /// Showing the list is seeing the alerts: the bell drops its number. The new ones stay
+  /// highlighted in the list until it is loaded again.
+  Future<Paged<AppNotification>> _load() async {
+    final api = context.read<Session>().api;
+    final page = await api.notifications();
+    if (page.results.any((n) => !n.isRead) || page.hasMore) {
+      api.markAllNotificationsRead().then((_) {
+        alertsSeen.value++;
+      }, onError: (_) {});
+    }
+    return page;
+  }
 
   @override
   Widget build(BuildContext context) {
     final session = context.read<Session>();
     final isWorker = session.user?.isWorker == true;
-    final key = GlobalKey<LoaderState<Paged<AppNotification>>>();
     return Scaffold(
       appBar: AppBar(title: Text(context.t.tabAlerts), actions: [
         TextButton(
           onPressed: () async {
             await runAction(context, session.api.markAllNotificationsRead);
+            alertsSeen.value++;
             key.currentState?.reload();
           },
           child: Text(context.t.markAllRead),
@@ -45,7 +79,7 @@ class NotificationsScreen extends StatelessWidget {
       ]),
       body: Loader<Paged<AppNotification>>(
         key: key,
-        load: session.api.notifications,
+        load: _load,
         builder: (context, page, reload) {
           if (page.results.isEmpty) {
             return EmptyView(icon: Icons.notifications_none, title: context.t.noAlertsYet);

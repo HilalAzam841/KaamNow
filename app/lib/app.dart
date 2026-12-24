@@ -313,6 +313,7 @@ class _KaamNowAppState extends State<KaamNowApp> {
       key: const Key('push-foreground'),
       content: Text(text),
       duration: const Duration(seconds: 6),
+      persist: false,
       action: alert.route.isEmpty
           ? null
           : SnackBarAction(label: lookupAppLocalizations(Locale(_effectiveLanguage)).openAction,
