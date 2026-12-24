@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -99,6 +101,81 @@ Future<(String, String)?> askCounter(BuildContext context, String current) async
       ],
     ),
   );
+}
+
+/// The time left to answer an offer, ticking down. Calls [onExpired] once when it reaches zero.
+/// Turns red for the last 30 seconds.
+class OfferCountdown extends StatefulWidget {
+  const OfferCountdown({super.key, required this.expiresAt, required this.label, required this.onExpired});
+  final DateTime expiresAt;
+  final String Function(String time) label;
+  final VoidCallback onExpired;
+
+  @override
+  State<OfferCountdown> createState() => _OfferCountdownState();
+}
+
+class _OfferCountdownState extends State<OfferCountdown> {
+  Timer? _tick;
+  Timer? _end;
+  bool _done = false;
+
+  Duration get _left => widget.expiresAt.difference(DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(OfferCountdown old) {
+    super.didUpdateWidget(old);
+    if (old.expiresAt != widget.expiresAt) _start();
+  }
+
+  void _start() {
+    _stop();
+    _done = false;
+    final left = _left;
+    _end = Timer(left.isNegative ? Duration.zero : left, _finish);
+    // The clock is checked too: timers pause while a phone sleeps.
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _left <= Duration.zero ? _finish() : setState(() {}));
+  }
+
+  void _stop() {
+    _tick?.cancel();
+    _end?.cancel();
+  }
+
+  void _finish() {
+    if (_done || !mounted) return;
+    _done = true;
+    _stop();
+    widget.onExpired();
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final left = _left;
+    final seconds = left.isNegative ? 0 : (left.inMilliseconds / 1000).ceil();
+    final color = seconds <= 30 ? scheme.error : scheme.primary;
+    final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(Icons.timer_outlined, size: 18, color: color),
+      const SizedBox(width: 4),
+      Flexible(
+        child: Text(widget.label(ltr(time)), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+      ),
+    ]);
+  }
 }
 
 class WorkerSummary extends StatelessWidget {

@@ -19,12 +19,16 @@ class WorkerOfferSerializer(serializers.ModelSerializer):
     worker = PublicWorkerSerializer(read_only=True)
     negotiations = NegotiationSerializer(many=True, read_only=True)
     booking_id = serializers.SerializerMethodField()
+    expires_in_seconds = serializers.IntegerField(
+        read_only=True, allow_null=True, help_text="Time the customer has left to answer; null = no timer running."
+    )
 
     class Meta:
         model = WorkerOffer
         fields = [
             "id", "request", "worker", "initial_price", "current_price", "awaiting", "estimated_arrival_minutes",
             "message", "additional_info", "distance_km", "status", "negotiations", "booking_id",
+            "expires_at", "expires_in_seconds",
             "created_at", "updated_at",
         ]
         read_only_fields = fields

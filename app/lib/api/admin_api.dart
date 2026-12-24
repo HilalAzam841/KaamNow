@@ -15,6 +15,9 @@ class AdminApi {
       asMap(await client.get('/admin/revenue/', query: {'date_from': from, 'date_to': to}));
   Future<Map<String, dynamic>> otherRevenue({String? from, String? to}) async =>
       asMap(await client.get('/admin/revenue/other/', query: {'date_from': from, 'date_to': to}));
+  /// [period] is 7d, 30d or 12m.
+  Future<Map<String, dynamic>> progress(String period) async =>
+      asMap(await client.get('/admin/progress/', query: {'period': period}));
   Future<Map<String, dynamic>> reports({String? from, String? to}) async =>
       asMap(await client.get('/admin/reports/', query: {'date_from': from, 'date_to': to}));
 

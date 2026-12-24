@@ -315,7 +315,7 @@ class WorkerOffer {
   WorkerOffer({required this.id, required this.requestId, required this.worker, required this.initialPrice,
       required this.currentPrice, required this.awaiting, required this.etaMinutes, this.message = '',
       this.additionalInfo = '', this.distanceKm, required this.status, this.negotiations = const [],
-      this.bookingId, this.createdAt});
+      this.bookingId, this.createdAt, this.expiresAt});
 
   factory WorkerOffer.fromJson(Map<String, dynamic> j) => WorkerOffer(
         id: parseInt(j['id']),
@@ -332,6 +332,9 @@ class WorkerOffer {
         negotiations: parseList(j['negotiations'], Negotiation.fromJson),
         bookingId: j['booking_id'] as int?,
         createdAt: parseDate(j['created_at']),
+        expiresAt: j['expires_in_seconds'] == null
+            ? null
+            : DateTime.now().add(Duration(seconds: parseInt(j['expires_in_seconds']))),
       );
 
   final int id;
@@ -349,7 +352,12 @@ class WorkerOffer {
   final int? bookingId;
   final DateTime? createdAt;
 
+  /// When the customer's time to answer runs out, on this phone's clock (the server sends the seconds
+  /// left, so a wrong clock does not matter). Null while no timer runs.
+  final DateTime? expiresAt;
+
   bool get isPending => status == 'pending';
+  bool get isExpired => status == 'expired';
 }
 
 class BookingStatusLog {

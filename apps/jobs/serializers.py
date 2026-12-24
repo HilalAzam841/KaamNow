@@ -145,7 +145,7 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_offers_count(self, obj) -> int:
-        return obj.offers.count()
+        return obj.offers.not_expired().count()
 
     def get_city_name(self, obj) -> str | None:
         return obj.city.display_name if obj.city_id else None
@@ -227,7 +227,7 @@ class ServiceRequestForWorkerSerializer(serializers.ModelSerializer):
         worker = self.context.get("worker")
         if worker is None:
             return None
-        offer = obj.offers.filter(worker=worker).only("id").first()
+        offer = obj.offers.not_expired().filter(worker=worker).only("id").first()
         return offer.pk if offer else None
 
 

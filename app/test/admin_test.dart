@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaamnow/api/admin_api.dart';
 import 'package:kaamnow/app.dart';
-import 'package:kaamnow/ui/admin/overview_screen.dart';
+import 'package:kaamnow/ui/admin/progress_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -90,6 +90,21 @@ Future<Harness> adminHarness() async {
         'active_featured_listings': 0,
         'open_complaints': 2,
       }));
+  h.backend.on('GET /admin/progress/', (r) {
+    final period = r.url.queryParameters['period']!;
+    Map<String, dynamic> row(int n) => {'jobs_posted': n + 1, 'bookings': n, 'completed_jobs': n,
+        'commission': '${n * 150}.00', 'new_customers': n, 'new_workers': 0};
+    return ok({
+      'period': period,
+      'unit': period == '12m' ? 'month' : 'day',
+      'points': [
+        for (var i = 1; i <= (period == '7d' ? 7 : 12); i++)
+          {'start': period == '12m' ? '2026-${'$i'.padLeft(2, '0')}-01' : '2026-11-${'$i'.padLeft(2, '0')}', ...row(i)},
+      ],
+      'totals': row(period == '7d' ? 28 : 78),
+      'previous': row(56),
+    });
+  });
   await h.session.restore();
   return h;
 }
@@ -139,15 +154,12 @@ void main() {
     });
   });
 
-  test('the 30-day chart fills days without bookings', () {
-    final days = last30Days([
-      {'date': '2026-11-24', 'bookings': 4},
-      {'date': '2026-11-01', 'bookings': 2},
-    ], today: DateTime(2026, 11, 24));
-    expect(days, hasLength(30));
-    expect(days.first, {'date': '2026-10-26', 'bookings': 0});
-    expect(days.last, {'date': '2026-11-24', 'bookings': 4});
-    expect(days.firstWhere((d) => d['date'] == '2026-11-01')['bookings'], 2);
+  test('the progress graph uses round axis limits and says how much changed', () {
+    expect([niceMax(0), niceMax(5), niceMax(9), niceMax(41), niceMax(7200)], [4, 8, 20, 80, 8000]);
+    expect(changeLabel(15, 12), '+25% vs the period before');
+    expect(changeLabel(6, 12), '-50% vs the period before');
+    expect(changeLabel(3, 0), 'none in the period before');
+    expect(changeLabel(0, 0), isNull);
   });
 
   group('admin dashboard', () {
@@ -158,6 +170,27 @@ void main() {
       expect(find.text('Electrician'), findsOneWidget);
       expect(find.text('Bilal Ahmed'), findsOneWidget);
       expect(find.byKey(const Key('admin-logout')), findsOneWidget);
+    });
+
+    testWidgets('the progress graph switches measure and period', (tester) async {
+      final h = await adminHarness();
+      await pumpAdmin(tester, h);
+      String total() => tester.widget<Text>(find.byKey(const Key('progress-total'))).data!;
+      await tester.ensureVisible(find.byKey(const Key('progress-card')));
+      expect(find.byType(LineGraph), findsOneWidget);
+      expect(total(), '78');
+      await tester.tap(find.byKey(const Key('progress-commission')));
+      await tester.pumpAndSettle();
+      expect(total(), 'Rs 11,700');
+      await tester.tap(find.byKey(const Key('progress-7d')));
+      await tester.pumpAndSettle();
+      expect(h.backend.callsTo('GET /admin/progress/').last.url.queryParameters['period'], '7d');
+      expect(total(), 'Rs 4,200');
+      expect(find.text('-50% vs the period before'), findsOneWidget);
+      // Touching the graph shows a day's value without errors.
+      await tester.tapAt(tester.getCenter(find.byType(LineGraph)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('reviews a pending worker, rejects without a reason is blocked, then verifies', (tester) async {

@@ -76,6 +76,7 @@ urlpatterns = [
     path("settings/", views.CommissionSettingsView.as_view(), name="admin-settings"),
     path("settings/commission/", views.CommissionSettingsView.as_view(), name="admin-commission-settings"),
     path("revenue/other/", views.OtherRevenueView.as_view(), name="admin-revenue-other"),
+    path("progress/", views.ProgressView.as_view(), name="admin-progress"),
     path("reports/", views.ReportsView.as_view(), name="admin-reports"),
     path("audit-logs/", views.AuditLogView.as_view(), name="admin-audit-logs"),
 ]

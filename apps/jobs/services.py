@@ -263,7 +263,7 @@ def open_to_everyone(service_request, *, declined_by=None):
         raise BusinessRuleError(_("This job was not sent to you."), status_code=http_status.HTTP_403_FORBIDDEN)
     from apps.offers.models import WorkerOffer
 
-    if declined_by is not None and WorkerOffer.objects.filter(
+    if declined_by is not None and WorkerOffer.objects.not_expired().filter(
         request=service_request, worker=invited, status=WorkerOffer.Status.PENDING
     ).exists():
         raise BusinessRuleError(_("Withdraw your offer first."), status_code=http_status.HTTP_409_CONFLICT)

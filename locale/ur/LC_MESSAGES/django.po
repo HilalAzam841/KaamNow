@@ -2430,3 +2430,12 @@ msgstr "کام ناؤ سپورٹ نے جواب دیا"
 
 msgid "This chat is already closed."
 msgstr "یہ چیٹ پہلے ہی بند ہے۔"
+
+msgid "Offer expired"
+msgstr "آفر کا وقت ختم ہو گیا"
+
+msgid "The customer did not answer your offer for '{title}' in time. You can send it again."
+msgstr "گاہک نے '{title}' کے لیے آپ کی آفر کا وقت پر جواب نہیں دیا۔ آپ اسے دوبارہ بھیج سکتے ہیں۔"
+
+msgid "This offer has expired."
+msgstr "اس آفر کا وقت ختم ہو چکا ہے۔"

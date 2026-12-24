@@ -2275,6 +2275,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminPortfolioPhoto'
           description: ''
+  /api/v1/admin/progress/:
+    get:
+      operationId: admin_progress_retrieve
+      summary: Jobs, bookings, commission and sign-ups over time, with totals against
+        the period before.
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - 12m
+          - 30d
+          - 7d
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/admin/promo-codes/:
     get:
       operationId: admin_promo_codes_list
@@ -3941,6 +3967,21 @@ paths:
       operationId: admin_users_list
       parameters:
       - in: query
+        name: area
+        schema:
+          type: string
+        description: Area inside the city, e.g. 'Gulberg' (any letter case).
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Workers offering this service (category slug).
+      - in: query
+        name: city
+        schema:
+          type: string
+        description: City id, or 'none' for users with no city.
+      - in: query
         name: is_active
         schema:
           type: boolean
@@ -4046,6 +4087,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminUser'
+          description: ''
+  /api/v1/admin/users/stats/:
+    get:
+      operationId: admin_users_stats_retrieve
+      description: |-
+        Counts for the Users screen: by role, by city, by area (when a city is picked) and workers per service.
+
+        Role and service counts follow ?city= and ?area=; the city list always covers everyone.
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: string
+        description: Area inside the city, e.g. 'Gulberg' (any letter case).
+      - in: query
+        name: city
+        schema:
+          type: string
+        description: City id, or 'none' for users with no city.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/admin/worker-balances/:
     get:
@@ -6893,6 +6964,7 @@ paths:
           enum:
           - accepted
           - closed
+          - expired
           - pending
           - rejected
           - withdrawn
@@ -11654,7 +11726,31 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        city:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: City the user is in. Worked out from their location; not set
+            by hand.
+        city_name:
+          type: string
+          nullable: true
+          readOnly: true
+        area:
+          type: string
+          readOnly: true
+          description: Area inside the city, e.g. 'Gulberg'.
+        services:
+          type: array
+          items:
+            type: string
+          description: Names of the services a worker offers (empty for customers
+            and admins).
+          readOnly: true
       required:
+      - area
+      - city
+      - city_name
       - date_joined
       - email
       - full_name
@@ -11664,6 +11760,7 @@ components:
       - last_login
       - phone
       - role
+      - services
       - suspended_reason
     AdminWorker:
       type: object
@@ -16320,6 +16417,12 @@ components:
           minimum: 0
           description: How long a worker waits before trying a failed test again.
             0 = right away.
+        offer_expiry_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+          description: How long the customer has to answer a worker's offer before
+            it disappears. 0 = no timer.
     PatchedPortfolioUpdateRequest:
       type: object
       properties:
@@ -16985,6 +17088,12 @@ components:
           minimum: 0
           description: How long a worker waits before trying a failed test again.
             0 = right away.
+        offer_expiry_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+          description: How long the customer has to answer a worker's offer before
+            it disappears. 0 = no timer.
         updated_at:
           type: string
           format: date-time
@@ -19899,6 +20008,18 @@ components:
           type: integer
           nullable: true
           readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: When the customer's time to answer runs out. Empty while the
+            worker has to answer, or with the timer turned off.
+        expires_in_seconds:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Time the customer has left to answer; null = no timer running.
         created_at:
           type: string
           format: date-time
@@ -19915,6 +20036,8 @@ components:
       - current_price
       - distance_km
       - estimated_arrival_minutes
+      - expires_at
+      - expires_in_seconds
       - id
       - initial_price
       - message
@@ -19930,6 +20053,7 @@ components:
       - rejected
       - withdrawn
       - closed
+      - expired
       type: string
       description: |-
         * `pending` - Pending
@@ -19937,6 +20061,7 @@ components:
         * `rejected` - Rejected by customer
         * `withdrawn` - Withdrawn by worker
         * `closed` - Closed
+        * `expired` - Expired (no answer in time)
     WorkerProfile:
       type: object
       properties:

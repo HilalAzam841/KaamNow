@@ -4157,4 +4157,18 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get openIt => 'کھولیں';
+
+  @override
+  String offerAnswerWithin(Object time) {
+    return 'جواب کے لیے وقت: $time';
+  }
+
+  @override
+  String offerCustomerHas(Object time) {
+    return 'گاہک کے پاس جواب کے لیے وقت: $time';
+  }
+
+  @override
+  String get offerExpiredSendAgain =>
+      'گاہک نے وقت پر جواب نہیں دیا، اس لیے آپ کی آفر ہٹ گئی۔ اگر آپ اب بھی یہ کام چاہتے ہیں تو دوبارہ بھیجیں۔';
 }

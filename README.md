@@ -498,6 +498,15 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 
 **Keys and accounts to add later** (payments, SMS, Firebase, Google Maps, app stores) and every `.env` value: [`docs/API_KEYS.md`](docs/API_KEYS.md).
 
+### Stage 41: offer timer, seen alerts and the admin progress graph
+
+| Feature | Where |
+|---|---|
+| A worker's offer disappears if the customer does not answer in time: 3 minutes by default, set by admins under Settings (0 = no timer). Both sides see the time left. Every new price from the worker restarts it, and it stops while the worker has to answer the customer's counter offer | `expires_at`, `expires_in_seconds` on offers, `offer_expiry_minutes` in `admin/settings/`, `apps/offers/services.py::expire_offers` |
+| The worker is told when an offer expires and can send it again; it doesn't count as another daily offer | `create_offer`, app: job page |
+| Alert pop-ups go away after a few seconds, and opening the Alerts page clears the number on the bell | `app/lib/ui/shell/home_shell.dart`, `app/lib/ui/account/notifications_screen.dart` |
+| Progress graph on the admin overview: bookings, jobs posted, completed jobs, commission, new customers or new workers over 7 days, 30 days or 12 months, compared with the period before | `GET admin/progress/?period=7d\|30d\|12m`, `app/lib/ui/admin/progress_card.dart` |
+
 ## 2. Tech stack
 
 Python 3.12+ (tested on 3.13) · Django 5.2 · Django REST Framework 3.18 · PostgreSQL 16 ·

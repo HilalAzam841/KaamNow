@@ -67,6 +67,7 @@ from .serializers import (
     RejectWorkerSerializer,
     SuspendUserSerializer,
 )
+from .progress import PERIODS, progress
 from .services import audit
 
 ZERO = Decimal("0.00")
@@ -461,6 +462,18 @@ class ReportsView(AdminAPIView):
             ],
             "daily_bookings_last_30_days": [{"date": r["day"].isoformat(), "bookings": r["n"]} for r in daily],
         })
+
+
+class ProgressView(AdminAPIView):
+    @extend_schema(
+        tags=["admin"], parameters=[OpenApiParameter("period", str, enum=list(PERIODS))], responses={200: dict},
+        summary="Jobs, bookings, commission and sign-ups over time, with totals against the period before.",
+    )
+    def get(self, request):
+        period = request.query_params.get("period", "30d")
+        if period not in PERIODS:
+            raise ValidationError({"period": f"Choose one of: {', '.join(PERIODS)}."})
+        return Response(progress(period))
 
 
 @extend_schema(tags=["admin"])

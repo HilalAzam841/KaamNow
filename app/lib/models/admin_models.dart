@@ -239,7 +239,8 @@ class PlatformSettings {
       this.cancellationFreeMinutes = 5, this.cancellationWindowMinutes = 120, this.lateCancellationFee = '200.00',
       this.onTheWayCancellationFee = '300.00', this.tipsEnabled = true, this.tipMaxAmount = '5000.00',
       this.tipWindowDays = 7, this.guaranteeEnabled = true, this.guaranteeDays = 7, this.skillTestEnabled = true,
-      this.skillTestQuestions = 5, this.skillTestPassPercent = 70, this.skillTestRetryHours = 24, this.updatedAt});
+      this.skillTestQuestions = 5, this.skillTestPassPercent = 70, this.skillTestRetryHours = 24,
+      this.offerExpiryMinutes = 3, this.updatedAt});
   factory PlatformSettings.fromJson(Map<String, dynamic> j) => PlatformSettings(
       commissionPercent: str(j['commission_percent']),
       emergencyFee: str(j['emergency_fee']),
@@ -266,6 +267,7 @@ class PlatformSettings {
       skillTestQuestions: parseInt(j['skill_test_questions'], 5),
       skillTestPassPercent: parseInt(j['skill_test_pass_percent'], 70),
       skillTestRetryHours: parseInt(j['skill_test_retry_hours'], 24),
+      offerExpiryMinutes: parseInt(j['offer_expiry_minutes'], 3),
       updatedAt: parseDate(j['updated_at']));
   final bool cancellationFeeEnabled;
   final int cancellationFreeMinutes;
@@ -281,6 +283,7 @@ class PlatformSettings {
   final int skillTestQuestions;
   final int skillTestPassPercent;
   final int skillTestRetryHours;
+  final int offerExpiryMinutes;
   final bool reminderSmsEnabled;
   final int noShowGraceMinutes;
   final String referralReward;

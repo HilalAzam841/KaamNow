@@ -76,7 +76,19 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         ok: t.book);
     if (!ok || !mounted) return;
     final booking = await runAction(context, () => api.acceptOffer(o.id), success: context.t.booked);
-    if (booking != null && mounted) context.pushReplacement('/bookings/${booking.id}');
+    if (!mounted) return;
+    if (booking == null) {
+      _load(quiet: true); // e.g. the timer ran out while the question was open
+      return;
+    }
+    context.pushReplacement('/bookings/${booking.id}');
+  }
+
+  /// Nobody answered in time: the offer disappears at once, then the list is checked with the server.
+  void _expired(WorkerOffer o) {
+    if (!mounted) return;
+    setState(() => _offers = _offers.where((x) => x.id != o.id).toList());
+    _load(quiet: true);
   }
 
   Future<void> _counter(WorkerOffer o) async {
@@ -181,6 +193,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                       onAccept: () => _accept(o),
                       onCounter: () => _counter(o),
                       onReject: () => _reject(o),
+                      onExpired: () => _expired(o),
                     ),
                 ]),
               ),
@@ -264,12 +277,13 @@ class _RequestHeader extends StatelessWidget {
 
 class _OfferCard extends StatelessWidget {
   const _OfferCard({required this.offer, required this.requestOpen, required this.onAccept, required this.onCounter,
-      required this.onReject});
+      required this.onReject, required this.onExpired});
   final WorkerOffer offer;
   final bool requestOpen;
   final VoidCallback onAccept;
   final VoidCallback onCounter;
   final VoidCallback onReject;
+  final VoidCallback onExpired;
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +319,13 @@ class _OfferCard extends StatelessWidget {
           ],
           if (o.isPending && requestOpen) ...[
             const SizedBox(height: 10),
+            if (o.expiresAt != null)
+              OfferCountdown(
+                key: Key('offer-timer-${o.id}'),
+                expiresAt: o.expiresAt!,
+                label: context.t.offerAnswerWithin,
+                onExpired: onExpired,
+              ),
             if (!myTurn)
               Text(context.t.waitingForCounter(o.worker.fullName.split(' ').first),
                   style: theme.textTheme.bodySmall),

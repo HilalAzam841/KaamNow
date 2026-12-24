@@ -119,7 +119,7 @@ class PlatformSettingsSerializer(serializers.ModelSerializer):
                   "cancellation_free_minutes", "cancellation_window_minutes", "late_cancellation_fee",
                   "on_the_way_cancellation_fee", "tips_enabled", "tip_max_amount", "tip_window_days", "guarantee_enabled",
                   "guarantee_days", "skill_test_enabled", "skill_test_questions", "skill_test_pass_percent",
-                  "skill_test_retry_hours", "updated_at"]
+                  "skill_test_retry_hours", "offer_expiry_minutes", "updated_at"]
         read_only_fields = ["updated_at"]
 
 
