@@ -28,10 +28,12 @@ from apps.common.validators import normalize_pk_phone
 from apps.jobs.services import find_nearby_workers
 
 from . import phone as phone_codes
-from . import services
+from . import deletion, services
 from .models import PhoneCode, User, WorkerDocument, WorkerProfile
 from .serializers import (
     AvailabilitySerializer,
+    DeleteAccountCheckSerializer,
+    DeleteAccountSerializer,
     LoginSerializer,
     LogoutSerializer,
     NearbyQuerySerializer,
@@ -212,7 +214,7 @@ class PasswordResetSmsConfirmView(APIView):
             user.phone_verified_at = timezone.now()
             fields.append("phone_verified_at")
         user.save(update_fields=fields)
-        _sign_out_everywhere(user)
+        services.sign_out_everywhere(user)
         return Response({"detail": _("Password has been reset. Please log in.")})
 
 
@@ -259,13 +261,6 @@ def _normalized(phone):
         return None
 
 
-def _sign_out_everywhere(user):
-    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
-
-    for token in OutstandingToken.objects.filter(user=user).exclude(blacklistedtoken__isnull=False):
-        BlacklistedToken.objects.get_or_create(token=token)
-
-
 class PasswordChangeView(APIView):
     @extend_schema(request=PasswordChangeSerializer, responses={200: None}, tags=["auth"])
     def post(self, request):
@@ -281,6 +276,31 @@ class PasswordChangeView(APIView):
         user.set_password(serializer.validated_data["new_password"])
         user.save(update_fields=["password", "updated_at"])
         return Response({"detail": "Password changed."})
+
+
+class DeleteAccountView(APIView):
+    """Delete the signed-in user's own account. It cannot be undone."""
+
+    throttle_scope = "delete_account"
+
+    @extend_schema(responses={200: DeleteAccountCheckSerializer}, tags=["auth"],
+                   summary="Can this account be deleted now, and if not, what must be finished first")
+    def get(self, request):
+        waiting = deletion.blockers(request.user)
+        return Response({"can_delete": not waiting, "blockers": waiting})
+
+    @extend_schema(request=DeleteAccountSerializer, responses={200: None}, tags=["auth"],
+                   summary="Delete my account (needs the password)",
+                   description="Closes the account at once, signs it out everywhere and erases personal data. "
+                               "Answers 409 `unfinished_business` while a booking, payment, claim or complaint is "
+                               "open. Payment records keep the name and CNIC number for staff for 6 years.")
+    def post(self, request):
+        serializer = DeleteAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.check_password(serializer.validated_data["password"]):
+            raise serializers.ValidationError({"password": _("The password is incorrect.")})
+        deletion.delete_account(request.user, request)
+        return Response({"detail": _("Your account is deleted.")})
 
 
 # --------------------------------------------------------------------------

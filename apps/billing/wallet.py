@@ -62,6 +62,11 @@ def _worker_totals(worker):
     return _totals(_open_commissions(worker), _open_adjustments(worker))
 
 
+def balance_of(worker):
+    """Positive: KaamNow owes the worker. Negative: the worker owes commission."""
+    return _worker_totals(worker)[2]
+
+
 def summary(worker):
     held, owed, balance = _worker_totals(worker)
     cfg = PlatformSettings.load()
@@ -293,24 +298,26 @@ def record_commission_received(worker, admin_user, *, method, reference):
 
 def balances(owing=None):
     """Unsettled totals per worker, for the admin's list of who to pay and who owes."""
+    who = ("worker", "worker__user__full_name", "worker__user__phone", "worker__user__deletion__full_name")
     rows = (
         Commission.objects.filter(settlement__isnull=True)
         .filter(Q(paid_via__in=ONLINE, status=Commission.Status.COLLECTED)
                 | Q(paid_via=Payment.Method.CASH, status=Commission.Status.PENDING))
-        .values("worker", "worker__user__full_name", "worker__user__phone")
+        .values(*who)
         .annotate(held=Sum("worker_earning", filter=Q(paid_via__in=ONLINE)),
                   owed=Sum(F("commission_amount") - F("discount_amount"), filter=Q(paid_via=Payment.Method.CASH)))
     )
     adjustments = (
         WorkerAdjustment.objects.filter(settlement__isnull=True)
-        .values("worker", "worker__user__full_name", "worker__user__phone")
+        .values(*who)
         .annotate(held=Sum("amount", filter=Q(amount__gt=0)), owed=Sum("amount", filter=Q(amount__lt=0)))
     )
     per_worker = {}
     for r, sign in [(r, 1) for r in rows] + [(r, -1) for r in adjustments]:
+        kept_name = r["worker__user__deletion__full_name"]  # only when the account is deleted
         row = per_worker.setdefault(r["worker"], {
-            "worker": r["worker"], "worker_name": r["worker__user__full_name"],
-            "worker_phone": r["worker__user__phone"], "earnings_held": ZERO, "commission_owed": ZERO,
+            "worker": r["worker"], "worker_name": kept_name or r["worker__user__full_name"],
+            "worker_phone": "" if kept_name else r["worker__user__phone"], "earnings_held": ZERO, "commission_owed": ZERO,
         })
         row["earnings_held"] += r["held"] or ZERO
         row["commission_owed"] += sign * (r["owed"] or ZERO)

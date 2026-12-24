@@ -21,9 +21,9 @@ class ComplaintSerializer(serializers.ModelSerializer):
 
 
 class AdminComplaintSerializer(ComplaintSerializer):
-    raised_by_name = serializers.CharField(source="raised_by.full_name", read_only=True)
+    raised_by_name = serializers.CharField(source="raised_by.record_name", read_only=True)
     raised_by_role = serializers.CharField(source="raised_by.role", read_only=True)
-    against_user_name = serializers.CharField(source="against_user.full_name", default=None, read_only=True)
+    against_user_name = serializers.CharField(source="against_user.record_name", default=None, read_only=True)
 
     class Meta(ComplaintSerializer.Meta):
         fields = ComplaintSerializer.Meta.fields + ["raised_by", "raised_by_name", "raised_by_role", "against_user",

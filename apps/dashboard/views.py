@@ -104,10 +104,10 @@ class DashboardView(AdminAPIView):
         today = timezone.localdate()
         commissions = Commission.objects.aggregate(total=Sum("commission_amount"), gross=Sum("gross_amount"))
         return Response({
-            "users": _count_by(User.objects.all(), "role"),
+            "users": _count_by(User.objects.filter(deleted_at__isnull=True), "role"),
             "suspended_users": User.objects.filter(is_suspended=True).count(),
             "workers": {
-                **_count_by(WorkerProfile.objects.all(), "verification_status"),
+                **_count_by(WorkerProfile.objects.filter(user__deleted_at__isnull=True), "verification_status"),
                 "online": WorkerProfile.objects.filter(is_available=True, verification_status="verified").count(),
             },
             "requests": _count_by(ServiceRequest.objects.all(), "status"),
@@ -129,7 +129,8 @@ class PendingWorkersView(generics.ListAPIView):
 
     def get_queryset(self):
         return (
-            WorkerProfile.objects.filter(verification_status=WorkerProfile.VerificationStatus.PENDING)
+            WorkerProfile.objects.filter(
+                verification_status=WorkerProfile.VerificationStatus.PENDING, user__deleted_at__isnull=True)
             .select_related("user").prefetch_related("documents", "services__category").order_by("created_at")
         )
 
@@ -145,8 +146,9 @@ class AdminWorkersView(PendingWorkersView):
         wanted = self.request.query_params.get("status") or WorkerProfile.VerificationStatus.PENDING
         if wanted not in WorkerProfile.VerificationStatus.values:
             raise ValidationError({"status": "Use pending, verified or rejected."})
-        qs = WorkerProfile.objects.filter(verification_status=wanted).select_related("user").prefetch_related(
-            "documents", "services__category")
+        qs = WorkerProfile.objects.filter(
+            verification_status=wanted, user__deleted_at__isnull=True,
+        ).select_related("user").prefetch_related("documents", "services__category")
         # Waiting: oldest first, so nobody is forgotten. Decided: the latest decision first.
         return qs.order_by("created_at") if wanted == WorkerProfile.VerificationStatus.PENDING else qs.order_by(
             "-updated_at")
@@ -223,15 +225,17 @@ def _category_filter(request, qs):
 
 @extend_schema(tags=["admin"], parameters=[
     *PLACE_PARAMS, OpenApiParameter("category", str, description="Workers offering this service (category slug)."),
+    OpenApiParameter("deleted", bool, description="true: only deleted accounts (default: only open ones)."),
 ])
 class AdminUsersView(generics.ListAPIView):
     permission_classes = [IsPlatformAdmin]
     serializer_class = AdminUserSerializer
     filterset_fields = ["role", "is_suspended", "is_active"]
-    search_fields = ["full_name", "phone", "email"]
+    search_fields = ["full_name", "phone", "email", "deletion__full_name", "deletion__cnic_number"]
 
     def get_queryset(self):
-        qs = User.objects.select_related("city").prefetch_related(
+        deleted = self.request.query_params.get("deleted", "").lower() == "true"
+        qs = User.objects.filter(deleted_at__isnull=not deleted).select_related("city", "deletion").prefetch_related(
             Prefetch("worker_profile__services",
                      queryset=WorkerService.objects.filter(is_active=True).select_related("category")),
         ).order_by("-date_joined")
@@ -256,8 +260,9 @@ class AdminUserStatsView(AdminAPIView):
     """
 
     def get(self, request):
-        people = User.objects.filter(role__in=[User.Role.CUSTOMER, User.Role.WORKER])
-        scoped = _place_filter(request, User.objects.all())
+        accounts = User.objects.filter(deleted_at__isnull=True)
+        people = accounts.filter(role__in=[User.Role.CUSTOMER, User.Role.WORKER])
+        scoped = _place_filter(request, accounts)
         by_place = dict(customers=Count("pk", filter=Q(role=User.Role.CUSTOMER)),
                         workers=Count("pk", filter=Q(role=User.Role.WORKER)), total=Count("pk"))
 
@@ -456,7 +461,7 @@ class ReportsView(AdminAPIView):
                 for r in by_city
             ],
             "top_workers": [
-                {"id": w.pk, "name": w.user.full_name, "completed_jobs": w.completed_jobs_count,
+                {"id": w.pk, "name": w.user.record_name, "completed_jobs": w.completed_jobs_count,
                  "average_rating": str(w.average_rating)}
                 for w in top_workers
             ],
@@ -634,7 +639,9 @@ class AdminPaymentViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsPlatformAdmin]
     serializer_class = AdminPaymentSerializer
     filterset_fields = ["status", "method", "purpose", "booking", "payer"]
-    search_fields = ["reference", "gateway_transaction_id", "payer__full_name", "payer__phone"]
+    search_fields = ["reference", "gateway_transaction_id", "payer__full_name", "payer__phone",
+                     "payer__deletion__full_name", "booking__worker__cnic_number",
+                     "booking__worker__user__deletion__cnic_number"]
 
     def get_queryset(self):
         qs = Payment.objects.select_related("payer", "booking__worker__user").prefetch_related("refunds__created_by")

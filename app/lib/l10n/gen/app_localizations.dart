@@ -7049,8 +7049,8 @@ abstract class AppLocalizations {
   /// No description provided for @faqJoinA.
   ///
   /// In en, this message translates to:
-  /// **'Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.'**
-  String get faqJoinA;
+  /// **'Yes. Joining is free and there is no registration fee. KaamNow takes {percent}% of the worker\'s price on each completed job.'**
+  String faqJoinA(String percent);
 
   /// No description provided for @faqCancelQ.
   ///
@@ -7129,6 +7129,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The customer did not answer in time, so your offer disappeared. Send it again if you still want this job.'**
   String get offerExpiredSendAgain;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
+
+  /// No description provided for @registerAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'By creating an account you confirm that you are 18 or older and agree to the terms of use and the privacy policy.'**
+  String get registerAgree;
+
+  /// No description provided for @workerFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining is free: there is no registration fee. KaamNow takes {percent}% of your price on each completed job.'**
+  String workerFeeHint(String percent);
+
+  /// No description provided for @deleteMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteMyAccount;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This closes your KaamNow account straight away and signs you out on every device. It cannot be undone.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'What is deleted'**
+  String get deleteAccountGoes;
+
+  /// No description provided for @deleteGoes1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number, email, photo and password'**
+  String get deleteGoes1;
+
+  /// No description provided for @deleteGoes2.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved addresses, emergency contacts, favourites and alerts'**
+  String get deleteGoes2;
+
+  /// No description provided for @deleteGoes3.
+  ///
+  /// In en, this message translates to:
+  /// **'Job photos, voice notes, chats and the exact address on old jobs'**
+  String get deleteGoes3;
+
+  /// No description provided for @deleteGoes4.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker profile, work photos and packages. Any credit, membership or plan is lost'**
+  String get deleteGoes4;
+
+  /// No description provided for @deleteAccountStays.
+  ///
+  /// In en, this message translates to:
+  /// **'What we keep'**
+  String get deleteAccountStays;
+
+  /// No description provided for @deleteStays1.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking and payment records with your name and, for workers, the CNIC number: 6 years. Only KaamNow staff can see them. Other people see “Deleted user”'**
+  String get deleteStays1;
+
+  /// No description provided for @deleteStays2.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers\' CNIC photos and certificates: 90 days, in case of a late complaint'**
+  String get deleteStays2;
+
+  /// No description provided for @deleteStays3.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews, without your name. Closed complaints and SOS alerts: 6 years'**
+  String get deleteStays3;
+
+  /// No description provided for @deleteAccountLoginFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'To make sure it is you, log in first.'**
+  String get deleteAccountLoginFirst;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help? Contact us: {email} or {phone}'**
+  String deleteAccountHelp(String email, String phone);
+
+  /// No description provided for @deleteAccountFinishFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please finish this first'**
+  String get deleteAccountFinishFirst;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountCannotUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteAccountCannotUndo;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteForever;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for using KaamNow. You can sign up again any time with the same phone number.'**
+  String get deleteAccountDoneHint;
 }
 
 class _AppLocalizationsDelegate

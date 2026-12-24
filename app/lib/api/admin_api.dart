@@ -40,12 +40,13 @@ class AdminApi {
 
   // ---- users -------------------------------------------------------------
   /// [city] is a city id or 'none'; [category] is a service slug (workers offering it).
-  Future<Paged<AdminUser>> users({String? role, String? search, bool? suspended, String? city, String? area,
+  Future<Paged<AdminUser>> users({String? role, String? search, bool? suspended, bool? deleted, String? city, String? area,
           String? category, int page = 1}) async =>
       Paged.parse(await client.get('/admin/users/', query: {
         'role': role,
         'search': search,
         'is_suspended': suspended,
+        'deleted': deleted,
         'city': city,
         'area': area,
         'category': category,

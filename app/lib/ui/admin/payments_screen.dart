@@ -87,7 +87,8 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
               [
                 if (pay.bookingId != null) 'Booking #${pay.bookingId}' else humanize(pay.purpose),
                 if (p.workerName != null) 'Worker ${p.workerName}',
-                p.payerPhone,
+                if (p.workerCnic.isNotEmpty) 'CNIC ${p.workerCnic}',
+                if (p.payerPhone.isNotEmpty) p.payerPhone,
                 when(pay.createdAt),
               ].join(' · '),
               style: theme.textTheme.bodySmall,

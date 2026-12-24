@@ -268,6 +268,15 @@ def jazzcash_callback(payment, code="000", amount=None, salt=JAZZCASH_TEST_CONFI
 
 
 @pytest.fixture
+def paid_plans(db):
+    """Paid worker plans and featured spots are switched off for now; an admin can switch them on."""
+    from apps.billing.models import FeaturedPlan, SubscriptionPlan
+
+    SubscriptionPlan.objects.update(is_active=True)
+    FeaturedPlan.objects.update(is_active=True)
+
+
+@pytest.fixture
 def completed_booking_factory(make_booking):
     from apps.jobs.models import Booking
     from apps.jobs.services import confirm_completion_by_customer

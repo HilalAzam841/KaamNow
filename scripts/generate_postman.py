@@ -382,6 +382,7 @@ folders = [
         req("Worker reviews (public)", "GET", "/workers/{{worker_id}}/reviews/", token=None),
         req("Notifications", "GET", "/notifications/"),
         req("Mark notification read", "POST", "/notifications/1/read/"),
+        req("Can I delete my account?", "GET", "/auth/delete-account/"),
         req("Logout", "POST", "/auth/logout/", {"refresh": "{{customer_refresh}}"}),
     ]),
     ("8. Chat & live tracking (Stage 2)", [

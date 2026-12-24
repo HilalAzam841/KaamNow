@@ -56,6 +56,9 @@ class PaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     serializer_class = PaymentSerializer
     filterset_fields = ["status", "method", "booking", "purpose"]
 
+    def _staff(self):
+        return IsPlatformAdmin().has_permission(self.request, self)
+
     def get_throttles(self):
         if self.action == "receipt_pdf":
             self.throttle_scope = "receipt"
@@ -66,7 +69,7 @@ class PaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
             return Payment.objects.none()
         user = self.request.user
         qs = Payment.objects.select_related("booking")
-        if IsPlatformAdmin().has_permission(self.request, self):
+        if self._staff():
             return qs
         return qs.filter(Q(payer=user) | Q(booking__worker__user=user))
 
@@ -101,7 +104,7 @@ class PaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
                            "Labels follow Accept-Language.")
     @action(detail=True, methods=["get"])
     def receipt(self, request, pk=None):
-        return Response(ReceiptSerializer(receipts.receipt_data(self.get_object())).data)
+        return Response(ReceiptSerializer(receipts.receipt_data(self.get_object(), staff=self._staff())).data)
 
     @extend_schema(
         tags=["payments"],
@@ -115,7 +118,7 @@ class PaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         payment = self.get_object()
         receipts.check_ready(payment)
         lang = receipts.pick_language(request, request.query_params.get("lang", ""))
-        body = receipts.render_pdf(payment, lang)
+        body = receipts.render_pdf(payment, lang, staff=self._staff())
         response = HttpResponse(body, content_type="application/pdf")
         response["Content-Disposition"] = f'attachment; filename="kaamnow-receipt-{payment.reference}.pdf"'
         response["Cache-Control"] = "private, no-store"

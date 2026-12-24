@@ -73,11 +73,15 @@ def render_for(user, *texts):
 
 def push_only(user, type, title, body, data=None):
     """Push without storing in-app history (used for high-volume events such as chat messages)."""
+    if user.deleted_at is not None:
+        return
     title, body = render_for(user, title, body)
     get_push_sender().send(user, title, body, {**(data or {}), "type": type})
 
 
 def notify(user, type, title, body, data=None):
+    if user.deleted_at is not None:  # nobody to tell
+        return None
     data = data or {}
     title, body = render_for(user, title, body)
     notification = Notification.objects.create(user=user, type=type, title=title, body=body, data=data)
@@ -98,7 +102,7 @@ def _live(notification):
 
 def notify_many(users, type, title, body, data=None):
     data = data or {}
-    rendered = [(u, *render_for(u, title, body)) for u in users]
+    rendered = [(u, *render_for(u, title, body)) for u in users if u.deleted_at is None]
     objs = [Notification(user=u, type=type, title=t, body=b, data=data) for u, t, b in rendered]
     created = Notification.objects.bulk_create(objs)
     sender = get_push_sender()

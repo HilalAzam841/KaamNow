@@ -9,7 +9,7 @@ from apps.billing.services import expire_subscriptions_and_featured
 from apps.dashboard.models import AuditLog
 from conftest import client_for, data, jazzcash_callback
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("paid_plans")]
 SUBS = "/api/v1/subscriptions/"
 
 

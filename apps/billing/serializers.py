@@ -92,12 +92,14 @@ class PaymentWithCheckoutSerializer(PaymentSerializer):
 
 
 class CommissionSerializer(serializers.ModelSerializer):
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
+    worker_cnic = serializers.CharField(source="worker.record_cnic", read_only=True)
 
     class Meta:
         model = Commission
         fields = [
-            "id", "booking", "worker", "worker_name", "gross_amount", "rate_percent", "commission_amount",
+            "id", "booking", "worker", "worker_name", "worker_cnic", "gross_amount", "rate_percent",
+            "commission_amount",
             "worker_earning", "status", "created_at",
         ]
         read_only_fields = fields
@@ -223,7 +225,7 @@ class SubscribeSerializer(serializers.Serializer):
 class WorkerSubscriptionSerializer(serializers.ModelSerializer):
     plan = SubscriptionPlanSerializer(read_only=True)
     payment = PaymentSerializer(read_only=True)
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
 
     class Meta:
         model = WorkerSubscription
@@ -262,7 +264,7 @@ class FeaturedPurchaseSerializer(serializers.Serializer):
 class FeaturedListingSerializer(serializers.ModelSerializer):
     plan = FeaturedPlanSerializer(read_only=True)
     category_name = serializers.CharField(source="category.display_name", read_only=True)
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
     payment = PaymentSerializer(read_only=True)
 
     class Meta:
@@ -288,14 +290,16 @@ PAYOUT_METHOD_CHOICES = [
 class SettlementSerializer(serializers.ModelSerializer):
     """Shown only to the worker it belongs to and to admins (it holds their account number)."""
 
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
-    worker_phone = serializers.CharField(source="worker.user.phone", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
+    worker_phone = serializers.CharField(source="worker.user.record_phone", read_only=True)
+    worker_cnic = serializers.CharField(source="worker.record_cnic", read_only=True)
     bookings = serializers.SerializerMethodField()
 
     class Meta:
         model = WorkerSettlement
         fields = [
-            "id", "worker", "worker_name", "worker_phone", "kind", "status", "amount", "earnings_amount",
+            "id", "worker", "worker_name", "worker_phone", "worker_cnic", "kind", "status", "amount",
+            "earnings_amount",
             "commission_amount", "method", "account_title", "account_number", "reference", "note", "payment",
             "bookings", "processed_at", "created_at",
         ]
@@ -390,7 +394,7 @@ class WorkerBalanceSerializer(serializers.Serializer):
 
 
 class RefundSerializer(serializers.ModelSerializer):
-    created_by_name = serializers.CharField(source="created_by.full_name", read_only=True)
+    created_by_name = serializers.CharField(source="created_by.record_name", read_only=True)
 
     class Meta:
         model = Refund
@@ -400,16 +404,17 @@ class RefundSerializer(serializers.ModelSerializer):
 
 
 class AdminPaymentSerializer(PaymentSerializer):
-    payer_name = serializers.CharField(source="payer.full_name", read_only=True)
-    payer_phone = serializers.CharField(source="payer.phone", read_only=True)
-    worker_name = serializers.CharField(source="booking.worker.user.full_name", read_only=True, default=None)
+    payer_name = serializers.CharField(source="payer.record_name", read_only=True)
+    payer_phone = serializers.CharField(source="payer.record_phone", read_only=True)
+    worker_name = serializers.CharField(source="booking.worker.user.record_name", read_only=True, default=None)
+    worker_cnic = serializers.CharField(source="booking.worker.record_cnic", read_only=True, default=None)
     refundable_amount = serializers.SerializerMethodField()
     refunds = RefundSerializer(many=True, read_only=True)
 
     class Meta(PaymentSerializer.Meta):
         fields = PaymentSerializer.Meta.fields + [
-            "payer", "payer_name", "payer_phone", "worker_name", "gateway_transaction_id", "refundable_amount",
-            "refunds",
+            "payer", "payer_name", "payer_phone", "worker_name", "worker_cnic", "gateway_transaction_id",
+            "refundable_amount", "refunds",
         ]
         read_only_fields = fields
 

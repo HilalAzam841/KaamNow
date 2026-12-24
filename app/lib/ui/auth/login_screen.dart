@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_exception.dart';
 import '../../core/session.dart';
 import '../../l10n/l10n.dart';
+import '../legal/legal_screen.dart';
 import '../theme.dart';
 import '../widgets/language_button.dart';
 
@@ -104,6 +105,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => context.go('/register'),
                     child: Text(t.createAnAccount),
                   ),
+                  const SizedBox(height: 12),
+                  const LegalLinks(),
                 ]),
               ),
             ),

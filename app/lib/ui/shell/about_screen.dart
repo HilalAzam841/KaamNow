@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config.dart';
 import '../../core/session.dart';
 import '../../l10n/l10n.dart';
+import '../legal/legal_screen.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/language_button.dart';
@@ -25,7 +26,8 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget build(BuildContext context) {
     final t = context.t;
     final theme = Theme.of(context);
-    final isWorker = context.watch<Session>().user?.isWorker == true;
+    final session = context.watch<Session>();
+    final isWorker = session.user?.isWorker == true;
     final worker = _workerView ?? isWorker;
     final steps = worker
         ? [t.aboutWorkerStep1, t.aboutWorkerStep2, t.aboutWorkerStep3]
@@ -100,7 +102,7 @@ class _AboutScreenState extends State<AboutScreen> {
           HeroHeading(title: t.faqTitle, subtitle: t.faqSubtitle),
           for (final (q, a) in [
             (t.faqPayQ, t.faqPayA),
-            (t.faqJoinQ, t.faqJoinA),
+            (t.faqJoinQ, t.faqJoinA(session.config.commissionPercent)),
             (t.faqCancelQ, t.faqCancelA),
             (t.faqHelpQ, t.faqHelpA),
           ])
@@ -108,6 +110,7 @@ class _AboutScreenState extends State<AboutScreen> {
           const SizedBox(height: 24),
           _HelpCard(worker: isWorker),
           const SizedBox(height: 20),
+          const LegalLinks(),
           Center(child: Text('${t.appName} ${AppConfig.appVersion}', style: theme.textTheme.bodySmall)),
           const SizedBox(height: 56),
         ]),

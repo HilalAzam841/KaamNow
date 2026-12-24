@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.fields import UserNameField
+
 from . import services
 from .models import GuaranteeClaim
 
@@ -7,7 +9,7 @@ from .models import GuaranteeClaim
 class GuaranteeClaimSerializer(serializers.ModelSerializer):
     booking_title = serializers.CharField(source="booking.request.title", read_only=True)
     customer_name = serializers.SerializerMethodField()
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = UserNameField(source="worker.user")
     can_escalate = serializers.SerializerMethodField(
         help_text="The customer can send the claim to the KaamNow team now.")
     complaint_id = serializers.IntegerField(source="complaint.id", read_only=True, allow_null=True, default=None)

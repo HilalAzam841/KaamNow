@@ -40,8 +40,11 @@ def check_ready(payment):
         raise ConflictError(_("A receipt is ready once the payment has gone through."))
 
 
-def receipt_data(payment):
-    """Everything on the receipt, in the active language."""
+def receipt_data(payment, staff=False):
+    """Everything on the receipt, in the active language. Staff also see the names of deleted accounts."""
+    def name(user):
+        return user.record_name if staff else user.full_name
+
     check_ready(payment)
     lines = []
     title = ""
@@ -54,7 +57,7 @@ def receipt_data(payment):
         booking_id = booking.pk
         title = req.title
         service = _category_name(req.category)
-        worker = booking.worker.user.full_name
+        worker = name(booking.worker.user)
         lines.append({"label": _("Job price"), "amount": booking.agreed_price})
         if booking.emergency_fee > 0:
             lines.append({"label": _("Emergency fee"), "amount": booking.emergency_fee})
@@ -83,7 +86,7 @@ def receipt_data(payment):
             booking_id = booking.pk
             title = _("Late cancellation fee")
             service = _category_name(booking.request.category)
-            worker = booking.worker.user.full_name
+            worker = name(booking.worker.user)
         elif payment.purpose == Payment.Purpose.MEMBERSHIP and hasattr(payment, "membership"):
             title = _("{plan} membership").format(plan=payment.membership.plan.display_name)
         elif payment.purpose == Payment.Purpose.TIP:
@@ -91,7 +94,7 @@ def receipt_data(payment):
             booking_id = booking.pk
             title = _("Tip for the worker")
             service = _category_name(booking.request.category)
-            worker = booking.worker.user.full_name
+            worker = name(booking.worker.user)
         lines.append({"label": title or _("Payment"), "amount": payment.amount})
     refunds = [{"date": timezone.localtime(r.created_at).date(), "amount": r.amount, "reference": r.reference}
                for r in payment.refunds.order_by("created_at")]
@@ -103,7 +106,7 @@ def receipt_data(payment):
         "booking": booking_id,
         "title": title,
         "service": service,
-        "billed_to": payment.payer.full_name,
+        "billed_to": name(payment.payer),
         "worker": worker,
         "method": payment.method,
         "method_label": method_label(payment.method),
@@ -135,12 +138,12 @@ def _fmt_date(dt):
     return timezone.localtime(dt).strftime("%d-%m-%Y %H:%M") if hasattr(dt, "hour") else dt.strftime("%d-%m-%Y")
 
 
-def render_pdf(payment, lang):
+def render_pdf(payment, lang, staff=False):
     """The receipt as PDF bytes. Urdu receipts are right-to-left, set in Noto Nastaliq Urdu."""
     from fpdf import FPDF
 
     with translation.override(lang):
-        d = receipt_data(payment)
+        d = receipt_data(payment, staff)
         urdu = lang == "ur"
         pdf = FPDF(format=(148, 210))  # A5
         pdf.set_auto_page_break(True, margin=12)

@@ -2415,7 +2415,7 @@
   "faqPayQ": "How do I pay?",
   "faqPayA": "Pay your worker in cash when the job is done, or pay online with JazzCash or Easypaisa.",
   "faqJoinQ": "Is it free to join as a worker?",
-  "faqJoinA": "Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.",
+  "faqJoinA": "Yes. Joining is free and there is no registration fee. KaamNow takes {percent}% of the worker's price on each completed job.",
   "faqCancelQ": "Can I cancel a booking?",
   "faqCancelA": "Yes, from the booking page. A late cancellation may carry a small fee.",
   "faqHelpQ": "What if something goes wrong?",
@@ -2438,5 +2438,53 @@
       "time": {}
     }
   },
-  "offerExpiredSendAgain": "The customer did not answer in time, so your offer disappeared. Send it again if you still want this job."
+  "offerExpiredSendAgain": "The customer did not answer in time, so your offer disappeared. Send it again if you still want this job.",
+  "privacyPolicy": "Privacy policy",
+  "termsOfUse": "Terms of use",
+  "registerAgree": "By creating an account you confirm that you are 18 or older and agree to the terms of use and the privacy policy.",
+  "workerFeeHint": "Joining is free: there is no registration fee. KaamNow takes {percent}% of your price on each completed job.",
+  "@workerFeeHint": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMyAccount": "Delete my account",
+  "deleteAccountIntro": "This closes your KaamNow account straight away and signs you out on every device. It cannot be undone.",
+  "deleteAccountGoes": "What is deleted",
+  "deleteGoes1": "Your phone number, email, photo and password",
+  "deleteGoes2": "Saved addresses, emergency contacts, favourites and alerts",
+  "deleteGoes3": "Job photos, voice notes, chats and the exact address on old jobs",
+  "deleteGoes4": "Worker profile, work photos and packages. Any credit, membership or plan is lost",
+  "deleteAccountStays": "What we keep",
+  "deleteStays1": "Booking and payment records with your name and, for workers, the CNIC number: 6 years. Only KaamNow staff can see them. Other people see “Deleted user”",
+  "deleteStays2": "Workers' CNIC photos and certificates: 90 days, in case of a late complaint",
+  "deleteStays3": "Reviews, without your name. Closed complaints and SOS alerts: 6 years",
+  "deleteAccountLoginFirst": "To make sure it is you, log in first.",
+  "deleteAccountHelp": "Need help? Contact us: {email} or {phone}",
+  "@deleteAccountHelp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountFinishFirst": "Please finish this first",
+  "deleteAccountPassword": "Enter your password to confirm",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountCannotUndo": "This cannot be undone.",
+  "deleteForever": "Delete",
+  "deleteAccountDone": "Your account is deleted",
+  "deleteAccountDoneHint": "Thank you for using KaamNow. You can sign up again any time with the same phone number.",
+  "@faqJoinA": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

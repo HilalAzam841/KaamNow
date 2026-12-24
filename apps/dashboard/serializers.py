@@ -15,13 +15,15 @@ class SuspendUserSerializer(serializers.Serializer):
 
 
 class AdminUserSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="record_name", read_only=True)
+    phone = serializers.CharField(source="record_phone", read_only=True)
     city_name = serializers.SerializerMethodField()
     services = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "phone", "email", "full_name", "role", "is_active", "is_suspended", "suspended_reason",
-                  "date_joined", "last_login", "city", "city_name", "area", "services"]
+                  "date_joined", "deleted_at", "last_login", "city", "city_name", "area", "services"]
         read_only_fields = fields
 
     def get_city_name(self, obj) -> str | None:
@@ -38,7 +40,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
 
 class AuditLogSerializer(serializers.ModelSerializer):
-    actor_name = serializers.CharField(source="actor.full_name", default=None, read_only=True)
+    actor_name = serializers.CharField(source="actor.record_name", default=None, read_only=True)
 
     class Meta:
         model = AuditLog

@@ -2439,3 +2439,95 @@ msgstr "گاہک نے '{title}' کے لیے آپ کی آفر کا وقت پر ج
 
 msgid "This offer has expired."
 msgstr "اس آفر کا وقت ختم ہو چکا ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "You have a booking that is not finished. Finish or cancel it first."
+msgstr "آپ کی ایک بکنگ ابھی مکمل نہیں ہوئی۔ پہلے اسے مکمل یا منسوخ کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "You have an open work guarantee claim."
+msgstr "آپ کا کام کی گارنٹی کا ایک کلیم ابھی کھلا ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "You have a finished job that is not marked as paid. Pay it, or record the cash you gave."
+msgstr "آپ کے ایک مکمل کام کی ادائیگی درج نہیں ہے۔ ادائیگی کریں، یا دی گئی نقد رقم درج کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "A customer has not recorded the payment for a job you finished in the last 7 days. Ask them to do it, or try again later."
+msgstr "پچھلے 7 دنوں میں آپ کے مکمل کیے ہوئے ایک کام کی ادائیگی گاہک نے درج نہیں کی۔ ان سے درج کرنے کو کہیں، یا بعد میں دوبارہ کوشش کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "An online payment is still in progress. Try again in 30 minutes."
+msgstr "ایک آن لائن ادائیگی ابھی جاری ہے۔ 30 منٹ بعد دوبارہ کوشش کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "KaamNow is still checking one of your payments."
+msgstr "کام ناؤ ابھی آپ کی ایک ادائیگی کی جانچ کر رہا ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "You have a cancellation fee to pay."
+msgstr "آپ کے ذمے منسوخی کی فیس باقی ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "KaamNow is still looking at a complaint that involves you."
+msgstr "کام ناؤ ابھی ایک شکایت دیکھ رہا ہے جس میں آپ شامل ہیں۔"
+
+#: apps/accounts/deletion.py
+msgid "KaamNow is still handling an SOS alert on one of your jobs."
+msgstr "کام ناؤ ابھی آپ کے ایک کام کے SOS الرٹ پر کام کر رہا ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "You own a business account. Contact support to close it or give it to someone else."
+msgstr "آپ ایک بزنس اکاؤنٹ کے مالک ہیں۔ اسے بند کرنے یا کسی اور کو دینے کے لیے سپورٹ سے رابطہ کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "A customer says they paid you in cash. Confirm it, or report a problem."
+msgstr "ایک گاہک کا کہنا ہے کہ اس نے آپ کو نقد ادائیگی کی۔ اس کی تصدیق کریں، یا مسئلہ بتائیں۔"
+
+#: apps/accounts/deletion.py
+msgid "You have an open payout or commission payment."
+msgstr "آپ کی رقم کی وصولی یا کمیشن کی ادائیگی ابھی جاری ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "You owe {amount} in commission. Pay it first."
+msgstr "آپ کے ذمے {amount} کمیشن ہے۔ پہلے یہ ادا کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "KaamNow owes you {amount}. Ask for a payout in your wallet, or contact support."
+msgstr "کام ناؤ نے آپ کو {amount} دینے ہیں۔ اپنے والٹ میں رقم کی درخواست کریں، یا سپورٹ سے رابطہ کریں۔"
+
+#: apps/accounts/deletion.py
+msgid "This account is already deleted."
+msgstr "یہ اکاؤنٹ پہلے ہی ڈیلیٹ ہو چکا ہے۔"
+
+#: apps/accounts/deletion.py
+msgid "Administrator accounts cannot be deleted from the app."
+msgstr "ایڈمن اکاؤنٹ ایپ سے ڈیلیٹ نہیں ہو سکتا۔"
+
+#: apps/accounts/views.py
+msgid "The password is incorrect."
+msgstr "پاس ورڈ غلط ہے۔"
+
+#: apps/accounts/views.py
+msgid "Your account is deleted."
+msgstr "آپ کا اکاؤنٹ ڈیلیٹ ہو گیا ہے۔"
+
+#: apps/billing/services.py
+msgid "This worker has closed their account. Contact support about the payment."
+msgstr "اس کاریگر نے اپنا اکاؤنٹ بند کر دیا ہے۔ ادائیگی کے بارے میں سپورٹ سے رابطہ کریں۔"
+
+#: apps/billing/services.py
+msgid "Your {plan} plan allows {limit} offers per day. Upgrade your plan to send more."
+msgstr "آپ کے {plan} پلان میں روزانہ {limit} پیشکشوں کی اجازت ہے۔ مزید بھیجنے کے لیے پلان اپ گریڈ کریں۔"
+
+#: apps/billing/services.py
+msgid "You can send {limit} offers per day. Try again tomorrow."
+msgstr "آپ روزانہ {limit} پیشکشیں بھیج سکتے ہیں۔ کل دوبارہ کوشش کریں۔"
+
+#: apps/tips/services.py
+msgid "This worker has closed their account."
+msgstr "اس کاریگر نے اپنا اکاؤنٹ بند کر دیا ہے۔"
+
+#: apps/guarantee/services.py
+msgid "This worker has closed their account. Send us a complaint and we will help."
+msgstr "اس کاریگر نے اپنا اکاؤنٹ بند کر دیا ہے۔ ہمیں شکایت بھیجیں، ہم مدد کریں گے۔"

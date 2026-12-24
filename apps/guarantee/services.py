@@ -48,6 +48,8 @@ def can_claim(booking, user, cfg=None):
         return False
     if booking.status != Booking.Status.COMPLETED or booking.completed_at is None:
         return False
+    if booking.worker.user.deleted_at is not None:
+        return False
     if GuaranteeClaim.objects.filter(booking=booking).exists():
         return False
     return timezone.now() <= window_ends(booking, cfg)
@@ -90,6 +92,9 @@ def make_claim(booking, customer, *, problem):
         raise _conflict(_("The work guarantee is turned off."), "guarantee_disabled")
     if booking.status != Booking.Status.COMPLETED or booking.completed_at is None:
         raise _conflict(_("You can claim the guarantee once the job is completed."), "guarantee_not_completed")
+    if booking.worker.user.deleted_at is not None:
+        raise _conflict(_("This worker has closed their account. Send us a complaint and we will help."),
+                        "worker_gone")
     if GuaranteeClaim.objects.filter(booking=booking).exists():
         raise _conflict(_("You already made a guarantee claim for this job."), "guarantee_already_claimed")
     if timezone.now() > window_ends(booking, cfg):

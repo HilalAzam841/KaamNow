@@ -4122,8 +4122,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get faqJoinQ => 'کیا کاریگر کے طور پر شامل ہونا مفت ہے؟';
 
   @override
-  String get faqJoinA =>
-      'جی ہاں، سائن اپ مفت ہے۔ کام ناؤ مکمل کاموں پر تھوڑا سا کمیشن لیتا ہے، اور پیڈ پلانز میں اضافی فائدے ملتے ہیں۔';
+  String faqJoinA(String percent) {
+    return 'جی ہاں۔ شامل ہونا مفت ہے اور کوئی رجسٹریشن فیس نہیں۔ کام ناؤ ہر مکمل کام پر کاریگر کی قیمت کا $percent% لیتا ہے۔';
+  }
 
   @override
   String get faqCancelQ => 'کیا میں بکنگ منسوخ کر سکتا ہوں؟';
@@ -4171,4 +4172,89 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get offerExpiredSendAgain =>
       'گاہک نے وقت پر جواب نہیں دیا، اس لیے آپ کی آفر ہٹ گئی۔ اگر آپ اب بھی یہ کام چاہتے ہیں تو دوبارہ بھیجیں۔';
+
+  @override
+  String get privacyPolicy => 'پرائیویسی پالیسی';
+
+  @override
+  String get termsOfUse => 'استعمال کی شرائط';
+
+  @override
+  String get registerAgree =>
+      'اکاؤنٹ بنا کر آپ تصدیق کرتے ہیں کہ آپ کی عمر 18 سال یا اس سے زیادہ ہے اور آپ استعمال کی شرائط اور پرائیویسی پالیسی سے اتفاق کرتے ہیں۔';
+
+  @override
+  String workerFeeHint(String percent) {
+    return 'شامل ہونا مفت ہے: کوئی رجسٹریشن فیس نہیں۔ کام ناؤ ہر مکمل کام پر آپ کی قیمت کا $percent% لیتا ہے۔';
+  }
+
+  @override
+  String get deleteMyAccount => 'میرا اکاؤنٹ ڈیلیٹ کریں';
+
+  @override
+  String get deleteAccountIntro =>
+      'اس سے آپ کا کام ناؤ اکاؤنٹ فوراً بند ہو جائے گا اور آپ ہر ڈیوائس سے لاگ آؤٹ ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get deleteAccountGoes => 'کیا ڈیلیٹ ہوگا';
+
+  @override
+  String get deleteGoes1 => 'آپ کا فون نمبر، ای میل، تصویر اور پاس ورڈ';
+
+  @override
+  String get deleteGoes2 => 'محفوظ پتے، ہنگامی رابطے، پسندیدہ کاریگر اور الرٹ';
+
+  @override
+  String get deleteGoes3 =>
+      'کام کی تصویریں، وائس نوٹ، چیٹ اور پرانے کاموں کا مکمل پتہ';
+
+  @override
+  String get deleteGoes4 =>
+      'کاریگر کا پروفائل، کام کی تصویریں اور پیکج۔ باقی کریڈٹ، ممبرشپ یا پلان ختم ہو جائے گا';
+
+  @override
+  String get deleteAccountStays => 'ہم کیا رکھتے ہیں';
+
+  @override
+  String get deleteStays1 =>
+      'بکنگ اور ادائیگی کا ریکارڈ آپ کے نام اور کاریگر کے شناختی کارڈ نمبر کے ساتھ: 6 سال۔ یہ صرف کام ناؤ کا عملہ دیکھ سکتا ہے۔ دوسرے لوگوں کو ”Deleted user“ نظر آئے گا';
+
+  @override
+  String get deleteStays2 =>
+      'کاریگر کے شناختی کارڈ کی تصویریں اور سرٹیفکیٹ: 90 دن، تاکہ دیر سے آنے والی شکایت دیکھی جا سکے';
+
+  @override
+  String get deleteStays3 =>
+      'ریویو، آپ کے نام کے بغیر۔ بند شکایات اور SOS الرٹ: 6 سال';
+
+  @override
+  String get deleteAccountLoginFirst =>
+      'یہ یقینی بنانے کے لیے کہ یہ آپ ہیں، پہلے لاگ اِن کریں۔';
+
+  @override
+  String deleteAccountHelp(String email, String phone) {
+    return 'مدد چاہیے؟ ہم سے رابطہ کریں: $email یا $phone';
+  }
+
+  @override
+  String get deleteAccountFinishFirst => 'پہلے یہ مکمل کریں';
+
+  @override
+  String get deleteAccountPassword => 'تصدیق کے لیے اپنا پاس ورڈ لکھیں';
+
+  @override
+  String get deleteAccountConfirmTitle => 'اپنا اکاؤنٹ ڈیلیٹ کریں؟';
+
+  @override
+  String get deleteAccountCannotUndo => 'یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get deleteForever => 'ڈیلیٹ کریں';
+
+  @override
+  String get deleteAccountDone => 'آپ کا اکاؤنٹ ڈیلیٹ ہو گیا ہے';
+
+  @override
+  String get deleteAccountDoneHint =>
+      'کام ناؤ استعمال کرنے کا شکریہ۔ آپ اسی فون نمبر سے کسی بھی وقت دوبارہ اکاؤنٹ بنا سکتے ہیں۔';
 }

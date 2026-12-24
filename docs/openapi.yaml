@@ -149,6 +149,7 @@ paths:
         schema:
           type: string
           enum:
+          - account_deleted
           - business_changed
           - cancellation_fee_settled
           - category_changed
@@ -215,6 +216,7 @@ paths:
           * `skill_question_changed` - Skills test question added or changed
           * `business_changed` - Business account or bill changed
           * `membership_changed` - Membership plan changed or membership activated
+          * `account_deleted` - User deleted their own account
           * `support_chat_closed` - Support chat closed
       - in: query
         name: actor
@@ -3982,6 +3984,11 @@ paths:
           type: string
         description: City id, or 'none' for users with no city.
       - in: query
+        name: deleted
+        schema:
+          type: boolean
+        description: 'true: only deleted accounts (default: only open ones).'
+      - in: query
         name: is_active
         schema:
           type: boolean
@@ -4355,6 +4362,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/AppConfig'
           description: ''
+  /api/v1/auth/delete-account/:
+    get:
+      operationId: auth_delete_account_retrieve
+      description: Delete the signed-in user's own account. It cannot be undone.
+      summary: Can this account be deleted now, and if not, what must be finished
+        first
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteAccountCheck'
+          description: ''
+    post:
+      operationId: auth_delete_account_create
+      description: Closes the account at once, signs it out everywhere and erases
+        personal data. Answers 409 `unfinished_business` while a booking, payment,
+        claim or complaint is open. Payment records keep the name and CNIC number
+        for staff for 6 years.
+      summary: Delete my account (needs the password)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/v1/auth/login/:
     post:
       operationId: auth_login_create
@@ -10961,6 +11011,9 @@ components:
         worker_name:
           type: string
           readOnly: true
+        worker_cnic:
+          type: string
+          readOnly: true
         gateway_transaction_id:
           type: string
           readOnly: true
@@ -10994,6 +11047,7 @@ components:
       - refunds
       - status
       - updated_at
+      - worker_cnic
       - worker_name
     AdminPortfolioPhoto:
       type: object
@@ -11721,6 +11775,13 @@ components:
           type: string
           format: date-time
           readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: When the person deleted their account. The row stays so old
+            bookings and payments still work.
         last_login:
           type: string
           format: date-time
@@ -11752,6 +11813,7 @@ components:
       - city
       - city_name
       - date_joined
+      - deleted_at
       - email
       - full_name
       - id
@@ -11896,7 +11958,13 @@ components:
             additionalProperties: {}
           readOnly: true
           description: Each service's skills test and how the worker did.
+        account_deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
       required:
+      - account_deleted_at
       - average_rating
       - badges
       - base_latitude
@@ -12234,6 +12302,7 @@ components:
       - skill_question_changed
       - business_changed
       - membership_changed
+      - account_deleted
       - support_chat_closed
       type: string
       description: |-
@@ -12269,6 +12338,7 @@ components:
         * `skill_question_changed` - Skills test question added or changed
         * `business_changed` - Business account or bill changed
         * `membership_changed` - Membership plan changed or membership activated
+        * `account_deleted` - User deleted their own account
         * `support_chat_closed` - Support chat closed
     AuthResponse:
       type: object
@@ -13064,6 +13134,9 @@ components:
         worker_name:
           type: string
           readOnly: true
+        worker_cnic:
+          type: string
+          readOnly: true
         gross_amount:
           type: string
           format: decimal
@@ -13101,6 +13174,7 @@ components:
       - rate_percent
       - status
       - worker
+      - worker_cnic
       - worker_earning
       - worker_name
     CommissionPaymentRequest:
@@ -13312,6 +13386,38 @@ components:
           maxLength: 500
       required:
       - reason
+    DeleteAccountBlocker:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+          description: What to finish first, in the user's language.
+      required:
+      - code
+      - message
+    DeleteAccountCheck:
+      type: object
+      properties:
+        can_delete:
+          type: boolean
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeleteAccountBlocker'
+      required:
+      - blockers
+      - can_delete
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
     DeviceToken:
       type: object
       properties:
@@ -16620,6 +16726,8 @@ components:
         cnic_number:
           type: string
           minLength: 1
+          description: Empty only after the worker deleted their account (it moves
+            to DeletedAccount).
           maxLength: 13
         bio:
           type: string
@@ -18810,6 +18918,9 @@ components:
         worker_phone:
           type: string
           readOnly: true
+        worker_cnic:
+          type: string
+          readOnly: true
         kind:
           allOf:
           - $ref: '#/components/schemas/SettlementKindEnum'
@@ -18891,6 +19002,7 @@ components:
       - reference
       - status
       - worker
+      - worker_cnic
       - worker_name
       - worker_phone
     SettlementKindEnum:
@@ -20076,6 +20188,8 @@ components:
           readOnly: true
         cnic_number:
           type: string
+          description: Empty only after the worker deleted their account (it moves
+            to DeletedAccount).
           maxLength: 13
         bio:
           type: string
@@ -20179,7 +20293,6 @@ components:
       - average_rating
       - badges
       - city_name
-      - cnic_number
       - completed_jobs_count
       - created_at
       - documents_uploaded

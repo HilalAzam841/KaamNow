@@ -102,9 +102,9 @@ class BookPackageSerializer(serializers.Serializer):
 
 
 class AdminPackageSerializer(serializers.ModelSerializer):
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
-    hidden_by_name = serializers.CharField(source="hidden_by.full_name", read_only=True, default=None)
+    hidden_by_name = serializers.CharField(source="hidden_by.record_name", read_only=True, default=None)
 
     class Meta:
         model = ServicePackage

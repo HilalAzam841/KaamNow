@@ -507,6 +507,16 @@ After a job, customers can thank the worker with a tip. The whole tip goes to th
 | Alert pop-ups go away after a few seconds, and opening the Alerts page clears the number on the bell | `app/lib/ui/shell/home_shell.dart`, `app/lib/ui/account/notifications_screen.dart` |
 | Progress graph on the admin overview: bookings, jobs posted, completed jobs, commission, new customers or new workers over 7 days, 30 days or 12 months, compared with the period before | `GET admin/progress/?period=7d\|30d\|12m`, `app/lib/ui/admin/progress_card.dart` |
 
+### Stage 42: account deletion, privacy policy and terms
+
+| Feature | Where |
+|---|---|
+| Customers and workers delete their own account with their password, in the app or on the public page `/#/delete-account`. It is refused while a booking, payment, commission, payout, claim, complaint or SOS alert is open, and the page lists what to finish | `apps/accounts/deletion.py`, `GET/POST auth/delete-account/`, app: Account → **Delete my account** |
+| The account closes at once and signs out everywhere. Phone, email, photos, chats, addresses, contacts and the worker profile are erased; the phone and CNIC number can register again. Other users see "Deleted user" | `delete_account()` |
+| Staff still see the name and CNIC number on payment records for 6 years, and CNIC photos for 90 days. A daily job then erases them. A suspended worker's CNIC stays blocked | `DeletedAccount`, `erase_deleted_accounts`, `GET admin/users/?deleted=true` |
+| Privacy policy and terms in English and Urdu, open without login. The contact and commission come from the server's settings; fill in the business address and start date at the top of the file | `app/lib/legal/legal_text.dart`, `/#/privacy`, `/#/terms` |
+| Workers pay only the commission (10%): no registration fee, and the paid plans and featured spots are switched off. An admin can switch them on again under Plans | migration `billing/0018`, `worker_fees` in `app/config/` |
+
 ## 2. Tech stack
 
 Python 3.12+ (tested on 3.13) · Django 5.2 · Django REST Framework 3.18 · PostgreSQL 16 ·
@@ -711,7 +721,7 @@ be probed), `409` state conflict (already booked, wrong turn, and so on), `429` 
 | Area | Endpoints |
 |---|---|
 | App | `GET app/config/` (public: minimum app versions, emergency fee, offer price limits, which payment methods are configured, WebSocket path) |
-| Auth | `POST auth/register/` · `POST auth/login/` · `POST auth/token/refresh/` · `POST auth/logout/` · `GET/PATCH auth/me/` · `POST auth/password-reset/` · `POST auth/password-reset/confirm/` · `POST auth/password-reset/sms-confirm/` · `POST auth/phone/send-code/` · `POST auth/phone/verify/` · `POST auth/password-change/` |
+| Auth | `POST auth/register/` · `POST auth/login/` · `POST auth/token/refresh/` · `POST auth/logout/` · `GET/PATCH auth/me/` · `POST auth/password-reset/` · `POST auth/password-reset/confirm/` · `POST auth/password-reset/sms-confirm/` · `POST auth/phone/send-code/` · `POST auth/phone/verify/` · `POST auth/password-change/` · `GET/POST auth/delete-account/` |
 | Workers | `GET/PATCH workers/me/` · `GET/POST workers/documents/` · `GET workers/nearby/?category=&latitude=&longitude=` · `POST workers/availability/` · `GET/PUT workers/me/schedule/` · `GET workers/me/level/` · `POST workers/me/time-off/` · `DELETE workers/me/time-off/{id}/` · `GET workers/{id}/` · `GET workers/{id}/reviews/` |
 | Services | `GET services/categories/` · `GET services/categories/{id}/` · admin `POST`/`PATCH` on categories · `GET/POST services/workers/` · `PATCH/DELETE services/workers/{id}/` |
 | Requests | `POST requests/` · `GET requests/` · `GET/PATCH requests/{id}/` · `POST requests/{id}/cancel/` · `GET requests/{id}/nearby-workers/` · `GET requests/slots/?category=&latitude=&longitude=&date=` · `POST requests/{id}/open-to-all/` · `POST requests/{id}/decline/` |
@@ -884,6 +894,6 @@ upgrades on `/ws/`. Serve `MEDIA_ROOT` from it, and **never** serve `PRIVATE_MED
 - **New payment gateways**: subclass `billing.gateways.base.PaymentGateway` (`build_checkout`, `verify_callback`), register it in `billing/gateways/__init__.py`, add a method choice and a callback route. Settlement, ledger and fulfilment are shared.
 - **Revenue streams**: booking commission (`platform_commission` ledger entries), subscriptions (`subscription_revenue`), featured listings (`featured_revenue`) and emergency fees (`emergency_fee`). `GET /admin/revenue/` covers commission; `GET /admin/revenue/other/` covers the rest.
 - **Commission collection**: with cash, commission is recorded as `pending` (the worker holds the money). With JazzCash or Easypaisa it is `collected` automatically. The worker wallet (Stage 13) nets the two: payouts of online earnings and payment of cash commission, both settled by an admin or a verified gateway callback.
-- **Plans and pricing**: the seeded plan and featured prices (Free; Professional Rs. 1,500 at 8% commission; Premium Rs. 3,000 at 6%; featured 7 days Rs. 500 and 30 days Rs. 1,500; emergency fee Rs. 300) are placeholders. Admins change them through the admin API or Django admin.
+- **Plans and pricing**: the seeded plan and featured prices (Free; Professional Rs. 1,500 at 8% commission; Premium Rs. 3,000 at 6%; featured 7 days Rs. 500 and 30 days Rs. 1,500; emergency fee Rs. 300) are placeholders. The paid plans and featured spots are switched off for now (Stage 42). Admins change them through the admin API or Django admin.
 - **Phone numbers** are normalised to E.164 (`+923XXXXXXXXX`). Users can log in with `0300...`, `92300...` or `+92300...`.
 - **Time zone**: `Asia/Karachi`. Timestamps are returned in ISO 8601 with the offset.

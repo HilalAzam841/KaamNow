@@ -4116,8 +4116,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqJoinQ => 'Is it free to join as a worker?';
 
   @override
-  String get faqJoinA =>
-      'Yes, signing up is free. KaamNow keeps a small commission on completed jobs, and paid plans give extra benefits.';
+  String faqJoinA(String percent) {
+    return 'Yes. Joining is free and there is no registration fee. KaamNow takes $percent% of the worker\'s price on each completed job.';
+  }
 
   @override
   String get faqCancelQ => 'Can I cancel a booking?';
@@ -4166,4 +4167,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offerExpiredSendAgain =>
       'The customer did not answer in time, so your offer disappeared. Send it again if you still want this job.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get registerAgree =>
+      'By creating an account you confirm that you are 18 or older and agree to the terms of use and the privacy policy.';
+
+  @override
+  String workerFeeHint(String percent) {
+    return 'Joining is free: there is no registration fee. KaamNow takes $percent% of your price on each completed job.';
+  }
+
+  @override
+  String get deleteMyAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountIntro =>
+      'This closes your KaamNow account straight away and signs you out on every device. It cannot be undone.';
+
+  @override
+  String get deleteAccountGoes => 'What is deleted';
+
+  @override
+  String get deleteGoes1 => 'Your phone number, email, photo and password';
+
+  @override
+  String get deleteGoes2 =>
+      'Saved addresses, emergency contacts, favourites and alerts';
+
+  @override
+  String get deleteGoes3 =>
+      'Job photos, voice notes, chats and the exact address on old jobs';
+
+  @override
+  String get deleteGoes4 =>
+      'Worker profile, work photos and packages. Any credit, membership or plan is lost';
+
+  @override
+  String get deleteAccountStays => 'What we keep';
+
+  @override
+  String get deleteStays1 =>
+      'Booking and payment records with your name and, for workers, the CNIC number: 6 years. Only KaamNow staff can see them. Other people see “Deleted user”';
+
+  @override
+  String get deleteStays2 =>
+      'Workers\' CNIC photos and certificates: 90 days, in case of a late complaint';
+
+  @override
+  String get deleteStays3 =>
+      'Reviews, without your name. Closed complaints and SOS alerts: 6 years';
+
+  @override
+  String get deleteAccountLoginFirst => 'To make sure it is you, log in first.';
+
+  @override
+  String deleteAccountHelp(String email, String phone) {
+    return 'Need help? Contact us: $email or $phone';
+  }
+
+  @override
+  String get deleteAccountFinishFirst => 'Please finish this first';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountCannotUndo => 'This cannot be undone.';
+
+  @override
+  String get deleteForever => 'Delete';
+
+  @override
+  String get deleteAccountDone => 'Your account is deleted';
+
+  @override
+  String get deleteAccountDoneHint =>
+      'Thank you for using KaamNow. You can sign up again any time with the same phone number.';
 }

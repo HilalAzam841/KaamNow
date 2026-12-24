@@ -42,6 +42,8 @@ import 'ui/admin/users_screen.dart';
 import 'ui/admin/workers_screen.dart';
 import 'ui/account/business_screen.dart';
 import 'ui/account/complaints_screen.dart';
+import 'ui/account/delete_account_screen.dart';
+import 'ui/legal/legal_screen.dart';
 import 'ui/account/membership_screen.dart';
 import 'ui/account/support_chat_screen.dart';
 import 'ui/admin/support_chat_screen.dart';
@@ -82,8 +84,9 @@ import 'ui/worker/worker_profile_screen.dart';
 
 const _authRoutes = {'/login', '/register', '/forgot-password'};
 
-/// Opened from the password-reset email; works signed in or out.
-const _publicRoutes = {'/reset-password'};
+/// Work signed in or out: the link in the password-reset email, the policies, and deleting an account
+/// (the app stores ask for a web page that does it).
+const _publicRoutes = {'/reset-password', '/privacy', '/terms', '/delete-account'};
 
 GoRouter buildRouter(Session session) {
   return GoRouter(
@@ -101,6 +104,9 @@ GoRouter buildRouter(Session session) {
         builder: (_, s) => ResetPasswordScreen(
             uid: s.uri.queryParameters['uid'] ?? '', token: s.uri.queryParameters['token'] ?? ''),
       ),
+      GoRoute(path: '/privacy', builder: (_, _) => const LegalScreen.privacy()),
+      GoRoute(path: '/terms', builder: (_, _) => const LegalScreen.terms()),
+      GoRoute(path: '/delete-account', builder: (_, _) => const DeleteAccountScreen()),
       ShellRoute(
         builder: (context, state, child) => AdminShell(location: state.uri.path, child: child),
         routes: [

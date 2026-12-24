@@ -5,10 +5,12 @@ from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.catalog.models import WorkerService
+from apps.common.fields import UserNameField
 from apps.common.images import clean_image
 from apps.common.validators import normalize_cnic, normalize_pk_phone, validate_document_upload
 
 from .models import User, WorkerDocument, WorkerProfile
+from .services import cnic_taken
 
 
 def tokens_for(user):
@@ -108,7 +110,7 @@ class RegisterSerializer(serializers.Serializer):
                 attrs["cnic_number"] = normalize_cnic(cnic)
             except DjangoValidationError as exc:
                 raise serializers.ValidationError({"cnic_number": exc.messages})
-            if WorkerProfile.objects.filter(cnic_number=attrs["cnic_number"]).exists():
+            if cnic_taken(attrs["cnic_number"]):
                 raise serializers.ValidationError({"cnic_number": _("This CNIC is already registered.")})
         else:
             attrs.pop("cnic_number", None)
@@ -173,6 +175,20 @@ class PasswordChangeSerializer(serializers.Serializer):
     new_password = serializers.CharField(write_only=True, min_length=8)
 
 
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, style={"input_type": "password"})
+
+
+class DeleteAccountBlockerSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    message = serializers.CharField(help_text="What to finish first, in the user's language.")
+
+
+class DeleteAccountCheckSerializer(serializers.Serializer):
+    can_delete = serializers.BooleanField()
+    blockers = DeleteAccountBlockerSerializer(many=True)
+
+
 class WorkerServiceInlineSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.display_name", read_only=True)
 
@@ -206,6 +222,7 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
             "id", "is_available", "verification_status", "rejection_reason", "verified_at", "average_rating",
             "rating_count", "completed_jobs_count", "level", "badges", "created_at",
         ]
+        extra_kwargs = {"cnic_number": {"allow_null": False}}  # only a deleted account has none
 
     def get_documents_uploaded(self, obj) -> list[str]:
         return sorted(set(obj.documents.values_list("document_type", flat=True)))
@@ -238,7 +255,7 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(exc.messages)
         if self.instance and self.instance.is_verified and value != self.instance.cnic_number:
             raise serializers.ValidationError(_("CNIC cannot be changed after verification. Contact support."))
-        if WorkerProfile.objects.filter(cnic_number=value).exclude(pk=self.instance.pk).exists():
+        if cnic_taken(value, exclude_worker=self.instance):
             raise serializers.ValidationError(_("This CNIC is already registered."))
         return value
 
@@ -268,7 +285,7 @@ class WorkerProfileSerializer(serializers.ModelSerializer):
 class PublicWorkerSerializer(serializers.ModelSerializer):
     """Public worker card: no phone, CNIC, documents or exact home location."""
 
-    full_name = serializers.CharField(source="user.full_name", read_only=True)
+    full_name = UserNameField(source="user")
     is_verified = serializers.BooleanField(read_only=True)
     services = WorkerServiceInlineSerializer(many=True, read_only=True)
     plan_badge = serializers.SerializerMethodField()
@@ -343,13 +360,18 @@ class WorkerDocumentSerializer(serializers.ModelSerializer):
 
 
 class AdminWorkerSerializer(WorkerProfileSerializer):
+    full_name = serializers.CharField(source="user.record_name", read_only=True)
+    phone = serializers.CharField(source="user.record_phone", read_only=True)
+    cnic_number = serializers.CharField(source="record_cnic", read_only=True)
+    account_deleted_at = serializers.DateTimeField(source="user.deleted_at", read_only=True, allow_null=True)
     email = serializers.CharField(source="user.email", read_only=True)
     documents = WorkerDocumentSerializer(many=True, read_only=True)
     user_id = serializers.IntegerField(source="user.id", read_only=True)
     skill_tests = serializers.SerializerMethodField(help_text="Each service's skills test and how the worker did.")
 
     class Meta(WorkerProfileSerializer.Meta):
-        fields = WorkerProfileSerializer.Meta.fields + ["email", "documents", "user_id", "skill_tests"]
+        fields = WorkerProfileSerializer.Meta.fields + [
+            "email", "documents", "user_id", "skill_tests", "account_deleted_at"]
         read_only_fields = fields
 
     def get_skill_tests(self, obj) -> list[dict]:

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.fields import UserNameField
+
 from .models import SupportConversation, SupportMessage
 
 
@@ -51,8 +53,8 @@ class SupportRecentJobSerializer(serializers.Serializer):
     category = serializers.CharField(source="request.category.display_name")
     status = serializers.CharField()
     agreed_price = serializers.DecimalField(max_digits=10, decimal_places=2)
-    customer_name = serializers.CharField(source="customer.full_name")
-    worker_name = serializers.CharField(source="worker.user.full_name")
+    customer_name = UserNameField(source="customer")
+    worker_name = UserNameField(source="worker.user")
     created_at = serializers.DateTimeField()
 
 

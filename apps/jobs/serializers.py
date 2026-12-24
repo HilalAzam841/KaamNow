@@ -6,6 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.fields import UserNameField
 from apps.accounts.models import WorkerProfile
 from apps.accounts.serializers import PublicWorkerSerializer
 from apps.catalog.models import ServiceCategory
@@ -291,7 +292,7 @@ class BookingSerializer(serializers.ModelSerializer):
         source="request.package_id", read_only=True, allow_null=True,
         help_text="The fixed-price package this booking came from, or null for a bid job.")
     worker = PublicWorkerSerializer(read_only=True)
-    customer_name = serializers.CharField(source="customer.full_name", read_only=True)
+    customer_name = UserNameField(source="customer")
     contact = serializers.SerializerMethodField()
     status_history = BookingStatusLogSerializer(source="status_logs", many=True, read_only=True)
     commission = serializers.SerializerMethodField()

@@ -95,7 +95,7 @@ class AdminSkillQuestionSerializer(serializers.ModelSerializer):
 
 class AdminAttemptSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
     percent = serializers.IntegerField(read_only=True)
 
     class Meta:

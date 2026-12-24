@@ -269,6 +269,8 @@ def record_payment(booking, payer, method, promo_code="", use_credit=False):
         raise BusinessRuleError(_("You can only pay for your own bookings."), status_code=403)
     if booking.status != Booking.Status.COMPLETED:
         raise ConflictError(_("Payment can be recorded only after the job is completed."))
+    if booking.worker.user.deleted_at is not None:
+        raise ConflictError(_("This worker has closed their account. Contact support about the payment."))
     live = Payment.objects.filter(booking=booking, status__in=[Payment.Status.PENDING, Payment.Status.COMPLETED])
     for existing in live.select_for_update():
         if existing.status == Payment.Status.COMPLETED:
@@ -511,10 +513,12 @@ def check_daily_offer_limit(worker):
     plan = current_plan(worker)
     limit = plan.daily_offer_limit if plan else None
     if limit is not None and offers_today(worker) >= limit:
-        raise BusinessRuleError(
-            f"Your {plan.name} plan allows {limit} offers per day. Upgrade your plan to send more.",
-            status_code=http_status.HTTP_403_FORBIDDEN,
-        )
+        if SubscriptionPlan.objects.filter(is_active=True, price__gt=0).exists():
+            message = _("Your {plan} plan allows {limit} offers per day. Upgrade your plan to send more.").format(
+                plan=plan.name, limit=limit)
+        else:
+            message = _("You can send {limit} offers per day. Try again tomorrow.").format(limit=limit)
+        raise BusinessRuleError(message, status_code=http_status.HTTP_403_FORBIDDEN)
 
 
 # --------------------------------------------------------------------------

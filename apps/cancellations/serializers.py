@@ -23,8 +23,8 @@ class CancellationFeeSerializer(serializers.ModelSerializer):
 
 
 class AdminCancellationFeeSerializer(CancellationFeeSerializer):
-    customer_name = serializers.CharField(source="customer.full_name", read_only=True)
-    worker_name = serializers.CharField(source="worker.user.full_name", read_only=True)
+    customer_name = serializers.CharField(source="customer.record_name", read_only=True)
+    worker_name = serializers.CharField(source="worker.user.record_name", read_only=True)
     commission_percent = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True)
 
     class Meta(CancellationFeeSerializer.Meta):

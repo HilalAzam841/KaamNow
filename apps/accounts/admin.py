@@ -6,7 +6,7 @@ from apps.dashboard.models import AuditLog
 from apps.dashboard.services import audit
 
 from . import services
-from .models import User, WorkerDocument, WorkerProfile
+from .models import DeletedAccount, User, WorkerDocument, WorkerProfile
 
 
 @admin.register(User)
@@ -70,3 +70,20 @@ class WorkerDocumentAdmin(admin.ModelAdmin):
             audit(request.user, AuditLog.Action.WORKER_VERIFIED if obj.status == "approved"
                   else AuditLog.Action.WORKER_REJECTED, obj, request, document_status=obj.status)
         super().save_model(request, obj, form, change)
+
+
+@admin.register(DeletedAccount)
+class DeletedAccountAdmin(admin.ModelAdmin):
+    """Read-only: who the payment records of a deleted account belong to."""
+
+    list_display = ["user_id", "full_name", "cnic_number", "deleted_at", "documents_erased_at", "identity_erased_at"]
+    search_fields = ["full_name", "cnic_number"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

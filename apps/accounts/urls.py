@@ -13,6 +13,7 @@ auth_urlpatterns = [
     path("password-reset/sms-confirm/", views.PasswordResetSmsConfirmView.as_view(), name="auth-password-reset-sms"),
     path("phone/send-code/", views.PhoneSendCodeView.as_view(), name="auth-phone-send-code"),
     path("phone/verify/", views.PhoneVerifyView.as_view(), name="auth-phone-verify"),
+    path("delete-account/", views.DeleteAccountView.as_view(), name="auth-delete-account"),
     path("password-change/", views.PasswordChangeView.as_view(), name="auth-password-change"),
 ]
 

@@ -13,6 +13,15 @@ def purge_old_phone_codes():
     return deleted
 
 
+@shared_task
+def erase_deleted_accounts():
+    """CNIC photos go 90 days after an account is deleted, the name on its payment records after 6 years."""
+    from .deletion import erase_expired
+
+    documents, identity = erase_expired()
+    return {"documents": documents, "identity": identity}
+
+
 @shared_task(autoretry_for=(Exception,), retry_backoff=60, max_retries=3)
 def text_worker_decision(user_id, approved, reason=""):
     """SMS to a worker after an admin approves or rejects their registration, in their language."""
