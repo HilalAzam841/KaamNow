@@ -166,6 +166,8 @@ void main() {
     testWidgets('signs an admin into the overview with live numbers', (tester) async {
       final h = await adminHarness();
       await pumpAdmin(tester, h);
+      tester.view.physicalSize = const Size(1400, 1800); // the tables under the graph too
+      await tester.pumpAndSettle();
       expect(find.text('Overview'), findsWidgets);
       expect(find.text('Electrician'), findsOneWidget);
       expect(find.text('Bilal Ahmed'), findsOneWidget);

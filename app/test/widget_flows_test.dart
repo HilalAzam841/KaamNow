@@ -178,6 +178,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('offer-expired')), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('offer-submit')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('offer-submit')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('offer-expired')), findsNothing);
